@@ -53,8 +53,8 @@ function ccWheel(d)
    if(ccMode == "battle"){ panel.game.level.control.ccWheel(d); }
 }
 ccDiffs = ["EASY","NORMAL","HARD","LUNATIC"];
-// damage your side takes and deals. Lunatic's is smaller where the enemy also has an economy to cheat with:
-// 4 is a skirmish, 5 a mission with a working enemy headquarters
+// damage your side takes and deals. Lunatic's is smaller in a skirmish (4), and in missions where the enemy also has
+// an economy to cheat with or you only get a handful of units (5)
 ccHurt = [0.7,1,1,1.35,1.05,1.15];
 ccHit = [1.3,1,1,0.8,1,0.9];
 function ccKey(n, d){ return ["e","m","h","l"][d] + n; }
@@ -62,6 +62,8 @@ function ccDmg(o, dmg)
 {
    var d = o.parent.ccPain;
    if(d == undefined || d == 1){ return dmg; }
+   // the driller you race to save lasts as long as ever
+   if(d > 2 && o == o.parent.specialBuilding){ return dmg; }
    return dmg * (o.friend ? ccHurt[d] : ccHit[d]);
 }
 function ccMaxLoss(L){ return Math.max(1,Math.floor(L.ccMade * 0.2)); }

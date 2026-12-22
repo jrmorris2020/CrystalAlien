@@ -14,6 +14,25 @@
 
 `pc` and `mobile` share no code. A change to one never reaches the other unless it is made there too.
 
+## What the versions add to the original
+- **Skirmish:** one base each against a computer commander, four maps, either side, four skills, superweapons on or off.
+- **Skill:** Easy and Normal play like the original. On Hard the enemy thinks: it gathers its attackers, goes for weak spots, pulls out of losing fights and answers calls for help. Lunatic does the same and cheats.
+- **PC:** 16:9 stage, mouse and keyboard, zoom, full screen. The full list is under Options, Controls.
+- **iPhone:** 866 x 400 stage and touch controls for FlashArch.
+- Build queue, rally points, attack alerts, mission list, medals, high scores and optional new sounds in both.
+
+## Where things are in `src`
+| File | What it holds |
+|---|---|
+| `build.py`, `edits.py` | Turn `original/game.swf` into the finished game |
+| `match.as` | Orders, repeatable random numbers and build rules for both sides |
+| `brain.as` | The computer commander |
+| `missions.as` | How the commander behaves in each story mission on Hard and Lunatic |
+| `skirmish.as` | Skirmish maps, rules and screens |
+| `cc.as` | Menus, medals and options |
+| `control.as` | Touch (mobile) or mouse and keyboard (pc) |
+| `hooks.as` | Test builds only, never in a release |
+
 ## Releasing
 1. Agree which version gets the update: PC, mobile or both.
 2. Edit that folder's `src`, then build it: `FFDEC=/path/to/ffdec-cli.jar python3 pc/src/build.py` (or `mobile/src/build.py`). Needs Java and JPEXS 22.

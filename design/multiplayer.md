@@ -11,8 +11,16 @@ Rollback needs three things: the same orders must always give the same result, t
 6. **Rules never read the view.** Camera, zoom, selection and sound options cannot change an outcome.
 7. **Either side can be a person.** New code asks "which side?", not "is this the player?".
 
+## In place so far (both versions, `src/match.as` and `src/brain.as`)
+- One order list. Touch, mouse and keyboard, and the computer commander all send plain orders to `ccOrder`. They run together at a fixed point in the turn (`ccTurn`), and a match can be recorded by setting `ccRec` to an empty list.
+- One seeded random source, `ccRnd`, used everywhere the rules need chance. Smoke, sparks and sounds keep Flash's own.
+- Units and buildings have ids (`ccId`), and orders name units by id.
+- The commander keeps only numbers, text and ids between turns, and works out everything else afresh. Skirmish has the same costs, build speeds, repairs, limits and tech tree for both sides. Lunatic's extras are three match settings: income, build speed and damage.
+- Proof that it repeats: the real game and a separate simulator, given the same seed, matched exactly for thousands of turns with two commanders fighting.
+
 ## Still to do before multiplayer
 - Move the original unit, building, path and weapon state out of the clips.
-- Replace the original random calls that affect the rules.
+- Mission set-up still draws a few random numbers from Flash (missions 28 and 33). Skirmish does not.
+- `friend` in the original code means "the person on this device". Skirmish rules already ask by side, the rest needs the same.
 - Add save, restore and a per-turn checksum, then test by replaying recorded matches.
 - Choose a network layer. FlashArch may not allow one, so mobile could need a different player.

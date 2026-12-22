@@ -29,8 +29,11 @@ ccMis = {
    m31:{g:4},
    m32:{g:5}
 };
+// missions with a handful of units and no way to replace them: Lunatic's damage bonus is smaller there too
+ccFew = {m8:1,m9:1,m12:1,m13:1,m15:1,m17:1,m19:1,m24:1,m26:1,m27:1,m28:1,m29:1,m31:1,m32:1,m33:1};
 function cmStart(L)
 {
+   if(L.ccDiff > 2 && ccFew["m" + L.level]){ L.ccPain = 5; }
    var M = ccMis["m" + L.level];
    if(!M || !(L.ccDiff > 1)){ return undefined; }
    var side = L.parent.oppo;
