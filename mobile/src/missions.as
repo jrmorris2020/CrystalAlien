@@ -2,26 +2,27 @@
 // The same commander thinks for the enemy, using only the units the mission gives it. Easy and Normal never start it.
 // g: a guard under fire calls every guard within this many tiles; afterwards they go back to their posts
 // h: wanderers gather until they are worth this much, then hit a weak spot together
+// f: no attack before this turn; p: pause between attacks; c: most that goes out at once (all counted from the end of the tutorial)
 // r: [first turn, then every, how many] guards that leave to join the attackers
-// a: strike fighters choose their targets
-// y: a working enemy headquarters: it rebuilds what it loses and trains up to this much army
+// a: strike fighters choose their targets, with at least this pause between raids
+// y: [army, first turn, pause] for a working enemy headquarters: it rebuilds what it loses and trains up to that much army
 ccMis = {
-   m3:{g:5,h:600,r:[2500,2200,3]},
-   m4:{g:4,h:700},
-   m5:{g:5,h:2300,r:[5000,3000,1]},
-   m6:{g:4,h:1800},
-   m7:{g:6,h:1800},
+   m3:{g:5,h:400,f:3200,p:900,c:600,r:[2600,2400,2]},
+   m4:{g:4,h:700,f:1500,p:500},
+   m5:{g:3,h:1200,f:4200,p:1500,c:1200,r:[7000,3000,1]},
+   m6:{g:4,h:1200,f:2500,p:900,c:1800},
+   m7:{g:6,h:1800,f:1500,p:600,r:[3000,2500,2]},
    m8:{g:4},
-   m10:{g:6,h:3000,a:1,y:9000},
-   m14:{g:3,h:1000},
+   m10:{g:6,h:2400,f:5000,p:1700,c:3600,a:500,y:[5000,5500,700]},
+   m14:{g:3,h:600,f:2200,p:700,c:1000},
    m15:{g:3},
-   m16:{g:5,h:1800},
-   m18:{g:5,h:1200,a:1},
+   m16:{g:5,h:1200,f:2600,p:900,c:1800},
+   m18:{g:5,h:800,f:2000,p:600,a:500},
    m19:{g:4},
-   m20:{g:6,h:3000,a:1,y:9000},
-   m21:{g:4,h:1000},
-   m22:{g:5,h:600,y:5000},
-   m23:{a:1},
+   m20:{g:6,h:2400,f:5000,p:1700,c:3600,a:500,y:[5000,5500,700]},
+   m21:{g:4,h:400,f:2500,p:1000,c:400},
+   m22:{g:5,h:400,f:300,p:500,y:[3000,5000,700]},
+   m23:{a:700},
    m26:{g:4},
    m28:{g:4},
    m29:{g:4},
@@ -39,6 +40,9 @@ function cmStart(L)
    B.last = 0;
    B.was = new Array();
    B.aim = 0;
+   // where the mission gives the enemy endless money, losses are nothing to run from
+   B.brave = L.cashOppo > 50000;
+   B.care = B.brave ? 0.2 : 0.7;
    // home is the enemy's main building, the target end is yours; without one, wherever the units stand
    var h = cmMain(L,side);
    var e = cmMain(L,foe);
@@ -53,7 +57,9 @@ function cmStart(L)
    B.df = cbFieldNew(L,B.ex,B.ey);
    cbFieldRun(L,B.dh,5000);
    cbFieldRun(L,B.df,5000);
-   if(h && e){ cbFront(L,B); }
+   // gather near home, never more than a third of the way to you
+   var d = B.df.d[B.hx][B.hy];
+   if(cmHouse(L,side) && d > 12){ cbFront(L,B,limit(Math.floor(d / 3),4,9)); }
    var i = 0;
    while(i < L.buildings.length)
    {
@@ -68,14 +74,25 @@ function cmStart(L)
    if(B.m.y)
    {
       B.yard = ccYardNew();
-      B.bT = 1500;
-      B.uT = L.ccDiff > 2 ? 2000 : 3000;
+      B.bT = B.m.y[1];
+      B.uT = B.m.y[1];
       if(L.ccDiff > 2)
       {
-         B.yard.speed = 12;
-         L.ccBonus = 1.5;
+         L.ccPain = 5;
+         B.yard.speed = 10;
+         L.ccBonus = 1.25;
       }
    }
+}
+function cmHouse(L, side)
+{
+   var i = 0;
+   while(i < L.buildings.length)
+   {
+      if(L.buildings[i].active && L.buildings[i].team == side && L.buildings[i].stats.topLeftX > 0){ return true; }
+      i++;
+   }
+   return false;
 }
 // the building a side is run from
 function cmMain(L, side)
@@ -104,6 +121,11 @@ function cmMain(L, side)
 function cmTurn(L, B, P)
 {
    if(L.training || !L.active){ return undefined; }
+   if(!B.t0)
+   {
+      B.t0 = L.count;
+      B.last = L.count;
+   }
    if(B.n % P.mil == 3)
    {
       cmTake(L,B);
@@ -120,7 +142,7 @@ function cmTake(L, B)
 {
    var M = B.m;
    var free = 0;
-   if(M.r && L.count >= (B.rT ? B.rT : M.r[0]))
+   if(M.r && L.count >= (B.rT ? B.rT : B.t0 + M.r[0]))
    {
       free = M.r[2];
       B.rT = L.count + M.r[1];
@@ -146,7 +168,11 @@ function cmTake(L, B)
          }
          else if(!u.ccC)
          {
-            if(k == "still" && u.hal.standStill && u.hal.standStill < L.count || k == "seek"){ if(M.h){ cmFree(u); } }
+            if(k == "still" && u.hal.standStill && u.hal.standStill < L.count || k == "seek")
+            {
+               // units walled in by the map stay as the mission placed them
+               if(M.h && (u.stats.flying || B.df.d[u.tilePos.x][u.tilePos.y])){ cmFree(u); }
+            }
             else if(M.g && (k == "still" || k == "roam")){ u.ccPost = {x:u.tilePos.x,y:u.tilePos.y,t:k}; }
          }
       }
@@ -195,7 +221,7 @@ function cmGuards(L, B, P, V)
       var p = u.ccPost;
       var px = (p.x - 0.5) * 96;
       var py = (p.y - 0.5) * 96;
-      var near = cbNear(V.foes,px,py,(B.m.g + 3) * 96);
+      var near = cbNear(V.foes,px,py,(B.m.g + 1.5) * 96);
       if(near.length)
       {
          u.ccCallT = L.count;
@@ -252,13 +278,26 @@ function cmHunt(L, B, P, V)
       return undefined;
    }
    if(!(B.n % 5) || P.mil > 20){ cbPost(L,B,V.pool,B.fx,B.fy,3); }
-   var gap = B.lv > 4 ? 250 : 400;
-   if(L.count > B.last + gap && cbSum(V.pool) >= B.m.h || L.count > B.last + gap * 4)
+   var M = B.m;
+   var gap = M.p;
+   var t = L.count;
+   if(t < B.t0 + M.f || t < B.last + gap || cbSum(V.pool) < M.h && t < B.last + gap * 3){ return undefined; }
+   var l = V.pool;
+   if(M.c)
    {
-      cbStartGroup(L,B,V,"main",V.pool);
-      B.last = L.count;
-      B.waves++;
+      l = new Array();
+      var n = 0;
+      i = 0;
+      while(i < V.pool.length && n < M.c)
+      {
+         l.push(V.pool[i]);
+         n += V.pool[i].stats.cost;
+         i++;
+      }
    }
+   cbStartGroup(L,B,V,"main",l);
+   B.last = t;
+   B.waves++;
 }
 // the enemy's build yard in the few missions that have one: lost buildings first, then troops
 function cmYard(L, B, P)
@@ -277,7 +316,7 @@ function cmYard(L, B, P)
          if(w.n == y.b && ccCanPlace(L,B.s,w.n,w.x,w.y))
          {
             ccOrder(L,B.s,"place",{n:w.n,x:w.x,y:w.y});
-            B.bT = L.count + (hot ? 350 : 700);
+            B.bT = L.count + B.m.y[2] * (hot ? 1 : 1.4);
             return undefined;
          }
          i++;
@@ -306,11 +345,11 @@ function cmYard(L, B, P)
          if(L.units[i].active && L.units[i].team == B.s && L.units[i].stats.weapon){ army += L.units[i].stats.cost; }
          i++;
       }
-      var k = army < B.m.y * (hot ? 1.4 : 1) ? cbNextUnit(L,B,P,C) : "";
+      var k = army < B.m.y[0] * (hot ? 1.15 : 1) ? cbNextUnit(L,B,P,C) : "";
       if(k.length && cash >= L.construction.shortcuts[k + "_" + B.s].cost)
       {
          ccOrder(L,B.s,"build",{n:k + "_" + B.s});
-         B.uT = L.count + L.construction.shortcuts[k + "_" + B.s].constructionTime / 8 + (hot ? 150 : 350);
+         B.uT = L.count + L.construction.shortcuts[k + "_" + B.s].constructionTime / 8 + B.m.y[2] * (hot ? 0.8 : 1);
       }
    }
 }

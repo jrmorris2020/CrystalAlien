@@ -182,13 +182,13 @@ function cbDescend(F, x, y, n)
    return p;
 }
 // where the garrison waits: on the way to the enemy, on open ground, clear of the crystals and the loading area
-function cbFront(L, B)
+function cbFront(L, B, far)
 {
    var a = L.arena;
    var best = -9999;
    var p = {x:B.hx,y:B.hy};
    var n = 0;
-   while(n < 9)
+   while(n < far)
    {
       p = cbDescend(B.df,p.x,p.y,1);
       n++;
@@ -861,7 +861,7 @@ function cbIntruders(L, B, V)
    return o;
 }
 // close in on the enemy until everyone has something in range; units fire by themselves
-function cbEngage(L, B, P, us, foes, mark)
+function cbEngage(L, B, P, us, foes, mark, F)
 {
    // how much of their fire is rockets, which can be dodged
    var rock = 0;
@@ -909,7 +909,7 @@ function cbEngage(L, B, P, us, foes, mark)
          free = distance(u.posX,u.posY,mark.posX,mark.posY) > r - 10;
       }
       u.ccAim = mark ? mark.ccId : 0;
-      if(free && best){ cbApproach(L,B,u,best); }
+      if(free && best){ cbApproach(L,B,u,best,F); }
       else if(!free && best && P.dance && rock > P.dK && L.count > (u.ccStepT ? u.ccStepT : 0))
       {
          cbDance(L,B,u,best,r);
@@ -948,10 +948,23 @@ function cbDance(L, B, u, e, r)
    }
 }
 // move to firing distance, not into the enemy's lap
-function cbApproach(L, B, u, e)
+function cbApproach(L, B, u, e, F)
 {
    if(u.ccWaitT > L.count && !(u.nav.stuck > 2)){ return undefined; }
    u.ccWaitT = L.count + 45;
+   if(F && !u.stats.flying)
+   {
+      // near as the crow flies but far on foot: there is rock in between, so keep to the route
+      var far = F.d[u.tilePos.x][u.tilePos.y];
+      var ex = e.isBuilding ? Math.ceil(e.stats.dockX / 96) : e.tilePos.x;
+      var ey = e.isBuilding ? Math.ceil(e.stats.dockY / 96) : e.tilePos.y;
+      if(Math.abs(ex - F.x) < 5 && Math.abs(ey - F.y) < 5 && far > max(Math.abs(u.tilePos.x - F.x),Math.abs(u.tilePos.y - F.y)) * 1.6 + 3)
+      {
+         var q = cbDescend(F,u.tilePos.x,u.tilePos.y,7);
+         cbGo(B,u,q.x,q.y);
+         return undefined;
+      }
+   }
    var d = distance(u.posX,u.posY,e.posX,e.posY);
    var r = u.stats.weaponRange * cbLv[B.lv].near;
    var k = d > r ? r / d : 1;
@@ -979,12 +992,14 @@ function cbPick(L, B, P, V, us, kind)
    var best = false;
    var bs = -999999;
    var i = 0;
+   var fly = cbAllFly(us);
    while(i < V.marks.length)
    {
       var e = V.marks[i];
       var k = e.type.substr(0,2);
       var v = 0;
-      if(kind == "raid"){ v = e.stats.miner ? 60 : k == "BB" ? 22 : 0; }
+      if(e.ccId == B.no || !fly && !cbFoot(B,e)){ v = 0; }
+      else if(kind == "raid"){ v = e.stats.miner ? 60 : k == "BB" ? 22 : 0; }
       else
       {
          v = e.stats.miner ? 26 : k == "BA" ? 34 : k == "BB" ? 26 : k == "BD" ? 16 : k == "BE" ? 28 : k == "BC" ? 24 : k == "BG" ? 24 : k == "BF" ? 20 : k == "BH" ? 24 : 8;
@@ -1010,7 +1025,94 @@ function cbPick(L, B, P, V, us, kind)
       }
       i++;
    }
+   // nothing soft in sight: the fighters themselves, weakest corner first
+   i = 0;
+   while(!V.marks.length && kind != "raid" && i < V.foes.length)
+   {
+      e = V.foes[i];
+      if(e.ccId == B.no || !fly && !cbFoot(B,e))
+      {
+         i++;
+         continue;
+      }
+      g = cbNear(V.foes,e.posX,e.posY,640);
+      need = cbStrength(g,us);
+      odds = need ? cbStrength(us,g) / need : 9;
+      v = min(20,odds * 6) - distance(c.x,c.y,e.posX,e.posY) / 100 + ccRnd(4);
+      if(v > bs)
+      {
+         bs = v;
+         best = e;
+         B.odds = odds;
+      }
+      i++;
+   }
    return best;
+}
+// a point to fly over on the way, so the group stays clear of whatever can shoot it down
+function cbVia(L, V, c, e)
+{
+   var guns = new Array();
+   var i = 0;
+   while(i < V.foes.length)
+   {
+      if(V.foes[i].stats.weapon && V.foes[i].stats.weapon != "laser"){ guns.push(V.foes[i]); }
+      i++;
+   }
+   var best = {x:c.tx,y:c.ty};
+   var bs = cbRisk(guns,c.x,c.y,e.posX,e.posY);
+   var gx = 0;
+   while(gx < 5)
+   {
+      var gy = 0;
+      while(gy < 5)
+      {
+         var x = 1 + Math.round(gx * (L.arena.cols - 1) / 4);
+         var y = 2 + Math.round(gy * (L.arena.rows - 2) / 4);
+         var px = (x - 0.5) * 96;
+         var py = (y - 0.5) * 96;
+         var s = cbRisk(guns,c.x,c.y,px,py) + cbRisk(guns,px,py,e.posX,e.posY);
+         if(s < bs)
+         {
+            bs = s;
+            best.x = x;
+            best.y = y;
+         }
+         gy++;
+      }
+      gx++;
+   }
+   return best;
+}
+// length of a straight flight, with every tile inside a gun's reach counted many times over
+function cbRisk(guns, x0, y0, x1, y1)
+{
+   var d = distance(x0,y0,x1,y1);
+   var n = Math.ceil(d / 96);
+   var s = n;
+   var i = 0;
+   while(i <= n)
+   {
+      var x = x0 + (x1 - x0) * i / max(1,n);
+      var y = y0 + (y1 - y0) * i / max(1,n);
+      var j = 0;
+      while(j < guns.length)
+      {
+         var dx = guns[j].posX - x;
+         var dy = guns[j].posY - y;
+         if(dx * dx + dy * dy < 122500){ s += 6 * cbDps(guns[j]); }
+         j++;
+      }
+      i++;
+   }
+   return s;
+}
+// can this be reached on foot from home?
+function cbFoot(B, e)
+{
+   var d = B.dh.d;
+   if(e.isUnit){ return e.stats.flying || d[e.tilePos.x][e.tilePos.y] ? true : false; }
+   return d[Math.ceil(e.stats.dockX / 96)][Math.ceil(e.stats.dockY / 96)] ? true : false;
 }
 function cbLaunch(L, B, P, V)
 {
@@ -1108,7 +1210,9 @@ function cbGroup(L, B, P, V, G, us)
    var i;
    if(G.st == "plan")
    {
+      B.no = G.no;
       var e = cbPick(L,B,P,V,us,G.k);
+      B.no = 0;
       if(e)
       {
          G.mk = e.ccId;
@@ -1133,7 +1237,12 @@ function cbGroup(L, B, P, V, G, us)
       }
       if(e && cbAllFly(us))
       {
-         cbState(G,L,"fight");
+         // aircraft need no route on the ground, only a way round the guns
+         var via = cbVia(L,V,c,e);
+         G.wx = via.x;
+         G.wy = via.y;
+         G.air = true;
+         cbState(G,L,"fly");
          return undefined;
       }
       if(!B.job)
@@ -1142,6 +1251,20 @@ function cbGroup(L, B, P, V, G, us)
          B.job = G.f;
          cbState(G,L,"route");
       }
+      return undefined;
+   }
+   if(G.st == "fly")
+   {
+      var here = 0;
+      i = 0;
+      while(i < us.length)
+      {
+         if(Math.abs(us[i].tilePos.x - G.wx) <= 2 && Math.abs(us[i].tilePos.y - G.wy) <= 2){ here++; }
+         i++;
+      }
+      if(!mark){ cbState(G,L,"plan"); }
+      else if(here >= us.length * 0.7 || dt > 500){ cbState(G,L,"fight"); }
+      else if(dt % 40 < P.mil){ cbPost(L,B,us,G.wx,G.wy,1); }
       return undefined;
    }
    if(G.st == "route")
@@ -1217,9 +1340,29 @@ function cbGroup(L, B, P, V, G, us)
    }
    if(G.st == "fight")
    {
+      // nobody hurt for a good while means nobody can reach: try something else
+      var hp = mark ? mark.health : 0;
+      i = 0;
+      while(i < near.length)
+      {
+         hp += near[i].health;
+         i++;
+      }
+      if(hp != G.hp)
+      {
+         G.hp = hp;
+         G.ht = L.count;
+      }
+      else if(L.count - G.ht > 500)
+      {
+         G.ht = L.count;
+         G.no = G.mk;
+         cbState(G,L,"plan");
+         return undefined;
+      }
       var mine = cbStrength(us,near);
       var his = cbStrength(near,us);
-      if(P.back && his > 0 && mine < his * P.back && !(mark.stats.isHQ && mark.health < 900))
+      if(P.back && !B.brave && his > 0 && mine < his * P.back && !(mark.stats.isHQ && mark.health < 900))
       {
          cbState(G,L,"back");
          return undefined;
@@ -1239,7 +1382,8 @@ function cbGroup(L, B, P, V, G, us)
             return undefined;
          }
       }
-      cbEngage(L,B,P,us,near,mark);
+      // aircraft go for the target and nothing else; everyone shoots at whatever is in range anyway
+      cbEngage(L,B,P,us,G.air && mark ? new Array() : near,mark,G.f);
       return undefined;
    }
    if(G.st == "back")
@@ -1330,15 +1474,24 @@ function cbWing(L, B, P)
       if(!u.target && u.weaponPayload >= u.stats.maxWeaponPayload && u.stats.home.active){ ready.push(u); }
       i++;
    }
-   if(ready.length && ready.length >= min(V.wing.length,B.lv > 1 ? 4 : 2))
+   if(ready.length && ready.length >= min(V.wing.length,B.lv > 1 ? 4 : 2) && !(B.m && L.count < (B.wT ? B.wT : 0) + B.m.a))
    {
       var dmg = ready.length * 250;
       var best = false;
       var bs = 300;
+      // with money to burn, losing a fighter matters less, and they never sit idle for long
+      var care = B.care ? B.care : 1;
+      if(B.care && L.count > (B.wT ? B.wT : 0) + 1200){ bs = -99999; }
+      var all = V.marks.concat(V.foes);
       i = 0;
-      while(i < V.marks.length)
+      while(i < all.length)
       {
-         var e = V.marks[i];
+         var e = all[i];
+         if(i >= V.marks.length && (e.isBuilding || e.stats.flying || e.nav.path.length > 1 || e.nav.npath))
+         {
+            i++;
+            continue;
+         }
          var k = e.type.substr(0,2);
          var g = cbNear(V.foes,e.posX,e.posY,520);
          var aa = 0;
@@ -1353,7 +1506,7 @@ function cbWing(L, B, P)
          if(e.stats.miner){ v *= 1.6; }
          if(k == "BB"){ v *= 1.7; }
          if(k == "BA"){ v = frac >= 1 ? 90000 : 1500 * frac; }
-         v -= min(ready.length,aa * 45 / 150) * 1300;
+         v -= min(ready.length,aa * 45 / 150) * 1300 * care;
          if(v > bs)
          {
             bs = v;
@@ -1363,6 +1516,7 @@ function cbWing(L, B, P)
       }
       if(best)
       {
+         B.wT = L.count;
          i = 0;
          while(i < ready.length)
          {

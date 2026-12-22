@@ -311,7 +311,7 @@ def run(S,D,cc):
     r('_15','      this.active = false;\n      this.MC.removeMovieClip();\n','      this.active = false;\n      if(!sold)\n      {\n         this.parent.ccTally(this);\n      }\n      this.MC.removeMovieClip();\n')
     r('_19','      if(!accomplished)\n      {\n','      if(!accomplished)\n      {\n         this.parent.ccTally(this);\n')
     # 22 level
-    r('_22','      this.camera = new Camera(this);\n','      this.ccLost = 0;\n      this.ccKills = 0;\n      this.ccMined = 0;\n      this.ccMade = 0;\n      this.ccDiff = CC.diff;\n      this.ccAl = false;\n      this.camera = new Camera(this);\n')
+    r('_22','      this.camera = new Camera(this);\n','      this.ccLost = 0;\n      this.ccKills = 0;\n      this.ccMined = 0;\n      this.ccMade = 0;\n      this.ccDiff = CC.diff;\n      this.ccPain = CC.diff;\n      this.ccAl = false;\n      this.camera = new Camera(this);\n')
     r('_22','   this.outtro = function()','''   this.ccTally = function(o)
    {
       if(!this.active || o.stats.pickup)

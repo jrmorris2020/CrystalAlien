@@ -29,13 +29,14 @@ function ccInit()
    flash.external.ExternalInterface.addCallback("cc",_root,ccCmd);
 }
 ccDiffs = ["EASY","NORMAL","HARD","LUNATIC"];
-// damage your side takes and deals; the last pair is Lunatic in a skirmish
-ccHurt = [0.7,1,1,1.35,1.05];
-ccHit = [1.3,1,1,0.8,1];
+// damage your side takes and deals. Lunatic's is smaller where the enemy also has an economy to cheat with:
+// 4 is a skirmish, 5 a mission with a working enemy headquarters
+ccHurt = [0.7,1,1,1.35,1.05,1.15];
+ccHit = [1.3,1,1,0.8,1,0.9];
 function ccKey(n, d){ return ["e","m","h","l"][d] + n; }
 function ccDmg(o, dmg)
 {
-   var d = o.parent.ccDiff;
+   var d = o.parent.ccPain;
    if(d == undefined || d == 1){ return dmg; }
    return dmg * (o.friend ? ccHurt[d] : ccHit[d]);
 }

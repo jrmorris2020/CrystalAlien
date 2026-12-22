@@ -28,8 +28,8 @@ function ccSkSetup()
    this.ccSuper = ccSk.sup;
    this.ccEven = true;
    this.ccSkirmish = true;
-   // Lunatic's damage bonus is smaller here than in the missions: with a whole economy behind it, a little goes far
-   this.ccDiff = ccSk.lv == 3 ? 4 : ccSk.lv;
+   this.ccDiff = ccSk.lv;
+   this.ccPain = ccSk.lv == 3 ? 4 : ccSk.lv;
    this.ccBonus = ccSk.lv == 3 ? ccSkCheat.income : 1;
    // the superweapon takes about a minute to charge, for both sides
    this.construction.shortcuts.UK_good.constructionTime = 12000;
@@ -107,7 +107,7 @@ function ccSkBrain(L, B)
    B.df = cbFieldNew(L,B.ex,B.ey);
    cbFieldRun(L,B.dh,5000);
    cbFieldRun(L,B.df,5000);
-   cbFront(L,B);
+   cbFront(L,B,9);
 }
 // only a destroyed headquarters ends a match; Building.destroy calls win or lose
 function ccSkOutcome()
