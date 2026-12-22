@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CrystAlien Conflict</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="../site/icon.png">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#stage,#stage ruffle-player{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cover{position:fixed;inset:0;background:#000 url(../site/bg.jpg) center/cover;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}#cover img{width:300px;margin-bottom:10vh;opacity:0;transition:opacity .3s}#cover.ready img{opacity:1}</style></head>
+<body><div id="stage"></div><div id="cover"><img src="../site/start.png" alt="Click to start"></div>
+<script>window.RufflePlayer={config:{autoplay:"off",unmuteOverlay:"hidden",splashScreen:false,letterbox:"on",contextMenu:"off",allowScriptAccess:false,logLevel:"error",warnOnUnsupportedContent:false,showSwfDownload:false,maxExecutionDuration:60}}</script>
+<script src="ruffle/ruffle.js"></script>
+<script>
+addEventListener('load',function(){
+ var cover=document.getElementById('cover'),player=RufflePlayer.newest().createPlayer(),api=player.ruffle();
+ document.getElementById('stage').appendChild(player);
+ player.addEventListener('loadedmetadata',function(){cover.className='ready'});
+ api.load({url:'game.swf',base:'./',allowScriptAccess:false});
+ cover.addEventListener('click',function(){if(cover.className!=='ready')return;api.resume();cover.style.display='none';player.focus()});
+});
+</script></body></html>
