@@ -1,95 +1,11 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>CrystAlien Conflict</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="CrystAlien">
-<meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
-<style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-body{position:fixed;inset:0;touch-action:none}
-#stage{position:absolute;overflow:hidden;background:#000}
-#stage ruffle-player,#touch{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-#touch{touch-action:none;display:none}
-#code{position:absolute;display:none;background:none;border:0;padding:0;opacity:0}
-#cover,#turn{position:fixed;inset:0;background:#000 url(bg.jpg) center/cover;display:flex;align-items:flex-end;justify-content:center}
-#cover img{width:210px;margin-bottom:calc(8vh + env(safe-area-inset-bottom));opacity:0;transition:opacity .3s}
-#cover.ready img{opacity:1}
-#turn{display:none;z-index:9;align-items:center}
-#turn img{width:240px}
-@media (orientation:portrait) and (max-width:600px){#turn{display:flex}}
-</style>
-</head>
-<body>
-<div id="stage"><div id="touch"></div><button id="code" aria-label="Access code"></button></div>
-<div id="cover"><img src="start.png" alt="Tap to start"></div>
-<div id="turn"><img src="turn.png" alt="Turn your iPhone sideways"></div>
+<html lang="en"><head><meta charset="utf-8"><title>CrystAlien Conflict</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<link rel="icon" href="site/icon.png"><link rel="apple-touch-icon" href="site/icon.png">
+<style>html,body{margin:0;min-height:100%}body{min-height:100vh;background:#000 url(site/bg.jpg) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}img{width:min(80vw,380px);display:block}</style></head>
+<body><a href="pc/"><img src="site/pc.png" alt="Play on PC"></a><a href="mobile/"><img src="site/iphone.png" alt="Get for iPhone"></a>
 <script>
-// remember every audio context so a tap can wake it (iOS starts them asleep)
-(function(){var A=window.AudioContext||window.webkitAudioContext;window.ctxs=[];if(!A)return;
-function C(o){var c=new A(o);ctxs.push(c);return c}C.prototype=A.prototype;window.AudioContext=C;if(window.webkitAudioContext)window.webkitAudioContext=C})();
-window.RufflePlayer={config:{autoplay:"off",unmuteOverlay:"hidden",splashScreen:false,letterbox:"off",contextMenu:"off",allowScriptAccess:true,logLevel:"error",warnOnUnsupportedContent:false,showSwfDownload:false,maxExecutionDuration:60}};
-</script>
-<script src="ruffle/ruffle.js"></script>
-<script>
-var W=866,H=400,stage=document.getElementById('stage'),touch=document.getElementById('touch'),codeBtn=document.getElementById('code'),cover=document.getElementById('cover');
-var scale=1,left=0,topp=0,player,api,mode='';
-function layout(){var w=innerWidth,h=innerHeight;scale=Math.min(w/W,h/H);var sw=Math.round(W*scale),sh=Math.round(H*scale);left=Math.round((w-sw)/2);topp=Math.round((h-sh)/2);
- stage.style.cssText='width:'+sw+'px;height:'+sh+'px;left:'+left+'px;top:'+topp+'px';
- // the access code box on the title screen
- codeBtn.style.left=(133+198)*scale+'px';codeBtn.style.top=352*scale+'px';codeBtn.style.width=195*scale+'px';codeBtn.style.height=48*scale+'px'}
-addEventListener('resize',layout);addEventListener('orientationchange',function(){setTimeout(layout,300)});layout();
-function cc(){try{return api.callExternalInterface.apply(api,['cc'].concat([].slice.call(arguments)))}catch(e){}}
-function wake(){ctxs.forEach(function(c){if(c.state!=='running'&&c.resume)c.resume()})}
-window.ccMode=function(m){mode=m;touch.style.display=m==='battle'?'block':'none';codeBtn.style.display=m==='splash'?'block':'none';if(m!=='battle'){pts={};g=null}};
-codeBtn.onclick=function(){var s=prompt('Access code');if(s)cc('code',s.trim().toLowerCase())};
-
-// ---- gestures ----
-var pts={},g=null;
-function xy(e){return{x:(e.clientX-left)/scale,y:(e.clientY-topp)/scale}}
-function two(){var k=Object.keys(pts);if(k.length<2)return null;var a=pts[k[0]],b=pts[k[1]];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(30,Math.hypot(a.x-b.x,a.y-b.y))}}
-function down(e){e.preventDefault();try{touch.setPointerCapture(e.pointerId)}catch(_){}
- pts[e.pointerId]=xy(e);var n=Object.keys(pts).length,p=pts[e.pointerId];
- if(n===1){g={k:'one',t:Date.now(),x:p.x,y:p.y,moved:false};cc('down',p.x,p.y);g.hold=setTimeout(function(){if(g&&g.k==='one'&&!g.moved)cc('hold',p.x,p.y)},480)}
- else if(n===2){if(g){clearTimeout(g.hold);cc('cancel')}var c=two();g={k:'two',t:Date.now(),c:c,s:c,moved:false}}}
-var pend=null;
-function move(e){if(!pts[e.pointerId]||!g)return;e.preventDefault();var p=pts[e.pointerId]=xy(e);
- if(g.k==='one'){if(Math.hypot(p.x-g.x,p.y-g.y)>9)g.moved=true;if(g.moved)queue(['move',p.x,p.y])}
- else if(g.k==='two'){var c=two();if(!c)return;if(!g.moved&&(Math.hypot(c.x-g.s.x,c.y-g.s.y)>7||Math.abs(c.d-g.s.d)>12)){g.moved=true}
-  if(g.moved)queue(null)}}
-function queue(a){if(a)pend=a;if(queue.on)return;queue.on=true;requestAnimationFrame(flush)}
-function flush(){queue.on=false;if(!g)return;if(g.k==='one'){if(pend)cc.apply(null,pend);pend=null}
- else if(g.k==='two'){var c=two();if(c){if(!g.zoom&&Math.abs(c.d/g.s.d-1)>.12){g.zoom=true;g.c.d=c.d}var s=g.zoom?c.d/g.c.d:1;if(Math.abs(s-1)<.004)s=1;cc('two',c.x-g.c.x,c.y-g.c.y,s,c.x,c.y);var o=g.c;g.c={x:c.x,y:c.y,d:s===1?o.d:c.d}}}}
-function up(e){if(!pts[e.pointerId])return;e.preventDefault();wake();var p=xy(e),n;delete pts[e.pointerId];n=Object.keys(pts).length;if(!g)return;
- if(g.k==='one'){clearTimeout(g.hold);pend=null;if(e.type==='pointercancel')cc('cancel');else cc('up',p.x,p.y);g=null}
- else if(g.k==='two'){if(!g.moved&&Date.now()-g.t<350&&e.type==='pointerup')cc('twotap');g={k:'done'};if(n===0)g=null}
- else if(n===0)g=null}
-touch.addEventListener('pointerdown',down);touch.addEventListener('pointermove',move);touch.addEventListener('pointerup',up);touch.addEventListener('pointercancel',up);
-touch.addEventListener('wheel',function(e){e.preventDefault();var p=xy(e);if(e.ctrlKey)cc('two',0,0,Math.exp(-e.deltaY/200),p.x,p.y);else cc('two',-e.deltaX,-e.deltaY,1,p.x,p.y)},{passive:false});
-['touchstart','touchmove','gesturestart','dblclick','contextmenu'].forEach(function(t){document.addEventListener(t,function(e){if(e.target===touch||t!=='touchstart')e.preventDefault()},{passive:false})});
-document.addEventListener('touchend',wake,true);document.addEventListener('pointerup',wake,true);
-
-// ---- boot ----
-addEventListener('load',function(){
- player=RufflePlayer.newest().createPlayer();stage.insertBefore(player,touch);api=player.ruffle();
- player.addEventListener('loadedmetadata',function(){cover.className='ready';keep()});
- api.load({url:'game.swf',base:'./',allowScriptAccess:true});
-});
-cover.addEventListener('click',function(){if(cover.className!=='ready')return;api.resume?api.resume():player.play();wake();cover.style.display='none';if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()});
-// ---- pause when you leave ----
-document.addEventListener('visibilitychange',function(){if(cover.style.display!=='none')return;
- if(document.hidden){cc('pause');ctxs.forEach(function(c){c.suspend&&c.suspend()});api.suspend&&api.suspend()}
- else{api.resume&&api.resume();wake()}});
-// keep the engine this phone picked, so the very first visit already works offline
-function keep(){if(!('serviceWorker'in navigator)||!window.caches)return;navigator.serviceWorker.ready.then(function(){return caches.open('cac-1')}).then(function(c){performance.getEntriesByType('resource').forEach(function(r){if(/\.wasm/.test(r.name))c.match(r.name).then(function(m){if(!m)c.add(r.name)})})}).catch(function(){})}
-if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js');
-</script>
-</body>
-</html>
+// clear the offline copy left by the earlier phone web app, which would otherwise keep showing
+if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});
+if(window.caches)caches.keys().then(function(k){k.forEach(function(x){if(x.indexOf('cac-')===0)caches.delete(x)})});
+</script></body></html>
