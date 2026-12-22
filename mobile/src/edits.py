@@ -410,7 +410,7 @@ def run(S,D,cc):
 ''')
     for f in ['pressRestart','pressQuit','pressResume']: r('_24',f'   this.{f} = function()\n   {{\n',f'   this.{f} = function()\n   {{\n      ccClose();\n')
     # 27 panel: centre, keep keyboard closed, game speed
-    r('_27','   this.MC.parent = this;\n','   this.MC.parent = this;\n   this.MC._x = 133;\n   var bk = this.MC.attachMovie("cc_dim","ccb",-16384);\n   bk._x = -133;\n')
+    r('_27','   this.MC.parent = this;\n','   this.MC.parent = this;\n   this.MC._x = 133;\n')
     cut('_27','            if(String(Selection.getFocus())','            this.MC.splash.side_good.start_button.gotoAndStop("active");','')
     r('_27','      this.game.handle();\n','''      ccAcc += ccSpeeds[CC.speed];
       while(ccAcc >= 1)
@@ -419,7 +419,7 @@ def run(S,D,cc):
          this.game.handle();
       }
 ''')
-    r('_27','      this.MC.gotoAndStop(this.state);\n','      this.MC.gotoAndStop(this.state);\n      this.MC.ccb._visible = this.state == "movie";\n')
+    r('_27','      this.MC.gotoAndStop(this.state);\n','      this.MC.gotoAndStop(this.state);\n      if(this.state == "movie" && !this.MC.ccb)\n      {\n         var bk = this.MC.attachMovie("cc_dim","ccb",-16384);\n         bk._x = -133;\n      }\n      this.MC.ccb._visible = this.state == "movie";\n')
     r('_27','            this.level = _loc3_ - 1;\n','            this.level = _loc3_ - 1;\n            ccUnlock(Number(_loc3_));\n            ccSave();\n')
     # 28 boot
     r('_28','SCREENX = 600;',f'SCREENX = {W};');r('_28','SCREENX2 = 300;',f'SCREENX2 = {W//2};')

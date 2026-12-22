@@ -77,7 +77,7 @@ def wide(a,t): return [a[0]*K,a[1]],[t[0]*K-OX,t[1]]
 def shift(dx,dy=0): return lambda a,t:(a,[t[0]+dx,t[1]+dy])
 # (sprite, depth, original char or None): matrix edit
 ART=60001
-R={(4961,85):wide,(4961,86):wide,(4940,1):wide,(4940,2):wide,(4940,25):wide,(4940,29):wide,(4940,12):None,
+R={(921,85):wide,(4961,85):wide,(4961,86):wide,(4940,1):wide,(4940,2):wide,(4940,25):wide,(4940,29):wide,(4940,12):None,
  (4940,38):shift(HX-OX),(4940,55):shift(OX-HX),(4954,2):wide,(4827,1):wide,(4827,2):None,(4827,4):wide,
  (4566,1):wide,(4566,2):wide,(4974,1):wide,(4974,2):wide,(4569,1):lambda a,t:([a[0]*K/S,a[1]/S],[-HX/S,0]),(4569,18):lambda a,t:([a[0],a[1]*.645],[130,323.3])}
 BAR=lambda a,t:([a[0]*1.5,a[1]],[t[0]-150,t[1]])

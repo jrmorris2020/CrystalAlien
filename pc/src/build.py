@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Rebuild pc/game.swf from original/game.swf: apply script edits, widen art to 866x400, expose original art for reuse.
+"""Rebuild pc/game.swf from original/game.swf: apply script edits, widen art to 712x400 (16:9), expose original art for reuse.
 Usage: FFDEC=/path/to/ffdec-cli.jar python3 build.py [test.swf]   (a file name builds a test copy with cheat hooks)"""
 import zlib,struct,subprocess,os,re,shutil,sys
-W=866;OX=133;HX=46;S=1.2;VX=46+int(150*S);VW=W-VX;K=W/600
+W=712;OX=56;VX=150;VW=W-VX;K=W/600
 HERE=os.path.dirname(os.path.abspath(__file__));TEST=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else None
 os.chdir(HERE);ROOT=os.path.dirname(os.path.dirname(HERE));ORIG=ROOT+'/original/game.swf'
 JAR=os.environ.get('FFDEC','ffdec/ffdec-cli.jar')  # JPEXS ffdec-cli.jar
@@ -11,12 +11,11 @@ if not os.path.isdir('out/game'): subprocess.run(['java','-Xmx3g','-jar',JAR,'-c
 import importlib.util
 spec=importlib.util.spec_from_file_location('edits',HERE+'/edits.py');ed=importlib.util.module_from_spec(spec);spec.loader.exec_module(ed)
 shutil.rmtree('imp',ignore_errors=True);ed.run('out/game/scripts/frame_201','imp/scripts/frame_201',HERE+'/cc.as')
-SOLO=True;OUT=TEST or ROOT+'/pc/game.swf'
-ed.solo('imp/scripts/frame_201',HERE+'/solo.as',ROOT+'/original/dialogue.xml')
+OUT=TEST or ROOT+'/pc/game.swf'
+ed.pack('imp/scripts/frame_201',ROOT+'/original/dialogue.xml')
 if TEST:
-    p='imp/scripts/frame_201/DoAction_28.as';t=open(p).read()
-    t=t.replace('   if(c == "state"){','   if(c == "win"){ g.level.win(); return 1; }\n   if(c == "lose"){ g.level.lose(); return 1; }\n   if(c == "cash"){ g.level.cash += a; return 1; }\n   if(c == "speed"){ g.level.construction.speed = a; return 1; }\n   if(c == "bld"){ var q = g.level.findBuilding("BA_" + panel.team); g.level.buildings.push(new Building(g.level,a + "_" + panel.team,q.tilePos.x + b,q.tilePos.y + d)); g.level.construction.doPrereq = true; return 1; }\n   if(c == "alert"){ g.level.ccAlert({friend:true,posX:9999,posY:9999}); return 1; }\n   if(c == "hq"){ var hq = g.level.findBuilding("BA_" + panel.team); hq.pain({dmg:a}); return hq.healthPerc + " active " + hq.active; }\n   if(c == "snd"){ return CC.snd; }\n   if(c == "hurt"){ var hb = g.level.findBuilding("BA_good"); var h0 = hb.health; hb.pain({dmg:20}); var r0 = h0 - hb.health; var eb = false; for(var z in g.level.units){ if(!g.level.units[z].friend){ eb = g.level.units[z]; } } h0 = eb.health; eb.pain({dmg:20}); return "ours -" + r0 + " theirs -" + (h0 - eb.health) + " diff " + g.level.ccDiff; }\n   if(c == "state"){',1);open(p,'w').write(t)
-
+    p='imp/scripts/frame_201/DoAction_28.as';t=open(p).read();k='   var g = panel.game;\n   var ct = g.level.control;\n';assert t.count(k)==1
+    open(p,'w').write(ed.tok(open(HERE+'/hooks.as').read())+t.replace(k,k+'   var hk = ccHook(c,a,b,d,e,f);\n   if(hk != undefined){ return hk; }\n'))
 r=subprocess.run(['java','-Xmx3g','-jar',JAR,'-config','autoDeobfuscate=1','-importScript',ORIG,'tmp.swf','imp'],capture_output=True,text=True)
 o=[l for l in (r.stdout+r.stderr).splitlines() if 'JAVA' not in l and l.strip()]
 if any('rror' in l or 'xception' in l for l in o): print('\n'.join(o[-25:]));sys.exit(1)
@@ -78,13 +77,13 @@ def wide(a,t): return [a[0]*K,a[1]],[t[0]*K-OX,t[1]]
 def shift(dx,dy=0): return lambda a,t:(a,[t[0]+dx,t[1]+dy])
 # (sprite, depth, original char or None): matrix edit
 ART=60001
-R={(4961,85):wide,(4961,86):wide,(4940,1):wide,(4940,2):wide,(4940,25):wide,(4940,29):wide,(4940,12):None,
- (4940,38):shift(HX-OX),(4940,55):shift(OX-HX),(4954,2):wide,(4827,1):wide,(4827,2):None,(4827,4):wide,
- (4566,1):wide,(4566,2):wide,(4974,1):wide,(4974,2):wide,(4569,1):lambda a,t:([a[0]*K/S,a[1]/S],[-HX/S,0]),(4569,18):lambda a,t:([a[0],a[1]*.645],[130,323.3])}
-BAR=lambda a,t:([a[0]*1.5,a[1]],[t[0]-150,t[1]])
+R={(921,85):wide,(4961,85):wide,(4961,86):wide,(4940,1):wide,(4940,2):wide,(4940,25):wide,(4940,29):wide,(4940,12):None,
+ (4940,38):shift(-OX),(4940,55):shift(OX),(4954,2):wide,(4827,1):wide,(4827,2):None,(4827,4):wide,
+ (4566,1):wide,(4566,2):wide,(4974,1):wide,(4974,2):wide,(4569,1):lambda a,t:([a[0]*K,a[1]],[0,0])}
+BAR=lambda a,t:([a[0]*1.386,a[1]],[t[0]-115,t[1]])
 R[(4885,1)]=BAR
-SWAP={(4569,26):60001,(4911,1):60003,(4935,1):60003}
-TEXTPOS=(VX+VW/2-HX)/S-375
+SWAP={(4569,26):60001}
+TEXTPOS=VX+VW/2-375
 btn_text=None
 seen={}
 def fix(sid,q):
@@ -97,7 +96,7 @@ def fix(sid,q):
             if f&2:ch=struct.unpack('<H',p[k:k+2])[0];k+=2
             fn=R.get((sid,dep));sw=SWAP.get((sid,dep))
             if sid==4569 and ch==4536: fn=shift(TEXTPOS)
-            if sid==4569 and ch==4528: fn=shift(TEXTPOS,-58)
+            if sid==4569 and ch==4528: fn=shift(TEXTPOS)
             if sid==4944 and dep==3:btn_text=p
             np=p
             if sw and ch: np=np[:k-2]+struct.pack('<H',sw)+np[k:]
@@ -115,10 +114,9 @@ def newtags():
     N=[]
     A=lambda i,name,body,fr=1:(N.append(sprite(i,body,fr)),EX.append((i,name)))
     EX=[]
-    k=VW/S/449;ky=1/S;hx=HX/S
-    # sidebar art untouched; map frame stretched over the wider view; silver edge mirrored outwards under the notch
-    A(60001,'cc_hudart',place(1,174,(150.5/600,325/400),(0,0),clip=2)+place(2,4512)+place(3,174,(150.5/600,8.6/400),(0,325),clip=4)+place(4,4512,(1,1),(0,400/S-400))+place(5,174,(VW/S/600,ky),(150,0),clip=6)+place(6,4512,(k,ky),(150-151*k,0))+place(7,174,(hx/600,ky),(-hx,0),clip=8)+place(8,4512,(60,ky),(-106,0))+SF)
-    A(60003,'cc_side',place(1,174,(1,1),(0,0),clip=2)+place(2,4888)+place(3,174,(HX/600,1),(-HX,0),clip=4)+place(4,4888,(30,1),(-136,0))+SF)
+    k=VW/449
+    # sidebar art untouched; the map frame is stretched over the wider view
+    A(60001,'cc_hudart',place(1,174,(150.5/600,1),(0,0),clip=2)+place(2,4512)+place(5,174,(VW/600,1),(150,0),clip=6)+place(6,4512,(k,1),(150-151*k,0))+SF)
     A(60004,'cc_panel',place(1,4964)+SF)
     A(60005,'cc_bg',place(1,4952,(K,1))+SF)
     A(60006,'cc_dim',place(1,4537 if 0 else 174,(K,1))+SF)
@@ -151,7 +149,7 @@ fixed=[(t,fix(struct.unpack('<H',q[:2])[0],q) if t==39 and struct.unpack('<H',q[
 def idof(t,q): return struct.unpack('<H',q[:2])[0] if t in(2,6,7,10,11,14,20,21,22,32,33,34,35,36,37,39,46,48,75,83,84) else None
 NT=newtags();parts=list(tags(NT,0))
 buf=b''
-early={60001:4512,60003:4888}
+early={60001:4512}
 emitted=set();body=b''
 P={struct.unpack('<H',q[:2])[0]:(t,q) for t,q in parts if t==39 or t==37}
 frames=0;lastdef=max(i for i,(t,q,_) in enumerate(fixed) if idof(t,q))

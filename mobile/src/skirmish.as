@@ -275,6 +275,7 @@ function ccSkDebrief(g)
    }
    ccSave();
    g.active = false;
+   Mouse.show();
    ccLayer("debrief","cc_bg");
    ccPanelArt(133,12,600,328);
    ccText("c20",183,28,win ? "VICTORY" : "DEFEAT");
