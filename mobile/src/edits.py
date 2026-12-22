@@ -4,7 +4,7 @@ def tok(s): return s.replace('@VX@',str(VX)).replace('@S@',str(SC))
 def run(S,D,cc):
     os.makedirs(D,exist_ok=True)
     def load(n): return re.sub(r'^var §.*\n','',open(f'{S}/DoAction{n}.as').read(),flags=re.M)
-    F={n:load(n) for n in ['','_4','_9','_11','_12','_13','_15','_19','_22','_23','_24','_26','_27','_28']}
+    F={n:load(n) for n in ['','_3','_4','_9','_11','_12','_13','_15','_16','_17','_18','_19','_22','_23','_24','_26','_27','_28']}
     def r(n,a,b,c=1):
         k=F[n].count(a);assert k==c or c==0 and k,(n,a[:70],k);F[n]=F[n].replace(a,b)
     def cut(n,a,z,b):
@@ -164,6 +164,7 @@ def run(S,D,cc):
       }
       this.parent.parent.sfx.play("INT_construction");
    };
+   // a tap on a build icon: finished things are used, anything else becomes an order
    this.ccPress = function(o)
    {
       if(this.parent.control.advancedCursorState == "superweapon")
@@ -180,12 +181,22 @@ def run(S,D,cc):
       {
          this.parent.control.resetSelected();
          this.parent.control.advancedCursorState = "superweapon";
-         this.cancel(this.constructingUnit);
+         this.parent.parent.sfx.play("INT_cursor_select");
          return undefined;
       }
-      if(o.inProgress && !CC.queue)
+      ccOrder(this.parent,this.parent.parent.team,"build",{n:o.type,q:CC.queue ? 1 : 0});
+   };
+   this.ccDoBuild = function(o, q)
+   {
+      if(o.inProgress && !q)
       {
          this.cancel(o);
+         return undefined;
+      }
+      o.checkMax(o.total);
+      if(!o.active || o.disabled)
+      {
+         this.parent.parent.sfx.play("INT_invalid");
          return undefined;
       }
       var busy = o.isBuilding ? this.constructingBuilding : this.constructingUnit;
@@ -194,7 +205,7 @@ def run(S,D,cc):
          this.ccStart(o);
          return undefined;
       }
-      if(CC.queue && !o.superweapon && o.total + this.ccPending(o) < o.max)
+      if(q && !o.superweapon && o.total + this.ccPending(o) < o.max)
       {
          (o.isBuilding ? this.qB : this.qU).push(o);
          this.parent.parent.sfx.play("INT_cursor_select");
@@ -203,6 +214,24 @@ def run(S,D,cc):
       this.parent.parent.sfx.play("INT_invalid");
    };
    this.ccUnqueue = function(o)
+   {
+      ccOrder(this.parent,this.parent.parent.team,"unbuild",{n:o.type});
+   };
+   // the charged superweapon is only used up when it is fired
+   this.ccSpendStrike = function()
+   {
+      var o = this.constructingUnit;
+      if(!o || !o.superweapon || o.progress != o.constructionTime)
+      {
+         return false;
+      }
+      o.MC.progress._visible = false;
+      o.inProgress = false;
+      o.progress = 0;
+      this.constructingUnit = false;
+      return true;
+   };
+   this.ccDoUnbuild = function(o)
    {
       var q = o.isBuilding ? this.qB : this.qU;
       var i = q.length - 1;
@@ -263,12 +292,15 @@ def run(S,D,cc):
     r('_12','this.parent.units.push(new Unit(this.parent,item.type,null,null,0.125 * random(8),this.parent.parent.team));','''var nu = new Unit(this.parent,item.type,null,null,0.125 * random(8),this.parent.parent.team);
                this.parent.units.push(nu);
                this.parent.ccMade++;
-               var rp = this.parent.ccRally[nu.stats.home.type];
-               if(CC.rally && rp && !nu.stats.miner && !nu.stats.boomerang)
+               var rp = this.parent.ccRally[nu.team][nu.stats.home.type];
+               if(rp && !nu.stats.miner && !nu.stats.boomerang)
                {
                   nu.nav.voyage(rp.x,rp.y,true);
                }''')
-    # 13 placement: a missed drop keeps the finished building ready
+    # 13 placement: a missed drop keeps the finished building ready; a good one becomes an order
+    cut('_13','      this.parent.parent.outcomeFutures++;\n','      this.destroy(true);\n','      ccOrder(this.parent.parent,this.parent.parent.parent.team,"place",{n:this.type,x:this.parent.parent.control.tilePos.x,y:this.parent.parent.control.tilePos.y});\n')
+    r('_13','      this.parent.parent.parent.sfx.play("INT_breakground");\n','')
+    r('_13','            if(tooFarAway || ','            if(_loc3_ < 1 || _loc2_ < 1 || _loc3_ > this.arena.cols || _loc2_ > this.arena.rows || tooFarAway || ')
     r('_13','         this.parent.parent.cash += this.stats.cost;\n','         this.parent.ccReturn(this.type);\n')
     # 15/19 alerts and tallies
     r('_15','      if(weapon.dmg)\n      {\n','      if(weapon.dmg)\n      {\n         this.parent.ccAlert(this);\n')
@@ -279,7 +311,7 @@ def run(S,D,cc):
     r('_15','      this.active = false;\n      this.MC.removeMovieClip();\n','      this.active = false;\n      if(!sold)\n      {\n         this.parent.ccTally(this);\n      }\n      this.MC.removeMovieClip();\n')
     r('_19','      if(!accomplished)\n      {\n','      if(!accomplished)\n      {\n         this.parent.ccTally(this);\n')
     # 22 level
-    r('_22','      this.camera = new Camera(this);\n','      this.ccLost = 0;\n      this.ccKills = 0;\n      this.ccMined = 0;\n      this.ccMade = 0;\n      this.ccDiff = CC.diff;\n      this.ccRally = new Object();\n      this.ccAl = false;\n      this.camera = new Camera(this);\n')
+    r('_22','      this.camera = new Camera(this);\n','      this.ccLost = 0;\n      this.ccKills = 0;\n      this.ccMined = 0;\n      this.ccMade = 0;\n      this.ccDiff = CC.diff;\n      this.ccAl = false;\n      this.camera = new Camera(this);\n')
     r('_22','   this.outtro = function()','''   this.ccTally = function(o)
    {
       if(!this.active || o.stats.pickup)
@@ -310,7 +342,12 @@ def run(S,D,cc):
     body=F['_22'][i:j]
     F['_22']=F['_22'][:i]+'''         if(this.victory)
          {
-            ccDebrief(this.parent);
+            if(this.ccSkirmish){ ccSkDebrief(this.parent); }
+            else { ccDebrief(this.parent); }
+         }
+         else if(this.ccSkirmish)
+         {
+            ccSkDebrief(this.parent);
          }
          else
          {
@@ -323,7 +360,7 @@ def run(S,D,cc):
       if(true)
       {
 '''+body+F['_22'][j:]
-    r('_22','      this.setup();\n','      this.setup();\n      for(var cu in this.units)\n      {\n         if(this.units[cu].friend)\n         {\n            this.ccMade++;\n         }\n      }\n')
+    r('_22','      this.setup();\n','      this.setup();\n      for(var cu in this.units)\n      {\n         if(this.units[cu].friend)\n         {\n            this.ccMade++;\n         }\n      }\n      if(this.level < 41)\n      {\n         cmStart(this);\n      }\n')
     r('_22','         this.cash += cash * 5;\n','         this.cash += cash * 5;\n         this.ccMined += cash;\n')
     # 23 control
     cut('_23','      if(Key.isDown(27) || MOUSEDOWN','      this.UP = Key','''      if(Key.isDown(27))
@@ -358,7 +395,8 @@ def run(S,D,cc):
       this.cursorMC._x = (PX - 46) / @S@;
       this.cursorMC._y = PY / @S@;
 ''')
-    cut('_23','   this.doPress = function()','   this.doRelease = function()',open(os.path.dirname(cc)+'/control.as').read())
+    cut('_23','   this.doConfirmedPress = function()','   this.doDblClick = function()',open(os.path.dirname(cc)+'/control.as').read())
+    cut('_23','      if(this.cursorState == "superweapon")\n      {\n         this.parent.cash +=','      this.cursorState = "standard";\n      for(var _loc2_ in this.selected)','')
     # 24 hud
     r('_24','   this.MC.gotoAndStop(this.parent.team);\n','   this.MC.gotoAndStop(this.parent.team);\n   this.MC._x = 46;\n   this.MC._xscale = %g;\n   this.MC._yscale = %g;\n   this.MC.popup._x = %g;\n   this.MC.popup._xscale = %g;\n   this.MC.popup._yscale = %g;\n'%(SC*100,SC*100,87/SC,100/SC,100/SC)+'')
     r('_24','      else if(this.parent.level.control.selected.length)','      else if(this.parent.level.control.selected.length && (this.parent.level.level < 3 || this.parent.level.level == 11 || this.parent.level.level == 12))')
@@ -387,8 +425,70 @@ def run(S,D,cc):
     r('_28','SCREENX = 600;',f'SCREENX = {W};');r('_28','SCREENX2 = 300;',f'SCREENX2 = {W//2};')
     r('_28','initDialogue();\n','ccInit();\ninitDialogue();\n')
     r('_28','   panel.handle();\n','   panel.handle();\n   ccFrame();\n')
-    F['_28']=open(cc).read()+F['_28']
+    core(F,r)
+    here=os.path.dirname(cc)
+    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('match.as','brain.as','missions.as','skirmish.as'))+open(cc).read()+F['_28']
     for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(tok(s))
+def core(F,r):
+    """Rules shared by every mode: repeatable random numbers, ids, one order list, the computer commander."""
+    # repeatable random numbers wherever the rules use them; looks and sounds keep Flash's own
+    r('_12','0.125 * random(8)','0.125 * ccRnd(8)')
+    r('_15','this.count = random(1000);','this.count = ccRnd(1000);')
+    r('_15','0.125 * random(8)','0.125 * ccRnd(8)')
+    F['_16']=F['_16'].replace('random(','ccRnd(')
+    F['_17']=F['_17'].replace('random(','ccRnd(')
+    r('_18','Math.random()','ccRndF()',2)
+    F['_18']=F['_18'].replace('(random(3) + 1)','(RANDOM3 + 1)').replace('random(','ccRnd(').replace('RANDOM3','random(3)')
+    r('_19','angle = random(16) * 0.0625;','angle = ccRnd(16) * 0.0625;')
+    r('_19','this.count = random(1000);','this.count = ccRnd(1000);')
+    r('_19','- random(20);','- ccRnd(20);')
+    r('_22','this.buildings[random(this.buildings.length)]','this.buildings[ccRnd(this.buildings.length)]')
+    r('_22','this.blink = 10 + random(4);','this.blink = 10 + ccRnd(4);')
+    r('_22','+ random(this.stats.maxWeaponCharge);','+ ccRnd(this.stats.maxWeaponCharge);')
+    # ids and owners
+    r('_19','   this.stats = new UnitStats(this);\n','   this.ccId = ++this.parent.ccIds;\n   this.parent.ccAll[this.ccId] = this;\n   this.ccC = this.parent.ccB[this.team].yard ? true : false;\n   this.stats = new UnitStats(this);\n')
+    r('_15','   this.stats = new BuildingStats(this);\n','   this.ccId = ++this.parent.ccIds;\n   this.parent.ccAll[this.ccId] = this;\n   this.stats = new BuildingStats(this);\n')
+    r('_19','      this.active = false;\n      this.MC.removeMovieClip();\n','      this.active = false;\n      delete this.parent.ccAll[this.ccId];\n      this.MC.removeMovieClip();\n')
+    r('_15','      this.active = false;\n','      this.active = false;\n      delete this.parent.ccAll[this.ccId];\n')
+    # what each side has explored
+    r('_19','         this.parent.arena.shroud.reveal(x,y,this.stats.spread);\n      }\n','         this.parent.arena.shroud.reveal(x,y,this.stats.spread);\n      }\n      if(this.parent.ccB[this.team].seen)\n      {\n         cbSee(this.parent.ccB[this.team],x,y,this.stats.spread);\n      }\n')
+    r('_15','            if(reveal)\n            {\n','            if(this.parent.ccB[this.team].seen)\n            {\n               cbSee(this.parent.ccB[this.team],_loc3_,_loc2_,this.stats.spread);\n            }\n            if(reveal)\n            {\n')
+    # commanded units wait for orders instead of wandering
+    r('_16','   this.handle = function()\n   {\n','   this.handle = function()\n   {\n      if(this.parent.ccC)\n      {\n         return undefined;\n      }\n')
+    r('_22','         if(target && this.hal && !(target.isBuilding && target.stats.weapon))','         if(target && this.hal && !this.ccC && !(target.isBuilding && target.stats.weapon))')
+    r('_22','               if(_loc3_.stats.threat >= _loc4_)\n','               var _loc7_ = this.ccC ? cbThreat(this,_loc3_) : _loc3_.stats.threat;\n               if(_loc7_ >= _loc4_)\n')
+    r('_22','                  if(!(this.friend && !_loc3_.stats.weapon))','                  if(!(this.friend && !this.ccC && !_loc3_.stats.weapon))')
+    r('_22','                        target = _loc3_;\n                        _loc4_ = target.stats.threat;\n','                        target = _loc3_;\n                        _loc4_ = _loc7_;\n')
+    r('_22','                     if(_loc2_.stats.threat >= _loc4_)\n','                     var _loc8_ = this.ccC ? cbThreat(this,_loc2_) : _loc2_.stats.threat;\n                     if(_loc8_ >= _loc4_)\n')
+    r('_22','                           target = _loc2_;\n                           _loc4_ = target.stats.threat;\n','                           target = _loc2_;\n                           _loc4_ = _loc8_;\n')
+    r('_19','         this.parent.ccAlert(this);\n','         this.parent.ccAlert(this);\n         this.ccHurtT = this.parent.count;\n')
+    # the turn: orders and commanders run once the person's input has been read
+    r('_22','      this.uniqid = 1;\n','      this.uniqid = 1;\n      ccMatchInit(this);\n')
+    r('_22','      this.control.handle();\n','      this.control.handle();\n      ccTurn(this);\n')
+    r('_22','      this.powerChargeOppo = 0;\n','      this.powerChargeOppo = this.ccEven ? 50 : 0;\n')
+    r('_22','         this.cashOppo += cash * 5;\n','         this.cashOppo += cash * 5 * (this.ccBonus ? this.ccBonus : 1);\n')
+    # skirmish levels: their own setup, no intro film, a mission's map
+    r('_22','   this.outcome = this.stats.outcome;\n','   this.outcome = this.stats.outcome;\n   if(this.level > 40)\n   {\n      this.setup = ccSkSetup;\n      this.outcome = ccSkOutcome;\n   }\n')
+    r('_22','   if(!BUILDMODE)\n   {\n      var _loc26_ = this.parent.parent;\n','   if(!BUILDMODE && this.level < 41)\n   {\n      var _loc26_ = this.parent.parent;\n')
+    r('_22','   else\n   {\n      this.init();\n   }\n','   else\n   {\n      this.parent.level = this;\n      this.init();\n   }\n')
+    # skirmish: the superweapon follows the setup screen, for both sides
+    r('_12','         if(this.parent.level != 10 && this.parent.level != 20)\n','         if(this.parent.level != 10 && this.parent.level != 20 && this.parent.level < 41)\n')
+    r('_12','      if(this.buildingSite && !this.shortcuts[this.buildingSite.type].active)\n','      if(this.parent.ccSkirmish && !this.parent.ccSuper)\n      {\n         this.shortcuts.UK_good.active = false;\n         this.shortcuts.UK_evil.active = false;\n      }\n      if(this.buildingSite && !this.shortcuts[this.buildingSite.type].active)\n')
+    # skirmish: both sides repair by order and pay the same, and keep the same unit limits
+    r('_15','            if(this.repairing || !this.friend && (','            if(this.repairing || !this.friend && !this.parent.ccSkirmish && (')
+    r('_15','               if(this.friend && this.parent.cash >= _loc2_ ||','               if(this.parent.ccSkirmish && this.stats.isHQ)\n               {\n                  _loc2_ = 5;\n               }\n               if(this.friend && this.parent.cash >= _loc2_ ||')
+    r('_15','            if(this.parent.construction.shortcuts[_loc2_].total < this.parent.construction.shortcuts[_loc2_].max)\n','            if(ccRoom(this.parent,_loc2_,this.team))\n')
+    # an engineer cannot take a headquarters in skirmish: it has to be destroyed
+    r('_18','            if(this.target.team != this.parent.team)\n            {\n','            if(this.target.team != this.parent.team && this.parent.parent.ccSkirmish && this.target.stats.isHQ)\n            {\n               this.parent.target = false;\n               return true;\n            }\n            if(this.target.team != this.parent.team)\n            {\n')
+    r('_23','               if(this.activeTarget.isBuilding)\n               {\n                  for(_loc2_ in this.selected)','               if(this.activeTarget.isBuilding && !(this.parent.ccSkirmish && this.activeTarget.stats.isHQ))\n               {\n                  for(_loc2_ in this.selected)')
+    # the map data moves into a function, so the setup screen can draw a map before a match starts
+    i=F['_26'].index('   this.data = {');j=F['_26'].index('};\n',i)+3
+    lit=F['_26'][i+len('   this.data = '):j]
+    F['_26']='ccDat = false;\nfunction ccGameData()\n{\n   if(!ccDat)\n   {\n      ccDat = '+lit+'   }\n   return ccDat;\n}\n'+F['_26'][:i]+'   this.data = ccGameData();\n'+F['_26'][j:]
+    k=re.search(r'function ascii2num\(char\)\n\{\n   var _loc3_ = (new Array\(.*?\));\n',F['_3'],re.S).group(1)
+    F['_3']+='function ccAscii()\n{\n   return '+k+';\n}\n'
+    r('_11','this.parent.parent.data["map" + this.parent.level].slice()','this.parent.parent.data["map" + ccMapOf(this.parent.level)].slice()')
+
 XML={
  'deselect':'TAP WITH TWO FINGERS TO DESELECT','buildingsite_deselect':'LET GO TO BUILD',
  'construction_hint':'tap the icon, wait for it to build, then drag it into your base','construction_complete':'DRAG TO DEPLOY',
@@ -403,7 +503,7 @@ def xml(src,dst):
         p=re.compile(rf'(<int_{k}>)(.*?)(</int_{k}>)',re.S);assert p.search(t),k
         if v is None: t=p.sub(lambda m:m[1]+re.sub('click on','tap',m[2],flags=re.I)+m[3],t)
         else: t=p.sub(lambda m:m[1]+v+m[3],t)
-    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n</root>');assert 'int_cc_sell' in t
+    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n'+''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))+'</root>');assert 'int_cc_sell' in t
     left=[x for x in re.findall(r'<int_(\w+)>([^<]*)<',t) if re.search(r'click|mouse|cursor|press',x[1],re.I)]
     print('mouse wording left:',left)
     open(dst,'wb').write(t.encode('utf-16'))

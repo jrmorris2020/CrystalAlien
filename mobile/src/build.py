@@ -14,9 +14,8 @@ shutil.rmtree('imp',ignore_errors=True);ed.run('out/game/scripts/frame_201','imp
 SOLO=True;OUT=TEST or ROOT+'/mobile/CrystAlien.swf'
 ed.solo('imp/scripts/frame_201',HERE+'/solo.as',ROOT+'/original/dialogue.xml')
 if TEST:
-    p='imp/scripts/frame_201/DoAction_28.as';t=open(p).read()
-    t=t.replace('   if(c == "state"){','   if(c == "win"){ g.level.win(); return 1; }\n   if(c == "lose"){ g.level.lose(); return 1; }\n   if(c == "cash"){ g.level.cash += a; return 1; }\n   if(c == "speed"){ g.level.construction.speed = a; return 1; }\n   if(c == "bld"){ var q = g.level.findBuilding("BA_" + panel.team); g.level.buildings.push(new Building(g.level,a + "_" + panel.team,q.tilePos.x + b,q.tilePos.y + d)); g.level.construction.doPrereq = true; return 1; }\n   if(c == "alert"){ g.level.ccAlert({friend:true,posX:9999,posY:9999}); return 1; }\n   if(c == "hq"){ var hq = g.level.findBuilding("BA_" + panel.team); hq.pain({dmg:a}); return hq.healthPerc + " active " + hq.active; }\n   if(c == "snd"){ return CC.snd; }\n   if(c == "hurt"){ var hb = g.level.findBuilding("BA_good"); var h0 = hb.health; hb.pain({dmg:20}); var r0 = h0 - hb.health; var eb = false; for(var z in g.level.units){ if(!g.level.units[z].friend){ eb = g.level.units[z]; } } h0 = eb.health; eb.pain({dmg:20}); return "ours -" + r0 + " theirs -" + (h0 - eb.health) + " diff " + g.level.ccDiff; }\n   if(c == "state"){',1);open(p,'w').write(t)
-
+    p='imp/scripts/frame_201/DoAction_28.as';t=open(p).read();k='   var g = panel.game;\n   var ct = g.level.control;\n';assert t.count(k)==1
+    open(p,'w').write(ed.tok(open(HERE+'/hooks.as').read())+t.replace(k,k+'   var hk = ccHook(c,a,b,d,e,f);\n   if(hk != undefined){ return hk; }\n'))
 r=subprocess.run(['java','-Xmx3g','-jar',JAR,'-config','autoDeobfuscate=1','-importScript',ORIG,'tmp.swf','imp'],capture_output=True,text=True)
 o=[l for l in (r.stdout+r.stderr).splitlines() if 'JAVA' not in l and l.strip()]
 if any('rror' in l or 'xception' in l for l in o): print('\n'.join(o[-25:]));sys.exit(1)

@@ -1,0 +1,384 @@
+// ---- match core: one random source, one order list, the same yard rules for both sides ----
+// Every order from a person or from the computer is plain data, stamped with its turn and side, and runs in ccExec.
+// Nothing here reads the screen, the clock or the camera. See design/multiplayer.md.
+ccSeed = 1;
+ccNextSeed = 0;
+function ccRnd(n)
+{
+   n = Math.floor(n);
+   if(!(n > 0)){ return 0; }
+   ccSeed = ccSeed * 16807 % 2147483647;
+   return ccSeed % n;
+}
+function ccRndF()
+{
+   ccSeed = ccSeed * 16807 % 2147483647;
+   return ccSeed / 2147483647;
+}
+function ccMatchInit(L)
+{
+   ccSeed = ccNextSeed ? ccNextSeed : 1 + random(2147483000);
+   ccNextSeed = 0;
+   L.ccSeed0 = ccSeed;
+   var i = 0;
+   while(i < 12)
+   {
+      ccRnd(2);
+      i++;
+   }
+   L.ccIds = 0;
+   L.ccAll = new Object();
+   L.ccQ = new Array();
+   L.ccB = new Object();
+   L.ccStrikes = new Array();
+   L.ccRally = {good:new Object(),evil:new Object()};
+}
+// ---- orders ----
+function ccOrder(L, side, k, o)
+{
+   o.k = k;
+   o.s = side;
+   L.ccQ.push(o);
+}
+// an order from the person playing on this device, for the units they have selected
+function ccSend(L, k, sel, g, x, y)
+{
+   var u = new Array();
+   var i = 0;
+   while(i < sel.length)
+   {
+      if(sel[i].isUnit){ u.push(sel[i].ccId); }
+      i++;
+   }
+   ccOrder(L,L.parent.team,k,{u:u,g:g ? g.ccId : 0,x:x,y:y});
+}
+function ccRunOrders(L)
+{
+   while(L.ccQ.length)
+   {
+      var o = L.ccQ.shift();
+      o.t = L.count;
+      if(L.ccRec){ L.ccRec.push(o); }
+      ccExec(L,o);
+   }
+}
+function ccWake(u, me)
+{
+   u.count += u.stats.reaction - u.count % u.stats.reaction - ccRnd(20);
+   if(me)
+   {
+      u.hilite = true;
+      u.ordered = true;
+   }
+}
+function ccExec(L, o)
+{
+   var me = o.s == L.parent.team && !L.ccB[o.s];
+   var us = new Array();
+   var i = 0;
+   while(i < o.u.length)
+   {
+      var u = L.ccAll[o.u[i]];
+      if(u.active && u.team == o.s){ us.push(u); }
+      i++;
+   }
+   var g = o.g ? L.ccAll[o.g] : false;
+   if(!g.active){ g = false; }
+   if(o.k == "move")
+   {
+      i = 0;
+      while(i < us.length)
+      {
+         us[i].freeBlock();
+         us[i].target = false;
+         i++;
+      }
+      i = 0;
+      while(i < us.length)
+      {
+         if(me){ us[i].ordered = true; }
+         us[i].nav.voyage(o.x,o.y,me);
+         i++;
+      }
+      i = 0;
+      while(i < us.length)
+      {
+         us[i].setBlock(us[i].tilePos.x,us[i].tilePos.y);
+         i++;
+      }
+   }
+   else if(o.k == "attack" || o.k == "use")
+   {
+      if(!g){ return undefined; }
+      i = 0;
+      while(i < us.length)
+      {
+         u = us[i];
+         if(o.k == "attack" ? u.stats.weapon : u.stats.repair || g.stats.carrier && u.stats.carriable)
+         {
+            ccWake(u,me);
+            u.target = g;
+         }
+         i++;
+      }
+   }
+   else if(o.k == "home")
+   {
+      i = 0;
+      while(i < us.length)
+      {
+         ccWake(us[i],me);
+         us[i].target = false;
+         us[i].nav.returnHome();
+         i++;
+      }
+   }
+   else if(o.k == "mine")
+   {
+      i = 0;
+      while(i < us.length)
+      {
+         us[i].nav.voyage(o.x,o.y,false,true);
+         i++;
+      }
+   }
+   else if(o.k == "deploy")
+   {
+      if(g && g.team == o.s){ g.deploy = true; }
+   }
+   else if(o.k == "sell")
+   {
+      if(g && g.team == o.s && g.isBuilding && !g.stats.isHQ){ g.destroy(true); }
+   }
+   else if(o.k == "repair")
+   {
+      if(g && g.team == o.s && g.isBuilding){ g.repairing = true; }
+   }
+   else if(o.k == "rally")
+   {
+      if(o.n == "*"){ L.ccRally[o.s] = new Object(); }
+      else { L.ccRally[o.s][o.n] = {x:o.x,y:o.y}; }
+   }
+   else if(o.k == "place")
+   {
+      ccExecPlace(L,o,me);
+   }
+   else if(o.k == "strike")
+   {
+      ccExecStrike(L,o,me);
+   }
+   else if(o.k == "build")
+   {
+      if(me){ L.construction.ccDoBuild(L.construction.shortcuts[o.n],o.q); }
+      else { ccYardStart(L,L.ccB[o.s].yard,o.n); }
+   }
+   else if(o.k == "unbuild")
+   {
+      if(me){ L.construction.ccDoUnbuild(L.construction.shortcuts[o.n]); }
+   }
+}
+function ccExecPlace(L, o, me)
+{
+   var ok = ccCanPlace(L,o.s,o.n,o.x,o.y);
+   if(me)
+   {
+      if(!ok)
+      {
+         L.construction.ccReturn(o.n);
+         L.parent.sfx.play("INT_invalid");
+         return undefined;
+      }
+      L.parent.sfx.play("INT_breakground");
+   }
+   else
+   {
+      var y = L.ccB[o.s].yard;
+      if(y.b != o.n || !y.bDone){ return undefined; }
+      if(!ok){ return undefined; }
+      y.b = "";
+      y.bp = 0;
+      y.bDone = false;
+   }
+   if(o.s == L.parent.team){ L.outcomeFutures++; }
+   L.buildings.push(new Building(L,o.n,o.x,o.y,o.s));
+}
+function ccExecStrike(L, o, me)
+{
+   if(me)
+   {
+      if(!L.construction.ccSpendStrike()){ return undefined; }
+      L.launchSuperweapon(o.x,o.y);
+      return undefined;
+   }
+   var y = L.ccB[o.s].yard;
+   if(y.u != "UK_" + o.s || !y.uDone){ return undefined; }
+   y.u = "";
+   y.up = 0;
+   y.uDone = false;
+   // the computer's strikes give a warning first
+   L.ccStrikes.push({t:L.count + 115,x:o.x,y:o.y,s:o.s});
+   L.parent.hud.showMessage(dialogue("int_cc_strike"));
+   L.parent.sfx.play("INT_warning");
+}
+function ccRunStrikes(L)
+{
+   var i = 0;
+   while(i < L.ccStrikes.length)
+   {
+      if(L.count >= L.ccStrikes[i].t)
+      {
+         var s = L.ccStrikes[i];
+         L.ccStrikes.splice(i,1);
+         L.launchSuperweapon(s.x,s.y);
+      }
+      else { i++; }
+   }
+}
+// ---- what a side may build, the same tech tree as the original sidebar ----
+// is there still room for another unit of this type
+function ccRoom(L, type, side)
+{
+   var st = L.construction.shortcuts[type];
+   if(!L.ccSkirmish){ return st.total < st.max; }
+   var n = 0;
+   var i = 0;
+   while(i < L.units.length)
+   {
+      if(L.units[i].active && L.units[i].type == type && L.units[i].team == side){ n++; }
+      i++;
+   }
+   return n < st.max;
+}
+function ccHas(L, side, b){ return L.findBuilding(b + "_" + side,side) != false; }
+function ccMay(L, side, type)
+{
+   var k = type.substr(0,2);
+   if(!ccHas(L,side,"BA")){ return false; }
+   if(k == "BB" || k == "UD"){ return true; }
+   if(k == "BC"){ return ccHas(L,side,"BB"); }
+   if(k == "BE"){ return ccHas(L,side,"BC"); }
+   if(k == "UE"){ return ccHas(L,side,"BE"); }
+   if(k == "UG"){ return ccHas(L,side,"BF"); }
+   if(!ccHas(L,side,"BC")){ return false; }
+   if(k == "BD" || k == "BF" || k == "UA" || k == "UB"){ return true; }
+   if(k == "UC"){ return ccHas(L,side,"BG"); }
+   if(!ccHas(L,side,"BE") || !ccHas(L,side,"BF")){ return false; }
+   if(k == "BG" || k == "UF"){ return true; }
+   if(!ccHas(L,side,"BG")){ return false; }
+   if(k == "BH" || k == "UH"){ return true; }
+   if(k == "UK"){ return L.ccSuper && ccHas(L,side,"BH"); }
+   return false;
+}
+// footprint of a building relative to the tile it is placed on: x offset, y offset, width, height
+ccFoot = {BA:[0,-2,2,4],BB:[0,0,1,2],BC:[0,0,2,2],BD:[0,0,1,2],BE:[0,-1,2,3],BF:[0,-1,2,3],BG:[0,0,1,2],BH:[0,0,1,2],BI:[-1,-1,4,3],BK:[0,-2,2,4],BL:[0,-1,2,3]};
+function ccCanPlace(L, side, type, x, y)
+{
+   var f = ccFoot[type.substr(0,2)];
+   var a = L.arena;
+   var st = L.construction.shortcuts[type];
+   var x0 = x + f[0];
+   var y0 = y + f[1];
+   var i = x0;
+   var j;
+   var v;
+   while(i < x0 + f[2])
+   {
+      j = y0;
+      while(j < y0 + f[3])
+      {
+         if(i < 1 || j < 1 || i > a.cols || j > a.rows){ return false; }
+         v = a.useds[i][j];
+         if(st.refinery)
+         {
+            if(!a.baits[i][j] || typeof v == "object" || a.tiles[i][j]){ return false; }
+         }
+         else if(v){ return false; }
+         j++;
+      }
+      i++;
+   }
+   if(!st.power){ return true; }
+   i = x0 - st.powerMargin;
+   while(i < x0 + f[2] + st.powerMargin)
+   {
+      j = y0 - st.powerMargin;
+      while(j < y0 + f[3] + st.powerMargin)
+      {
+         v = a.useds[i][j];
+         if(v.isBuilding && v.team == side && v.stats.power){ return true; }
+         j++;
+      }
+      i++;
+   }
+   return false;
+}
+// ---- the computer's build yard: same speed, cost and power rules as the player's sidebar ----
+function ccYardNew(){ return {b:"",bp:0,bDone:false,u:"",up:0,uDone:false,speed:8}; }
+function ccCash(L, side){ return side == L.parent.team ? L.cash : L.cashOppo; }
+function ccPay(L, side, n)
+{
+   if(side == L.parent.team){ L.cash -= n; }
+   else { L.cashOppo -= n; }
+}
+function ccLowPower(L, side){ return side == L.parent.team ? L.powerLow : L.powerLowOppo; }
+function ccYardStart(L, y, type)
+{
+   if(!type.length){ return undefined; }
+   if(type.charAt(0) == "B")
+   {
+      if(y.b.length){ return undefined; }
+      y.b = type;
+      y.bp = 0;
+      y.bDone = false;
+   }
+   else
+   {
+      if(y.u.length){ return undefined; }
+      y.u = type;
+      y.up = 0;
+      y.uDone = false;
+   }
+}
+// one turn of work on an item: returns the new progress, or the old one when the money has run out
+function ccYardStep(L, side, y, type, p)
+{
+   var st = L.construction.shortcuts[type];
+   var n = y.speed;
+   if(ccLowPower(L,side)){ n *= 0.5; }
+   n = Math.ceil(n);
+   if(p + n > st.constructionTime){ n = st.constructionTime - p; }
+   var c = Math.ceil(n / st.constructionTime * st.cost);
+   if(ccCash(L,side) < c){ return p; }
+   ccPay(L,side,c);
+   return p + n;
+}
+function ccYardRun(L, side, y)
+{
+   if(y.b.length && !y.bDone)
+   {
+      if(!ccMay(L,side,y.b)){ y.b = ""; }
+      else
+      {
+         y.bp = ccYardStep(L,side,y,y.b,y.bp);
+         if(y.bp >= L.construction.shortcuts[y.b].constructionTime){ y.bDone = true; }
+      }
+   }
+   if(y.u.length && !y.uDone)
+   {
+      if(!ccMay(L,side,y.u)){ y.u = ""; }
+      else
+      {
+         y.up = ccYardStep(L,side,y,y.u,y.up);
+         if(y.up >= L.construction.shortcuts[y.u].constructionTime)
+         {
+            if(y.u.substr(0,2) == "UK"){ y.uDone = true; }
+            else
+            {
+               L.units.push(new Unit(L,y.u,null,null,0.125 * ccRnd(8),side));
+               y.u = "";
+            }
+            y.up = 0;
+         }
+      }
+   }
+}

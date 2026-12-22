@@ -1,3 +1,101 @@
+   this.doConfirmedPress = function()
+   {
+      if(this.selected.length && !this.selected[0].isUnit)
+      {
+         this.resetSelected();
+         return undefined;
+      }
+      if(this.selected.length && !Key.isDown(16))
+      {
+         var p = this.parent.arena.MC.attachMovie("pulse","pulse",99999997);
+         p._x = this.pressX;
+         p._y = this.pressY / 2;
+         ccSend(this.parent,"move",this.selected,false,this.pressX,this.pressY);
+         this.parent.parent.sfx.play("INT_cursor_move");
+      }
+   };
+   // the original's click rules, with each command sent as an order
+   this.doRelease = function()
+   {
+      var L = this.parent;
+      var t = this.activeTarget;
+      var s = this.cursorState;
+      if(this.dblClickCount)
+      {
+         this.doDblClick();
+      }
+      else if(this.isDragging)
+      {
+         this.doDragRelease();
+         this.dblClickCount = 0;
+      }
+      else
+      {
+         if(t)
+         {
+            this.singleClick = false;
+            if(s == "select" || s == "standard" && t.friend)
+            {
+               if(!Key.isDown(16))
+               {
+                  this.resetSelected();
+               }
+               if(t.isBuilding)
+               {
+                  this.resetSelected();
+                  this.selected = new Array(t);
+               }
+               if(!t.isBuilding && this.selected[0].isBuilding)
+               {
+                  this.resetSelected();
+               }
+               t.selected = !t.selected;
+               L.parent.sfx.play("INT_cursor_select");
+            }
+            if(s == "target")
+            {
+               t.hilite = true;
+               ccSend(L,"attack",this.selected,t,0,0);
+               L.parent.sfx.play("INT_cursor_target");
+            }
+            if(s == "repair")
+            {
+               if(this.advancedCursorState == "repair")
+               {
+                  L.parent.sfx.play("INT_cursor_select");
+                  ccSend(L,"repair",[],t,0,0);
+               }
+               t.hilite = true;
+               ccSend(L,"use",this.selected,t,0,0);
+            }
+            if(s == "sell")
+            {
+               L.parent.sfx.play("INT_cursor_select");
+               t.hilite = true;
+               ccSend(L,"sell",[],t,0,0);
+            }
+            if(s == "deploy")
+            {
+               ccSend(L,"deploy",[],t,0,0);
+            }
+            if(s == "infiltrate")
+            {
+               if(t.friend && !t.stats.carrier)
+               {
+                  ccSend(L,"home",this.selected,false,0,0);
+               }
+               else
+               {
+                  ccSend(L,"use",this.selected,t,0,0);
+               }
+               t.hilite = true;
+               L.parent.sfx.play("INT_cursor_target");
+            }
+         }
+         this.dblClickCount = this.sensitivity;
+      }
+      this.mouseDownCount = 0;
+   };
    this.ccPos = function()
    {
       var a = this.parent.arena;
@@ -213,7 +311,7 @@
       {
          this.advancedCursorState = false;
          this.cursorState = "standard";
-         this.parent.launchSuperweapon(this.posX,this.posY);
+         ccOrder(this.parent,this.parent.parent.team,"strike",{x:this.posX,y:this.posY});
          return undefined;
       }
       this.doCursor();
@@ -242,7 +340,7 @@
       var b = this.selected[0];
       if(!t && CC.rally && b.isBuilding && b.friend && ccUnitHomes[b.type.substr(0,2)] && !this.advancedCursorState)
       {
-         this.parent.ccRally[b.type] = {x:this.posX,y:this.posY};
+         ccOrder(this.parent,this.parent.parent.team,"rally",{n:b.type,x:this.posX,y:this.posY});
          this.parent.parent.sfx.play("INT_cursor_move");
          var p = this.parent.arena.MC.attachMovie("pulse","pulse",99999997);
          p._x = this.posX;
@@ -299,8 +397,8 @@
    this.ccRallyDraw = function()
    {
       var b = this.selected[0];
-      var r = this.parent.ccRally[b.type];
-      if(!CC.rally || !b.isBuilding || !r)
+      var r = this.parent.ccRally[b.team][b.type];
+      if(!b.isBuilding || !b.friend || !r)
       {
          return undefined;
       }

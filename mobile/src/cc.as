@@ -1,6 +1,8 @@
 // CrystAlien Conflict touch layer. Everything here is additive; original logic is called, not replaced.
 PX = 500; PY = 200; TOUCHING = false; CCLINGER = 0;
 ccMode = ""; ccAcc = 0; ccPage = "good"; ccG = {m:"none"};
+ccOX = 0; // sideways shift of the added screens, for stages of another width
+ccAsc = false;
 ccSpeeds = [1,1.5,2]; ccSpeedNames = ["1X","1.5X","2X"];
 ccPar = [0,150,150,360,420,600,720,900,720,720,1200,180,180,360,420,480,600,900,900,900,1200,480,480,600,300,0,300,300,600,480,0,600,600,720];
 ccUnitHomes = {BC:1,BE:1,BK:1};
@@ -26,10 +28,11 @@ function ccInit()
    if(SO.data.specialGoodUnlocked){ ccUnlock(31); }
    flash.external.ExternalInterface.addCallback("cc",_root,ccCmd);
 }
-ccDiffs = ["EASY","NORMAL","HARD"];
-ccHurt = [0.7,1,1.35]; // damage your side takes
-ccHit = [1.3,1,0.8];   // damage your side deals
-function ccKey(n, d){ return ["e","m","h"][d] + n; }
+ccDiffs = ["EASY","NORMAL","HARD","LUNATIC"];
+// damage your side takes and deals; the last pair is Lunatic in a skirmish
+ccHurt = [0.7,1,1,1.35,1.05];
+ccHit = [1.3,1,1,0.8,1];
+function ccKey(n, d){ return ["e","m","h","l"][d] + n; }
 function ccDmg(o, dmg)
 {
    var d = o.parent.ccDiff;
@@ -144,13 +147,13 @@ function ccPanelArt(x, y, w, h)
    var p = ccL.attachMovie("cc_panel","p" + ccN,ccN++);
    p._xscale = w / 514 * 100;
    p._yscale = h / 362 * 100;
-   p._x = x - 43 * w / 514;
+   p._x = ccOX + x - 43 * w / 514;
    p._y = y - 48 * h / 362;
 }
 function ccText(kind, x, y, s, col)
 {
    var t = ccL.attachMovie("cc_t_" + kind,"t" + ccN,ccN++);
-   t._x = x;
+   t._x = ccOX + x;
    t._y = y;
    t.message = s;
    if(col != undefined){ t.tf.textColor = col; }
@@ -159,23 +162,26 @@ function ccText(kind, x, y, s, col)
 function ccButton(x, y, s, fn, arg)
 {
    var b = ccL.attachMovie("cc_btn","b" + ccN,ccN++);
-   b._x = x;
+   b._x = ccOX + x;
    b._y = y;
    b.gotoAndStop(1);
    b.message = s;
    b.fn = fn;
    b.arg = arg;
-   b.onPress = b.onRollOver = function(){ this.gotoAndStop(2); };
-   b.onRollOut = b.onReleaseOutside = function(){ this.gotoAndStop(1); };
+   b.onPress = function(){ this.gotoAndStop(2); };
+   b.onRollOver = function(){ this.gotoAndStop(2); };
+   b.onRollOut = function(){ this.gotoAndStop(1); };
+   b.onReleaseOutside = function(){ this.gotoAndStop(1); };
    b.onRelease = function(){ this.gotoAndStop(1); panel.sfx.play("INT_cursor_select"); this.fn(this.arg,this); };
    return b;
 }
 function ccEmblem(team, x, y, sc, medal)
 {
    var m = ccL.attachMovie("cc_" + team,"e" + ccN,ccN++);
-   m._x = x;
+   m._x = ccOX + x;
    m._y = y;
-   m._xscale = m._yscale = sc;
+   m._xscale = sc;
+   m._yscale = sc;
    var c = new Color(m);
    if(medal == 3){ c.setTransform({ra:100,rb:0,ga:76,gb:0,ba:12,bb:0,aa:100,ab:0}); }
    if(medal == 2){ c.setTransform({ra:80,rb:0,ga:84,gb:0,ba:90,bb:0,aa:100,ab:0}); }
@@ -187,8 +193,32 @@ function ccSplash()
 {
    var b = panel.MC.splash.bottom;
    if(b.ccm){ return undefined; }
+   ccSideLink("good",-20,67);
+   ccSideLink("evil",532,533);
    ccBarLink(b,"ccm","MISSIONS",-54,58,ccMissions,"r12");
    ccBarLink(b,"cco","OPTIONS",534,606,ccOptions,"l12");
+}
+// a fifth entry under each side's menu, following the slope of its panel
+function ccSideLink(team, x, cx)
+{
+   var m = panel.MC.splash["side_" + team].createEmptyMovieClip("ccsk",70);
+   var g = team == "good";
+   var t = m.attachMovie(g ? "cc_t_r12" : "cc_t_l12","t",1);
+   t._x = x;
+   t._y = 324.5;
+   t.message = "SKIRMISH";
+   var c = m.attachMovie("cc_chev","c",2);
+   c._xscale = g ? 100 : -100;
+   c._x = cx;
+   c._y = 310.5;
+   var h = m.createEmptyMovieClip("h",3);
+   h.beginFill(0,0);
+   var l = g ? x + 14 : cx - 30;
+   var r = g ? cx + 30 : x + 76;
+   h.moveTo(l,319); h.lineTo(r,319); h.lineTo(r,352); h.lineTo(l,352); h.lineTo(l,319);
+   h.endFill();
+   h.team = team;
+   h.onRelease = function(){ panel.sfx.play("INT_cursor_select"); ccSkScreen(this.team); };
 }
 function ccBarLink(b, nm, label, x, cx, fn, kind)
 {
@@ -233,12 +263,13 @@ function ccCell(n, x, y)
    var t = ccText("l12w",x + 20,y,open || n < 21 ? ccTitle(n) : "ACCESS CODE REQUIRED");
    t._alpha = a;
    var best = CC.best[ccKey(n,CC.diff)];
-   if(best){ ccText("r12",x + 128,y,ccTime(best),0x8A3A00)._x = x + 102; }
-   if(CC.medal[ccKey(n,CC.diff)]){ ccEmblem(ccTeam(n),x + 212,y + 7,42,CC.medal[ccKey(n,CC.diff)])._x = x + 212; }
+   if(best){ ccText("r12",x + 102,y,ccTime(best),0x8A3A00); }
+   if(CC.medal[ccKey(n,CC.diff)]){ ccEmblem(ccTeam(n),x + 212,y + 7,42,CC.medal[ccKey(n,CC.diff)]); }
    if(!open){ return undefined; }
    var h = ccL.createEmptyMovieClip("h" + ccN,ccN++);
    h.beginFill(0,0);
    h.moveTo(x - 6,y - 7); h.lineTo(x + 228,y - 7); h.lineTo(x + 228,y + 36); h.lineTo(x - 6,y + 36); h.lineTo(x - 6,y - 7);
+   h._x = ccOX;
    h.endFill();
    h.n = n;
    h.onRelease = function(){ panel.sfx.play("INT_collect"); ccPlay(this.n); };
@@ -248,9 +279,10 @@ function ccSnd(n, o){ var s = CC.snd ? n : o; if(s){ panel.sfx.play(s); } }
 function ccToggle(k, b)
 {
    if(k.substr(0,5) == "cheat"){ panel[k] = !panel[k]; }
-   else if(k == "diff"){ CC.diff = (CC.diff + 1) % 3; }
+   else if(k == "diff"){ CC.diff = (CC.diff + 1) % 4; }
    else if(k == "speed"){ CC.speed = (CC.speed + 1) % 3; }
    else { CC[k] = !CC[k]; }
+   if(k == "rally" && !CC.rally && panel.game.level.ccQ){ ccOrder(panel.game.level,panel.game.team,"rally",{n:"*"}); }
    ccSave();
    b.message = ccLabel(k);
 }
