@@ -17,6 +17,19 @@ function ccHook(c, a, b, d, e, f)
       panel.startGame(a);
       return 1;
    }
+   if(c == "mis")
+   {
+      CC.diff = b;
+      ccPlay(a);
+      return 1;
+   }
+   if(c == "skip")
+   {
+      ccNextSeed = a;
+      panel.doEndMovie("skip");
+      g.active = false;
+      return 1;
+   }
    if(c == "freeze"){ g.active = !a; return g.active; }
    if(c == "ticks")
    {
@@ -36,7 +49,21 @@ function ccHook(c, a, b, d, e, f)
    if(c == "speed"){ L.construction.speed = a; return 1; }
    if(c == "rate"){ ccSpeeds[0] = a; return 1; }
    if(c == "clear"){ L.arena.shroud.clear(); return 1; }
-   if(c == "eval"){ return String(eval(a)); }
+   if(c == "get" || c == "set")
+   {
+      // a path below panel, such as game.level.cash, or below the main timeline, such as root.ccMode
+      var q = a.split(".");
+      var o = panel;
+      if(q[0] == "root")
+      {
+         q.shift();
+         o = _root;
+      }
+      while(q.length > (c == "set" ? 1 : 0)){ o = o[q.shift()]; }
+      if(c == "get"){ return String(o); }
+      o[q[0]] = b;
+      return 1;
+   }
 }
 function ccHookSum(L)
 {
