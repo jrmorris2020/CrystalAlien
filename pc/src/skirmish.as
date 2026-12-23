@@ -1,8 +1,9 @@
 // ---- skirmish: one base each, same rules, last headquarters standing ----
+// starting places chosen so that two equal commanders each win about half of their matches
 ccMaps = [
-   {m:10,good:[6,21],evil:[25,5],grow:0.02,see:7},
-   {m:7,good:[5,26],evil:[6,5],grow:0.07,see:9},
-   {m:3,good:[4,5],evil:[19,12],grow:0.1,see:7},
+   {m:10,good:[6,21],evil:[25,6],grow:0.02,see:7},
+   {m:7,good:[5,26],evil:[19,9],grow:0.07,see:9},
+   {m:3,good:[4,5],evil:[18,10],grow:0.1,see:7},
    {m:5,good:[2,7],evil:[19,3],grow:0.1,see:9}
 ];
 // a headquarters four times as tough as in the missions, so one lucky strike does not end a match

@@ -79,7 +79,8 @@ function ccExec(L, o)
    while(i < o.u.length)
    {
       var u = L.ccAll[o.u[i]];
-      if(u.active && u.team == o.s){ us.push(u); }
+      // passengers of a dropship wait off the map and take no orders
+      if(u.active && u.team == o.s && !(u.posX < 0)){ us.push(u); }
       i++;
    }
    var g = o.g ? L.ccAll[o.g] : false;

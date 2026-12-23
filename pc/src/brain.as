@@ -3,7 +3,7 @@
 // Its memory is numbers, text and ids, so a match can be saved and replayed. Lunatic's extras are match settings.
 cbLv = [
    {eco:46,fix:0.5,mil:46,air:120,bGap:230,uGap:210,mine:2,wave0:8200,waveGap:3600,wave:1800,grow:900,raid:0,keep:0.25,aim:0,near:0.8,flee:0,back:0,odds:0,counter:0,spread:0,tow:1,plans:[4,5]},
-   {eco:23,fix:0.75,mil:23,air:80,bGap:70,uGap:60,mine:3,wave0:6600,waveGap:2300,wave:3600,grow:1500,raid:4200,keep:0.2,aim:0,near:0.8,flee:0,back:0.3,odds:0,counter:0.5,spread:0,tow:2,plans:[4,5]},
+   {eco:23,fix:0.75,mil:23,air:80,bGap:70,uGap:85,mine:3,wave0:6600,waveGap:2300,wave:3600,grow:1500,raid:4200,keep:0.2,aim:0,near:0.8,flee:0,back:0.3,odds:0,counter:0.5,spread:0,tow:2,plans:[4,5]},
    {eco:9,fix:0.93,mil:8,air:24,bGap:0,uGap:0,dance:1,mine:4,wave0:6400,waveGap:1000,wave:3600,grow:1800,raid:4000,keep:0.12,aim:1,near:0.8,dI:20,dR:8,dN:0.55,dK:0.5,wD:12,wH:12,wK:6,wS:0,flee:1,back:0.5,odds:1.15,counter:1,spread:1,tow:3,plans:[0,1,2,3]},
    {eco:9,fix:0.93,mil:8,air:24,bGap:0,uGap:0,dance:1,mine:4,wave0:5400,waveGap:700,wave:3600,grow:1800,raid:3600,keep:0.1,aim:1,near:0.8,dI:20,dR:8,dN:0.55,dK:0.5,wD:12,wH:12,wK:6,wS:0,flee:1,back:0.5,odds:1.15,counter:1,spread:1,tow:3,plans:[0,1,2,3]},
    // the same two again for the story missions, where the army is given
