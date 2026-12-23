@@ -6,7 +6,8 @@
 // r: [first turn, then every, how many] guards that leave to join the attackers
 // a: strike fighters choose their targets, with at least this pause between raids
 // b: its fighters are replaced as they fall, so it presses on
-// w: until this turn the wanderers roam freely, as the mission opens; l: values Lunatic uses instead
+// w: until this turn the wanderers roam freely, as the mission opens; n: this many of them always do
+// l: values Lunatic uses instead
 // y: [army, first turn, pause] for a working enemy headquarters: it rebuilds what it loses and trains up to that much army
 ccMis = {
    m3:{g:5,h:400,f:3000,p:850,c:700,r:[2600,2400,2],l:{f:3200,p:900,c:600}},
@@ -22,7 +23,7 @@ ccMis = {
    m18:{g:5,h:800,f:2000,p:600,a:500},
    m19:{g:4},
    m20:{g:6,h:2400,f:5000,p:1700,c:3600,a:500,y:[5000,5500,700]},
-   m21:{g:4,h:400,f:2300,p:800,c:600},
+   m21:{g:4,h:400,f:2300,p:900,c:400,n:2},
    m22:{g:5,h:400,f:300,p:500,w:1400,y:[3000,5000,700]},
    m23:{a:700},
    m26:{g:4},
@@ -155,6 +156,7 @@ function cmTake(L, B)
 {
    var M = B.m;
    var free = 0;
+   var wild = 0;
    if(M.r && L.count >= (B.rT ? B.rT : B.t0 + M.r[0]))
    {
       free = M.r[2];
@@ -192,7 +194,8 @@ function cmTake(L, B)
             if(k == "still" && u.hal.standStill && u.hal.standStill < L.count || k == "seek")
             {
                // units walled in by the map stay as the mission placed them
-               if(M.h && !(k == "seek" && M.w && L.count < B.t0 + M.w) && (u.stats.flying || B.df.d[u.tilePos.x][u.tilePos.y])){ cmFree(u); }
+               if(k == "seek" && (M.w && L.count < B.t0 + M.w || M.n && wild < M.n)){ wild++; }
+               else if(M.h && (u.stats.flying || B.df.d[u.tilePos.x][u.tilePos.y])){ cmFree(u); }
             }
             else if(M.g && (k == "still" || k == "roam")){ u.ccPost = {x:u.tilePos.x,y:u.tilePos.y,t:k}; }
          }
