@@ -5,14 +5,21 @@
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#stage,#stage ruffle-player{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cover{position:fixed;inset:0;background:#000 url(../site/bg.jpg) center/cover;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}#cover img{width:300px;margin-bottom:10vh;opacity:0;transition:opacity .3s}#cover.ready img{opacity:1}</style></head>
 <body><div id="stage"></div><div id="cover"><img src="../site/start.png" alt="Click to start"></div>
-<script>window.RufflePlayer={config:{autoplay:"off",unmuteOverlay:"hidden",splashScreen:false,letterbox:"on",contextMenu:"off",allowScriptAccess:false,logLevel:"error",warnOnUnsupportedContent:false,showSwfDownload:false,maxExecutionDuration:60}}</script>
+<script>window.RufflePlayer={config:{autoplay:"off",unmuteOverlay:"hidden",splashScreen:false,letterbox:"on",contextMenu:"off",allowScriptAccess:true,allowFullscreen:true,logLevel:"error",warnOnUnsupportedContent:false,showSwfDownload:false,maxExecutionDuration:60}}</script>
 <script src="ruffle/ruffle.js"></script>
 <script>
+function ccMode(){}
 addEventListener('load',function(){
  var cover=document.getElementById('cover'),player=RufflePlayer.newest().createPlayer(),api=player.ruffle();
+ function tell(what){try{api.callExternalInterface('cc',what)}catch(e){}}
  document.getElementById('stage').appendChild(player);
  player.addEventListener('loadedmetadata',function(){cover.className='ready'});
- api.load({url:'game.swf',base:'./',allowScriptAccess:false});
+ // two things the game cannot see for itself: a very short right click, and the mouse leaving the window
+ player.addEventListener('pointerdown',function(e){if(e.button===2)tell('right')},true);
+ document.addEventListener('mouseleave',function(){tell('out')});
+ addEventListener('blur',function(){tell('out')});
+ addEventListener('contextmenu',function(e){e.preventDefault()});
+ api.load({url:'game.swf',base:'./',allowScriptAccess:true});
  cover.addEventListener('click',function(){if(cover.className!=='ready')return;api.resume();cover.style.display='none';player.focus()});
 });
 </script></body></html>
