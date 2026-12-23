@@ -312,7 +312,7 @@ function ccOptions()
    i = 0;
    while(i < a.length){ ccButton(460,56 + i * 46,ccLabel(a[i]),ccToggle,a[i]); i++; }
    ccText("c12",481,292,"NO MEDALS OR SCORES");
-   ccText("c12w",190,250,"DIFFICULTY APPLIES FROM THE NEXT MISSION YOU START.  MEDALS ARE KEPT FOR EACH ONE");
+   ccText("c12w",190,250,"SKILL APPLIES FROM THE NEXT MISSION YOU START.  MEDALS ARE KEPT FOR EACH ONE");
    ccButton(328,347,"BACK",ccBack);
 }
 function ccPause()

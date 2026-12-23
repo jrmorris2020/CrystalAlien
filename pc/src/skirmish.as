@@ -262,7 +262,7 @@ function ccSkDebrief(g)
    var t = L.count / 23;
    var cheat = panel.cheatsEnabled();
    var k = ccSkKey();
-   if(!CC.sk){ ccSkLoad(); }
+   if(!CC.sk){ CC.sk = {map:ccSk.map,lv:ccSk.lv,sup:ccSk.sup ? 1 : 0,rec:{}}; }
    if(!CC.sk.rec[k]){ CC.sk.rec[k] = {w:0,l:0,t:0}; }
    var r = CC.sk.rec[k];
    if(!cheat)

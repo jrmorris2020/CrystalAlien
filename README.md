@@ -16,7 +16,7 @@
 
 ## What the versions add to the original
 - **Skirmish:** one base each against a computer commander, four maps, either side, four skills, superweapons on or off.
-- **Skill:** Easy and Normal play like the original. On Hard the enemy thinks: it gathers its attackers, goes for weak spots, pulls out of losing fights and answers calls for help. Lunatic does the same and cheats.
+- **Skill:** Normal plays like the original, and Easy lets your side hit harder. On Hard the enemy thinks: it gathers its attackers, goes for weak spots, pulls out of losing fights and answers calls for help. Lunatic does the same and cheats. Missions 1, 2, 9, 11, 12, 13, 17, 24, 27 and 33 give the enemy nothing to command, so there Hard is the same as Normal.
 - **PC:** 16:9 stage, mouse and keyboard, zoom, full screen. The full list is under Options, Controls.
 - **iPhone:** 866 x 400 stage and touch controls for FlashArch.
 - Build queue, rally points, attack alerts, mission list, medals, high scores and optional new sounds in both.
