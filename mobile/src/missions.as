@@ -5,23 +5,25 @@
 // f: no attack before this turn; p: pause between attacks; c: most that goes out at once (all counted from the end of the tutorial)
 // r: [first turn, then every, how many] guards that leave to join the attackers
 // a: strike fighters choose their targets, with at least this pause between raids
+// b: its fighters are replaced as they fall, so it presses on
+// w: until this turn the wanderers roam freely, as the mission opens; l: values Lunatic uses instead
 // y: [army, first turn, pause] for a working enemy headquarters: it rebuilds what it loses and trains up to that much army
 ccMis = {
-   m3:{g:5,h:400,f:3200,p:900,c:600,r:[2600,2400,2]},
+   m3:{g:5,h:400,f:3000,p:850,c:700,r:[2600,2400,2],l:{f:3200,p:900,c:600}},
    m4:{g:4,h:700,f:1500,p:500},
-   m5:{g:3,h:1200,f:4200,p:1500,c:1200,r:[7000,3000,1]},
-   m6:{g:4,h:1200,f:2500,p:900,c:1800},
+   m5:{g:3,h:1200,f:3000,p:1100,c:1800,r:[6000,3000,1]},
+   m6:{g:4,h:1200,f:2500,p:900,c:1800,b:1},
    m7:{g:6,h:1800,f:1500,p:600,r:[3000,2500,2]},
    m8:{g:4},
    m10:{g:6,h:2400,f:5000,p:1700,c:3600,a:500,y:[5000,5500,700]},
-   m14:{g:3,h:600,f:2200,p:700,c:1000},
+   m14:{g:3,h:600,f:1800,p:650,c:1200},
    m15:{g:3},
-   m16:{g:5,h:1200,f:2600,p:900,c:1800},
+   m16:{g:5,h:1200,f:1500,p:650,c:2400},
    m18:{g:5,h:800,f:2000,p:600,a:500},
    m19:{g:4},
    m20:{g:6,h:2400,f:5000,p:1700,c:3600,a:500,y:[5000,5500,700]},
-   m21:{g:4,h:400,f:2500,p:1000,c:400},
-   m22:{g:5,h:400,f:300,p:500,y:[3000,5000,700]},
+   m21:{g:4,h:400,f:2300,p:800,c:600},
+   m22:{g:5,h:400,f:300,p:500,w:1400,y:[3000,5000,700]},
    m23:{a:700},
    m26:{g:4},
    m28:{g:4},
@@ -29,13 +31,21 @@ ccMis = {
    m31:{g:4},
    m32:{g:5}
 };
-// missions with a handful of units and no way to replace them: Lunatic's damage bonus is smaller there too
-ccFew = {m8:1,m9:1,m12:1,m13:1,m15:1,m17:1,m19:1,m24:1,m26:1,m27:1,m28:1,m29:1,m31:1,m32:1,m33:1};
+// Lunatic's damage bonus is smaller where you have a handful of units and no way to replace them, and in two
+// missions that endless enemy numbers already make hard
+ccFew = {m14:1,m21:1,m8:1,m9:1,m12:1,m13:1,m15:1,m17:1,m19:1,m24:1,m26:1,m27:1,m28:1,m29:1,m31:1,m32:1,m33:1};
 function cmStart(L)
 {
    if(L.ccDiff > 2 && ccFew["m" + L.level]){ L.ccPain = 5; }
    var M = ccMis["m" + L.level];
    if(!M || !(L.ccDiff > 1)){ return undefined; }
+   if(L.ccDiff > 2 && M.l)
+   {
+      var N = new Object();
+      for(var k in M){ N[k] = M[k]; }
+      for(k in M.l){ N[k] = M.l[k]; }
+      M = N;
+   }
    var side = L.parent.oppo;
    var foe = L.parent.team;
    var B = cbBrainNew(L,side,L.ccDiff + 2,false);
@@ -44,7 +54,7 @@ function cmStart(L)
    B.was = new Array();
    B.aim = 0;
    // where the mission gives the enemy endless money, losses are nothing to run from
-   B.brave = L.cashOppo > 50000;
+   B.brave = M.b || L.cashOppo > 50000;
    B.care = B.brave ? 0.2 : 0.7;
    // home is the enemy's main building, the target end is yours; without one, wherever the units stand
    var h = cmMain(L,side);
@@ -163,10 +173,18 @@ function cmTake(L, B)
          }
          else if(u.ccPost)
          {
-            if(free > 0 && !u.ccC || u.ccPost.t == "still" && u.hal.standStill && u.hal.standStill < L.count)
+            var due = u.ccPost.t == "still" && u.hal.standStill && u.hal.standStill < L.count;
+            if(free > 0 && !u.ccC || due)
             {
                free--;
                if(M.h){ cmFree(u); }
+               else if(due)
+               {
+                  // its time has come: from now on it roams the map, as the mission meant it to
+                  u.ccPost = false;
+                  u.ccC = false;
+                  u.hal.type = "seek";
+               }
             }
          }
          else if(!u.ccC)
@@ -174,7 +192,7 @@ function cmTake(L, B)
             if(k == "still" && u.hal.standStill && u.hal.standStill < L.count || k == "seek")
             {
                // units walled in by the map stay as the mission placed them
-               if(M.h && (u.stats.flying || B.df.d[u.tilePos.x][u.tilePos.y])){ cmFree(u); }
+               if(M.h && !(k == "seek" && M.w && L.count < B.t0 + M.w) && (u.stats.flying || B.df.d[u.tilePos.x][u.tilePos.y])){ cmFree(u); }
             }
             else if(M.g && (k == "still" || k == "roam")){ u.ccPost = {x:u.tilePos.x,y:u.tilePos.y,t:k}; }
          }

@@ -62,8 +62,8 @@ function ccDmg(o, dmg)
 {
    var d = o.parent.ccPain;
    if(d == undefined || d == 1){ return dmg; }
-   // the driller you race to save lasts as long as ever
-   if(d > 2 && o == o.parent.specialBuilding){ return dmg; }
+   // the driller you race to save lasts as long as ever; hardier, it would repair itself and win the mission alone
+   if(o == o.parent.specialBuilding){ return dmg; }
    return dmg * (o.friend ? ccHurt[d] : ccHit[d]);
 }
 function ccMaxLoss(L){ return Math.max(1,Math.floor(L.ccMade * 0.2)); }
