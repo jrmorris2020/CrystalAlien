@@ -2,24 +2,67 @@
 <html lang="en"><head><meta charset="utf-8"><title>CrystAlien Conflict</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="icon" href="../site/icon.png">
-<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#stage,#stage ruffle-player{position:absolute;inset:0;width:100%;height:100%;display:block}
-#cover{position:fixed;inset:0;background:#000 url(../site/bg.jpg) center/cover;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}#cover img{width:300px;margin-bottom:10vh;opacity:0;transition:opacity .3s}#cover.ready img{opacity:1}</style></head>
-<body><div id="stage"></div><div id="cover"><img src="../site/start.png" alt="Click to start"></div>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#stage,#stage ruffle-player{position:absolute;top:0;left:0;width:100%;height:100%;display:block}#stage{transform-origin:0 0}
+#cover{position:fixed;inset:0;background:#000 url(../site/bg.jpg) center/cover;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}#cover img{width:300px;margin-bottom:10vh;opacity:0;transition:opacity .3s}#cover.ready img{opacity:1}
+#bar{position:absolute;left:50%;bottom:14vh;width:240px;height:8px;margin-left:-120px;border:2px solid #111;border-radius:3px;background:#0008;box-shadow:0 0 0 1px #ddd}#bar i{display:block;width:0;height:100%;background:#f07800}#cover.ready #bar{display:none}</style></head>
+<body><div id="stage"></div><div id="cover"><img src="../site/start.png" alt="Click to start"><div id="bar"><i></i></div></div>
 <script>window.RufflePlayer={config:{autoplay:"off",unmuteOverlay:"hidden",splashScreen:false,letterbox:"on",contextMenu:"off",allowScriptAccess:true,allowFullscreen:true,logLevel:"error",warnOnUnsupportedContent:false,showSwfDownload:false,maxExecutionDuration:60}}</script>
 <script src="ruffle/ruffle.js"></script>
 <script>
 function ccMode(){}
+// Is there a graphics chip that the browser really uses? Without one Ruffle's usual way draws 1 to 8 pictures a second and its
+// plain canvas all 23. The canvas knows no glows, so the game is told (soft) and puts dark copies behind its light texts instead.
+function chip(){
+ try{
+  var o={failIfMajorPerformanceCaveat:true},new_=function(k){return document.createElement('canvas').getContext(k,o)},g=new_('webgl2')||new_('webgl');
+  if(!g)return false;
+  var i=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(i?i.UNMASKED_RENDERER_WEBGL:g.RENDERER)),e=g.getExtension('WEBGL_lose_context');
+  if(e)e.loseContext();
+  return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(n);
+ }catch(e){return true}
+}
 addEventListener('load',function(){
- var cover=document.getElementById('cover'),player=RufflePlayer.newest().createPlayer(),api=player.ruffle();
- function tell(what){try{api.callExternalInterface('cc',what)}catch(e){}}
- document.getElementById('stage').appendChild(player);
- player.addEventListener('loadedmetadata',function(){cover.className='ready'});
- // two things the game cannot see for itself: a very short right click, and the mouse leaving the window
- player.addEventListener('pointerdown',function(e){if(e.button===2)tell('right')},true);
- document.addEventListener('mouseleave',function(){tell('out')});
- addEventListener('blur',function(){tell('out')});
+ var cover=document.getElementById('cover'),stage=document.getElementById('stage'),player,api,data,begun=false;
+ // too slow lately (see watch), or asked for with ?draw=plain; ?draw=chip insists on the usual way
+ function slow(now){try{if(now)localStorage.setItem('ccSlow',Date.now());return Date.now()-localStorage.getItem('ccSlow')<30*864e5}catch(e){return false}}
+ var asked=(location.search.match(/[?&]draw=(\w+)/)||[])[1],soft=asked?asked==='plain':slow()||!chip();
+ // the plain canvas is drawn at no more than full HD, and enlarged from there on finer screens
+ function fit(){
+  var k=soft?Math.min(1,Math.sqrt(2.1e6/(innerWidth*innerHeight))/devicePixelRatio):1,y=stage.style;
+  y.width=y.height=k<1?100*k+'%':'';y.transform=k<1?'scale('+1/k+')':'';
+ }
+ function tell(){try{return api.callExternalInterface('cc',...arguments)}catch(e){}}
+ function side(at,size){return at<3?-1:at>size-4?1:0}
+ function make(){
+  if(player)player.remove();fit();
+  player=RufflePlayer.newest().createPlayer();api=player.ruffle();stage.appendChild(player);
+  player.addEventListener('loadedmetadata',function(){if(begun){api.resume();player.focus()}else cover.className='ready'});
+  // two things the game cannot see for itself: a very short right click, and the mouse leaving the window (and which way)
+  player.addEventListener('pointerdown',function(e){if(e.button===2)tell('right')},true);
+  // the file name also decides where the saved games are kept
+  return api.load(Object.assign({base:'./',allowScriptAccess:true},data?{data:data,swfFileName:'game.swf'}:{url:'game.swf'},soft?{preferredRenderer:'canvas',parameters:{soft:1}}:{}));
+ }
+ // a chip may still be too weak: if the title stays below fourteen pictures a second, it starts again there and then on the plain canvas
+ function watch(){
+  var from=performance.now(),t=from,n=0,bad=0;
+  requestAnimationFrame(function tick(now){
+   n++;
+   if(now-t>=1000){
+    bad=n*1000/(now-t)<14&&!document.hidden&&document.hasFocus()&&/^mode=splash/.test(tell('state'))?bad+1:0;n=0;t=now;
+    if(bad>3){soft=true;slow(true);make();return}
+   }
+   if(now-from<6e4)requestAnimationFrame(tick);
+  });
+ }
+ document.addEventListener('mouseleave',function(e){tell('out',side(e.clientX,innerWidth),side(e.clientY,innerHeight))});
+ addEventListener('resize',fit);
+ addEventListener('blur',function(){tell('out',0,0)});
  addEventListener('contextmenu',function(e){e.preventDefault()});
- api.load({url:'game.swf',base:'./',allowScriptAccess:true});
- cover.addEventListener('click',function(){if(cover.className!=='ready')return;api.resume();cover.style.display='none';player.focus()});
+ // the game is one large file: show how much of it has arrived
+ fetch('game.swf').then(function(r){if(!r.ok)throw r;
+  var all=+r.headers.get('content-length')||15e6,got=0,parts=[],from=r.body.getReader(),bar=document.querySelector('#bar i');
+  return from.read().then(function next(x){if(x.done)return new Blob(parts).arrayBuffer();parts.push(x.value);got+=x.value.length;bar.style.width=Math.min(100,100*got/all)+'%';return from.read().then(next)});
+ }).then(function(d){data=d},function(){}).then(make);
+ cover.addEventListener('click',function(){if(cover.className!=='ready')return;begun=true;api.resume();cover.style.display='none';player.focus();if(!soft&&asked!=='chip')watch()});
 });
 </script></body></html>
