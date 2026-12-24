@@ -614,6 +614,7 @@ function cbSpotRun(L, B, n)
    var k = S.n.substr(0,2);
    var f = ccFoot[k];
    var a = L.arena;
+   var U = cfUsed(L);
    while(n > 0)
    {
       if(S.i >= side * side)
@@ -625,7 +626,7 @@ function cbSpotRun(L, B, n)
       var y = B.hy - S.r + Math.floor(S.i / side);
       S.i++;
       n--;
-      if(x >= 1 && y >= 1 && x <= a.cols && y <= a.rows && !a.useds[x][y] && ccCanPlace(L,B.s,S.n,x,y))
+      if(x >= 1 && y >= 1 && x <= a.cols && y <= a.rows && !U[x][y] && ccCanPlace(L,B.s,S.n,x,y))
       {
          var cx = x + f[0] + f[2] / 2;
          var cy = y + f[1] + f[3] / 2;
@@ -645,8 +646,8 @@ function cbSpotRun(L, B, n)
          var c = 0;
          while(j < f[2] + 2)
          {
-            if(a.useds[x + f[0] - 1 + j][y + f[1] - 1]){ c++; }
-            if(a.useds[x + f[0] - 1 + j][y + f[1] + f[3]]){ c += 2; }
+            if(U[x + f[0] - 1 + j][y + f[1] - 1]){ c++; }
+            if(U[x + f[0] - 1 + j][y + f[1] + f[3]]){ c += 2; }
             j++;
          }
          s -= c * 0.45;

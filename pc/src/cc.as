@@ -1,8 +1,7 @@
 // CrystAlien Conflict for PC: added screens, medals, options and keys. Original logic is called, not replaced.
-ccMode = ""; ccAcc = 0; ccPage = "good";
+ccMode = ""; ccCovered = false; ccAcc = 0; ccPage = "good";
 ccOX = -77; // the added screens are laid out for a stage 154 wider than this one
 ccTapped = 0; ccRDown = false; ccOut = false; ccKeys = new Object();
-ccAsc = false;
 ccSpeeds = [1,1.5,2]; ccSpeedNames = ["1X","1.5X","2X"];
 ccPar = [0,150,150,360,420,600,720,900,720,720,1200,180,180,360,420,480,600,900,900,900,1200,480,480,600,300,0,300,300,600,480,0,600,600,720];
 ccUnitHomes = {BC:1,BE:1,BK:1};
@@ -97,6 +96,7 @@ function ccFrame()
    if(ccScreen){ m = "menu"; }
    else if(panel.state == "hidden" && panel.game.active && panel.game.level.camera){ m = "battle"; }
    else if(panel.state == "splash" && panel.count > 12 && !panel.MC.splash.scorePopup){ m = "splash"; ccSplash(); }
+   if(panel.state == "splash" && !ccCovered){ ccShine(); }
    if(m != ccMode)
    {
       ccMode = m;
@@ -108,6 +108,48 @@ function ccFrame()
    {
       if(!Key.isDown(ccKeys[k])){ delete ccKeys[k]; }
    }
+}
+// The title's crystal flickers and its letters shimmer as they always did. The original worked out glows and blurs for
+// them again every frame, the most expensive thing in the whole game; these are ready-made steps, one shown at a time.
+function ccShine()
+{
+   var a = panel.MC.splash.glow.ava;
+   var i = panel.MC.splash.glow.icon;
+   var k = 1;
+   if(a.n == undefined)
+   {
+      a.n = 0;
+      a.k = 0;
+      while(k < 9)
+      {
+         a["v" + k]._visible = false;
+         k++;
+      }
+   }
+   if(a.n < 11){ a._alpha = a.n * 10; }
+   a.n++;
+   k = Math.round(Math.sin(a.n / 20) * 8);
+   if(k < 0){ k = 0; }
+   if(k != a.k)
+   {
+      a["v" + a.k]._visible = false;
+      a["v" + k]._visible = true;
+      a.k = k;
+   }
+   if(i.k == undefined)
+   {
+      i.k = 0;
+      k = 1;
+      while(k < 5)
+      {
+         i["v" + k]._visible = false;
+         k++;
+      }
+   }
+   k = (i.k + 1 + random(4)) % 5;
+   i["v" + i.k]._visible = false;
+   i["v" + k]._visible = true;
+   i.k = k;
 }
 // ---- commands from the page ----
 function ccCmd(c, a, b, d, e, f)
@@ -154,6 +196,14 @@ function ccClose()
 {
    ccScreen = "";
    ccL.removeMovieClip();
+   ccCover(false);
+}
+// what lies behind a full screen is not drawn, only kept
+function ccCover(on)
+{
+   panel.MC.splash._visible = !on;
+   panel.game.MC._visible = !on;
+   ccCovered = on;
 }
 function ccLayer(name, bg)
 {
@@ -164,6 +214,7 @@ function ccLayer(name, bg)
    var d = ccL.attachMovie(bg,"bg",0);
    d.onRelease = function(){};
    d.useHandCursor = false;
+   ccCover(bg == "cc_bg");
    return ccL;
 }
 function ccPanelArt(x, y, w, h)
@@ -181,6 +232,8 @@ function ccText(kind, x, y, s, col)
    t._y = y;
    t.message = s;
    if(col != undefined){ t.tf.textColor = col; }
+   // one picture instead of one drawing step a letter
+   t.cacheAsBitmap = true;
    return t;
 }
 function ccButton(x, y, s, fn, arg)

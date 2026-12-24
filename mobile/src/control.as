@@ -397,17 +397,6 @@
    this.ccRallyDraw = function()
    {
       var b = this.selected[0];
-      var r = this.parent.ccRally[b.team][b.type];
-      if(!b.isBuilding || !b.friend || !r)
-      {
-         return undefined;
-      }
-      var l = this.drawMC.attachMovie("dashedline","ccrl",9001);
-      l._x = b.posX;
-      l._y = b.posY / 2;
-      l._xscale = r.x - b.posX;
-      l._yscale = (r.y - b.posY) / 2;
-      var m = this.drawMC.attachMovie("marker","ccrm",9002);
-      m._x = r.x;
-      m._y = r.y / 2;
+      cfRally(this,b,b.isBuilding && b.friend ? this.parent.ccRally[b.team][b.type] : false);
    };
+

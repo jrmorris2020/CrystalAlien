@@ -54,6 +54,13 @@ function ccSend(L, k, sel, g, x, y)
 }
 function ccRunOrders(L)
 {
+   // buildings go by the ground as it was when the turn began, whatever the orders before them did
+   var i = L.ccQ.length - 1;
+   while(i > -1)
+   {
+      if(L.ccQ[i].k == "place"){ cfUsed(L); }
+      i--;
+   }
    while(L.ccQ.length)
    {
       var o = L.ccQ.shift();
@@ -276,6 +283,7 @@ function ccCanPlace(L, side, type, x, y)
 {
    var f = ccFoot[type.substr(0,2)];
    var a = L.arena;
+   var U = cfUsed(L);
    var st = L.construction.shortcuts[type];
    var x0 = x + f[0];
    var y0 = y + f[1];
@@ -288,7 +296,7 @@ function ccCanPlace(L, side, type, x, y)
       while(j < y0 + f[3])
       {
          if(i < 1 || j < 1 || i > a.cols || j > a.rows){ return false; }
-         v = a.useds[i][j];
+         v = U[i][j];
          if(st.refinery)
          {
             if(!a.baits[i][j] || typeof v == "object" || a.tiles[i][j]){ return false; }
@@ -305,7 +313,7 @@ function ccCanPlace(L, side, type, x, y)
       j = y0 - st.powerMargin;
       while(j < y0 + f[3] + st.powerMargin)
       {
-         v = a.useds[i][j];
+         v = U[i][j];
          if(v.isBuilding && v.team == side && v.stats.power){ return true; }
          j++;
       }

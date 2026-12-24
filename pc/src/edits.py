@@ -4,7 +4,7 @@ def tok(s): return s.replace('@VX@',str(VX))
 def run(S,D,cc):
     os.makedirs(D,exist_ok=True)
     def load(n): return re.sub(r'^var §.*\n','',open(f'{S}/DoAction{n}.as').read(),flags=re.M)
-    F={n:load(n) for n in ['','_3','_4','_9','_11','_12','_13','_15','_16','_17','_18','_19','_22','_23','_24','_26','_27','_28']}
+    F={n:load(n) for n in ['','_3','_4','_5','_9','_10','_11','_12','_13','_15','_16','_17','_18','_19','_22','_23','_24','_26','_27','_28']}
     def r(n,a,b,c=1):
         k=F[n].count(a);assert k==c or c==0 and k,(n,a[:70],k);F[n]=F[n].replace(a,b)
     def cut(n,a,z,b):
@@ -30,15 +30,6 @@ def run(S,D,cc):
       return true;
    };
    this.addBlip = function''')
-    r('_4','      this.MCportal._x = (- this.parent.posX)','''      var al = this.parent.parent.ccAl;
-      if(al && this.parent.parent.count - al.t < 90 && !((this.parent.parent.count - al.t) % 16))
-      {
-         var pu = this.MC.attachMovie("pulse","ccpulse",20);
-         pu._xscale = pu._yscale = 45;
-         pu._x = al.x * this.scaler + this.marginX;
-         pu._y = al.y * this.scaler + this.marginY;
-      }
-      this.MCportal._x = (- this.parent.posX)''')
     # 11 arena: wider view, zoom and pan
     r('_11','this.viewWidth = 450;',f'this.viewWidth = {W-VX};')
     r('_11','this.arenaMC._x = 150;',f'this.arenaMC._x = {VX};')
@@ -81,32 +72,10 @@ def run(S,D,cc):
    };
    this.posX = 0;
 '''%(VX,W-VX,W-VX))
-    r('_11','      this.terrainMC.filters = new Array(_loc5_);\n','      var ccSnow = new Color(this.terrainMC);\n      ccSnow.setTransform({ra:110,rb:52,ga:150,gb:82,ba:180,bb:98,aa:100,ab:0});\n')
     r('_15','this.health -= weapon.dmg;','this.health -= ccDmg(this,weapon.dmg);')
     r('_19','this.health -= weapon.dmg;','this.health -= ccDmg(this,weapon.dmg);')
     # 12 construction: queue, and every click becomes an order
     r('_12','   this.doPrereq = false;\n   this.mask','   this.qB = new Array();\n   this.qU = new Array();\n   this.doPrereq = false;\n   this.mask')
-    r('_12','         if(_loc2_.disabled || _loc6_)','''         if(CC.queue)
-         {
-            _loc6_ = false;
-         }
-         var n = this.ccPending(_loc2_);
-         if(_loc2_.active && n > 1)
-         {
-            if(!_loc2_.MC.ccn)
-            {
-               var q = _loc2_.MC.attachMovie("cc_t_num","ccn",50);
-               q._x = 2;
-               q.filters = [new flash.filters.GlowFilter(0,1,3,3,10,1)];
-               q._y = 1;
-            }
-            _loc2_.MC.ccn.message = "X" + n;
-         }
-         else if(_loc2_.MC.ccn)
-         {
-            _loc2_.MC.ccn.removeMovieClip();
-         }
-         if(_loc2_.disabled || _loc6_)''')
     r('_12','      this.construct(this.constructingBuilding);\n','''      if(!this.constructingBuilding && !this.buildingSite)
       {
          this.ccNext(this.qB);
@@ -365,14 +334,6 @@ def run(S,D,cc):
     cut('_23','      if(this.cursorState == "superweapon")\n      {\n         this.parent.cash +=','      this.cursorState = "standard";\n      for(var _loc2_ in this.selected)','')
     # 24 hud
     r('_24','   this.MC.gotoAndStop(this.parent.team);\n','   this.MC.gotoAndStop(this.parent.team);\n   this.MC.popup._x = %d;\n'%OX)
-    r('_24','      this.MC.deselect = "";\n','''      this.MC.deselect = "";
-      var am = this.parent.level.control.advancedCursorState;
-      if(am)
-      {
-         this.MC.deselect = dialogue("int_cc_" + am);
-         return undefined;
-      }
-''')
     for f in ['pressRestart','pressQuit','pressResume']: r('_24',f'   this.{f} = function()\n   {{\n',f'   this.{f} = function()\n   {{\n      ccClose();\n')
     # 27 panel: centre, game speed
     r('_27','   this.MC.parent = this;\n','   this.MC.parent = this;\n   this.MC._x = %d;\n'%OX)
@@ -394,7 +355,8 @@ def run(S,D,cc):
     r('_28','   MOUSESCROLL = delta * 2;\n','   ccWheel(delta);\n')
     core(F,r)
     here=os.path.dirname(cc)
-    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('match.as','brain.as','missions.as','skirmish.as'))+open(cc).read()+F['_28']
+    fast(F,r,cut,here,'this.MC.hitTest(_root._xmouse,_root._ymouse,true)','{x:_root._xmouse,y:_root._ymouse}')
+    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','brain.as','missions.as','skirmish.as'))+open(cc).read()+F['_28']
     for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(tok(s))
 def core(F,r):
     """Rules shared by every mode: repeatable random numbers, ids, one order list, the computer commander."""
@@ -454,7 +416,81 @@ def core(F,r):
     F['_26']='ccDat = false;\nfunction ccGameData()\n{\n   if(!ccDat)\n   {\n      ccDat = '+lit+'   }\n   return ccDat;\n}\n'+F['_26'][:i]+'   this.data = ccGameData();\n'+F['_26'][j:]
     k=re.search(r'function ascii2num\(char\)\n\{\n   var _loc3_ = (new Array\(.*?\));\n',F['_3'],re.S).group(1)
     F['_3']+='function ccAscii()\n{\n   return '+k+';\n}\n'
-    r('_11','this.parent.parent.data["map" + this.parent.level].slice()','this.parent.parent.data["map" + ccMapOf(this.parent.level)].slice()')
+
+NB=[(0,-1,10),(1,-1,14),(1,0,10),(1,1,14),(0,1,10),(-1,1,14),(-1,0,10),(-1,-1,14)]
+def neighbours():
+    """The eight steps of the route finder, written out so a route costs no function calls."""
+    o=[]
+    for dx,dy,inc in NB:
+        c={0:'0',1:'1',-1:'2'};X={0:'x',1:'x1',-1:'x2'}[dx];Y={0:'y',1:'y1',-1:'y2'}[dy];cx,cy=c[dx],c[dy]
+        edge=' && '.join(e for e in ({1:'x < cols',-1:'x > 1'}.get(dx),{1:'y < rows',-1:'y > 1'}.get(dy)) if e)
+        o.append(f'''         if({edge})
+         {{
+            k = g + {inc};
+            q = t{cx}[{Y}];
+            if((!q || k < q.g) && (fly || !m{cx}[{Y}]))
+            {{
+               w = {{x:{X},y:{Y},g:k,h:a{cx} + b{cy},p:n}};
+               t{cx}[{Y}] = w;
+               f = k + a{cx} + b{cy};
+               if(Q[f]){{ E[f].n = w; }}
+               else {{ Q[f] = w; }}
+               E[f] = w;
+               if(f < fm){{ fm = f; }}
+               open++;
+            }}
+         }}''')
+    return '\n'.join(o)
+def fast(F,r,cut,here,hover,at):
+    """The parts that made every frame expensive, replaced. See fast.as, route.as, fog.as and swaps.as."""
+    S={};name=None
+    for l in open(f'{here}/swaps.as'):
+        if l.startswith('//@ '): name=l[4:].strip();S[name]=''
+        else: S[name]+=l
+    # 3 the map's letters are looked up in a table instead of a list built anew for each
+    i=F['_3'].index('function ascii2num(char)\n{\n')+len('function ascii2num(char)\n{\n');j=F['_3'].index('\n}\n',i)
+    F['_3']=F['_3'][:i]+'   return cfCode(char);'+F['_3'][j:]
+    # 4 radar: a ready-made picture, and blips drawn as one shape
+    cut('_4','   var _loc6_ = new flash.geom.Matrix();\n','   this.handle = function()\n','   this.MC.attachBitmap(this.tileBitmap,0,true,false);\n   cfRadarPic(this);\n')
+    cut('_4','   this.handle = function()\n','   this.ccPortal = function()\n','   this.handle = function()\n   {\n      cfRadarRun(this);\n   };\n')
+    # 5 lasers without a filter
+    cut('_5','      MC.lineStyle(3,_loc2_,100);\n','      this.dx = this.dy = 0;\n','      if(cfNear(this.parent.arena,this.posX,this.posY / 2,60) || cfNear(this.parent.arena,this.targetX,this.targetY / 2,60))\n      {\n         cfBeam(MC,this.posX,this.posY / 2,this.targetX,this.targetY / 2,_loc2_);\n      }\n')
+    r('_5','   this.MC.swapDepths(this.parent.arena.getZ(this));\n','   this.MC.swapDepths(this.parent.arena.getZ(this.posX,this.posY + 100));\n')
+    r('_5','      this.MC.swapDepths(this.parent.arena.getZ(this.posX,this.posY + 100));\n      this.MC._alpha','      if(this.type != "laser")\n      {\n         this.MC.swapDepths(this.parent.arena.getZ(this.posX,this.posY + 100));\n      }\n      this.MC._alpha')
+    # 6 and 7 route finder and fog
+    F['_6']=open(f'{here}/route.as').read().replace('@NEIGHBOURS@',neighbours())
+    F['_7']=open(f'{here}/fog.as').read()
+    # 10 and 11 the ground
+    i=F['_10'].index('   var _loc2_ = this.parent.tileMC.getNextHighestDepth();\n')
+    F['_10']=F['_10'][:i]+'   this.ccF = 1;\n   this.parent.ccG.add(this);\n}\n'
+    r('_11','   this.scorchMC = this.MC.createEmptyMovieClip("scorch",-2);\n   this.scorchMC.cacheAsBitmap = true;\n','   this.ccX = 0;\n   this.ccY = 0;\n')
+    cut('_11','   this.handle = function()\n','   this.getZ = function(x, y)\n',S['arena.handle'])
+    cut('_11','   this.layoutTiles = function()\n','   this.closestAvailable = function(pos)\n',S['arena.tiles'])
+    cut('_11','   this.doSnow = function()\n','   this.layoutTiles();\n}',S['arena.snow'])
+    r('_11','      this.posY = this.MC._y = Math.round(- c.posY / 2 + this.viewHeight2);\n','      this.posY = this.MC._y = Math.round(- c.posY / 2 + this.viewHeight2);\n      this.ccX = this.posX;\n      this.ccY = this.posY;\n      this.ccG.look();\n')
+    # 12 build icons: only those on offer, and only what changed
+    r('_12','   this.qU = new Array();\n   this.doPrereq','   this.qU = new Array();\n   this.ccAct = new Array();\n   this.doPrereq')
+    cut('_12','      this.overOption = false;\n','   this.scroll = function()\n',S['construction.icons'].replace('@HOVER@',hover).replace('@AT@',at))
+    r('_12','      this.buildings = 0;\n      this.units = 0;\n','      this.buildings = 0;\n      this.units = 0;\n      this.ccAct = new Array();\n')
+    r('_12','            this[_loc4_]++;\n','            this[_loc4_]++;\n            this.ccAct.push(_loc3_);\n            _loc3_.ccA = 100;\n            _loc3_.ccGl = false;\n')
+    # 13 the building being placed reads the map of taken tiles
+    r('_13','   this.handle = function()\n   {\n','   this.handle = function()\n   {\n      cfUsed(this.parent.parent);\n')
+    # 15 and 19 buildings and units
+    cut('_15','   this.draw = function()\n','   this.checkForHit = function(',S['building.draw'])
+    cut('_19','   this.draw = function()\n','   this.checkForHit = function(',S['unit.draw'])
+    for n in ('_15','_19'): r(n,'      this.parent.arena.radar.addBlip(this);\n','')
+    # 22 the turn's bookkeeping, burn marks, and giving pictures back at the end of a level
+    cut('_22','   this.cleanup = function()\n','      var _loc12_ = this.powerLow;\n',S['level.cleanup'])
+    cut('_22','      var _loc3_ = this.arena.scorchMC.attachMovie("scorch"','      if(pulse)\n','      this.arena.ccG.scorch(x,y / 2,false);\n')
+    cut('_22','      _loc13_ = this.arena.scorchMC.attachMovie("superweapon_scorch"','      this.camera.shake += 200;\n','      this.arena.ccG.scorch(x,y / 2,true);\n')
+    r('_22','      this.parent.sfx.play("INT_windscape_stop");\n','      this.parent.sfx.play("INT_windscape_stop");\n      this.arena.ccG.free();\n      this.arena.shroud.free();\n')
+    # 23 lines kept from turn to turn
+    r('_23','this.parent.arena.shroud.active && this.parent.arena.shroud.MC["shroud_" + this.tilePos.x + "_" + this.tilePos.y]._currentframe == 1','this.parent.arena.shroud.dark(this.tilePos.x,this.tilePos.y)')
+    # 24 the sidebar's texts and power bars
+    cut('_24','   this.draw = function()\n','   this.doCash = function()\n',S['hud.draw'])
+    cut('_24','   this.doPower = function()\n','   this.flash = function()\n',S['hud.power'])
+    # 27 picture quality is set when it changes, not every frame
+    r('_27','_quality = "low";','cfQuality("low");');r('_27','_quality = "high";','cfQuality("high");')
 
 XML={
  'deselect':'TO DESELECT PRESS SPACE OR DOUBLE CLICK','buildingsite_deselect':'CLICK TO BUILD HERE.  RIGHT CLICK OR SPACE TO CANCEL',

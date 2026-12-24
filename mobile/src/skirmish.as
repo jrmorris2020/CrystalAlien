@@ -182,54 +182,25 @@ function ccSkInfo()
 // the map as the radar shows it, with both headquarters marked
 function ccSkMap(M, cx, cy, size)
 {
-   var D = ccGameData();
-   var s = D["map" + M.m];
-   if(!ccAsc)
-   {
-      ccAsc = new Object();
-      var q = ccAscii();
-      var n = 0;
-      while(n < q.length)
-      {
-         if(ccAsc["c" + q[n]] == undefined){ ccAsc["c" + q[n]] = n; }
-         n++;
-      }
-   }
-   var cols = ccAsc["c" + s[0]];
-   var rows = ccAsc["c" + s[1]];
-   var k = size / max(cols,rows);
+   var b = cfMapPic(M.m);
+   var z = size / max(b.width,b.height);
+   var w = Math.round(b.width * z);
+   var h = Math.round(b.height * z);
+   var k = z * 8;
    ccL.skmap.removeMovieClip();
    var m = ccL.createEmptyMovieClip("skmap",900);
-   var t = m.createEmptyMovieClip("t",1);
-   var i = 0;
-   while(i < cols * rows)
-   {
-      var id = ccAsc["c" + s[i + 2]];
-      if(id)
-      {
-         var c = t.attachMovie(ccAsc["c" + D.tiles[id]] & 16 ? "bait" : "tile","t" + i,i + 1);
-         c.gotoAndStop(ccAsc["c" + D.tiles[id]] & 16 ? 1 : id);
-         c._x = (i % cols) * 96;
-         c._y = Math.floor(i / cols) * 48;
-      }
-      i++;
-   }
-   var w = Math.round(cols * k);
-   var h = Math.round(rows * k);
-   var b = new flash.display.BitmapData(w,h,false,12868654);
-   var z = new flash.geom.Matrix();
-   z.scale(k / 96,k / 48);
-   b.draw(t,z);
-   t.removeMovieClip();
    var p = m.createEmptyMovieClip("p",2);
    p.beginFill(0,100);
    p.moveTo(-2,-2); p.lineTo(w + 2,-2); p.lineTo(w + 2,h + 2); p.lineTo(-2,h + 2); p.lineTo(-2,-2);
    p.endFill();
-   p.createEmptyMovieClip("b",1).attachBitmap(b,1,true,true);
+   p = m.createEmptyMovieClip("b",3);
+   p.attachBitmap(b,1,"auto",true);
+   p._xscale = z * 100;
+   p._yscale = z * 100;
    m._x = Math.round(cx + ccOX - w / 2);
    m._y = Math.round(cy - h / 2);
    var e = ["good","evil"];
-   i = 0;
+   var i = 0;
    while(i < 2)
    {
       var g = m.attachMovie("cc_" + e[i],"e" + i,10 + i);
