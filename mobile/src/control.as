@@ -167,12 +167,15 @@
       }
       if(g.m == "col")
       {
-         if(!g.sc && dx > 18 && g.o && g.o == this.parent.construction.constructingBuilding && this.parent.construction.ccLift())
+         // a finished building comes along as soon as the finger leaves its icon for the map, also after a start straight up or
+         // down, which scrolls the icons
+         if(this.ccReady(g.o) && (dx > 6 && dx * 2 > Math.abs(dy) || dx > 26) && this.parent.construction.ccLift())
          {
             ccG.m = "place";
+            this.parent.parent.sfx.play("INT_cursor_select");
             return undefined;
          }
-         if(!g.sc && Math.abs(dy) > 9)
+         if(!g.sc && Math.abs(dy) > (this.ccReady(g.o) ? 16 : 9))
          {
             g.sc = true;
          }
@@ -182,6 +185,41 @@
             g.ly = y;
          }
       }
+   };
+   this.ccReady = function(o)
+   {
+      return o && o == this.parent.construction.constructingBuilding && o.progress == o.constructionTime;
+   };
+   // While a building or a selection box is dragged, the map scrolls at its edges, faster the closer. An edge counts once the
+   // finger has been clear of it, so that lifting a building off the lowest icons does not send the map down at once.
+   this.ccEdges = function()
+   {
+      var g = ccG;
+      if(!TOUCHING || g.m != "place" && !(g.m == "map" && this.isDragging)){ return undefined; }
+      if(PX > @VX@ + 75){ g.el = true; }
+      if(PX < 780){ g.er = true; }
+      if(PY > 72){ g.eu = true; }
+      if(PY < 318){ g.ed = true; }
+      var r = g.er ? this.ccPull(866 - PX) : 0;
+      var l = g.el ? this.ccPull(PX - @VX@) : 0;
+      var u = g.eu ? this.ccPull(PY * 1.4) : 0;
+      var d = g.ed ? this.ccPull(400 - PY) : 0;
+      if(r){ this.RIGHT = r; }
+      if(l){ this.LEFT = l; }
+      if(u){ this.UP = u; }
+      if(d){ this.DOWN = d; }
+   };
+   this.ccPull = function(d)
+   {
+      if(d > 56){ return 0; }
+      return d < 20 ? 1 : 0.3 + 0.7 * (56 - d) / 36;
+   };
+   // let go of everything; once the player has done it this way a few times, the line that explains it goes away
+   this.ccLetGo = function(known)
+   {
+      if(known && this.selected.length && !(CC.tip > 2)){ CC.tip = CC.tip ? CC.tip + 1 : 1; }
+      this.parent.parent.sfx.play("INT_invalid");
+      this.resetSelected();
    };
    this.ccUp = function(x, y)
    {
@@ -210,7 +248,12 @@
          }
          else if(g.o && !g.held)
          {
-            if(g.o.disabled)
+            if(this.advancedCursorState == "sell")
+            {
+               // the sell tool also takes back what is being built or waits to be placed
+               c.ccUnqueue(g.o);
+            }
+            else if(g.o.disabled)
             {
                this.parent.parent.sfx.play("INT_invalid");
             }
@@ -232,6 +275,11 @@
          {
             this.doDragRelease();
          }
+         else if(this.selected.length && y < 34 && Math.abs(x - 546) < 170 && cfTip(this.parent))
+         {
+            // the line at the top that says so
+            this.ccLetGo(false);
+         }
          else
          {
             this.ccTap();
@@ -240,6 +288,16 @@
    };
    this.ccHold = function(x, y)
    {
+      if(ccG.m == "col" && !ccG.sc && this.ccReady(ccG.o))
+      {
+         // pressing a finished building picks it up. It used to cancel it, which is no way to treat a hesitating finger
+         if(this.parent.construction.ccLift())
+         {
+            ccG.m = "place";
+            this.parent.parent.sfx.play("INT_cursor_select");
+         }
+         return undefined;
+      }
       if(ccG.m == "col" && ccG.o && !ccG.sc)
       {
          ccG.held = true;
@@ -317,7 +375,7 @@
       this.doCursor();
       if(!this.activeTarget)
       {
-         this.ccSnap();
+         cfSnap(this,24,!this.selected.length);
       }
       var t = this.activeTarget;
       var now = getTimer();
@@ -359,40 +417,6 @@
          this.doConfirmedPress();
       }
       this.singleClick = false;
-   };
-   this.ccSnap = function()
-   {
-      var sx = this.posX;
-      var sy = this.posY;
-      var best = false;
-      var bd = 9999;
-      for(var i in this.parent.units)
-      {
-         var u = this.parent.units[i];
-         if(u.active && !u.stats.pickup && (!u.friend || !this.selected.length))
-         {
-            var d = distance(u.posX,u.posY - u.stats.altitudeT2 - u.stats.size2,sx,sy);
-            if(d < u.stats.size + 24 / this.parent.arena.ccZ && d < bd)
-            {
-               best = u;
-               bd = d;
-            }
-         }
-      }
-      if(best)
-      {
-         this.posX = best.posX;
-         this.posY = best.posY - best.stats.altitudeT2 - best.stats.size2;
-         this.tilePos = this.parent.arena.translatePos(this.posX,this.posY);
-         this.doCursor();
-         if(!this.activeTarget)
-         {
-            this.posX = sx;
-            this.posY = sy;
-            this.tilePos = this.parent.arena.translatePos(sx,sy);
-            this.doCursor();
-         }
-      }
    };
    this.ccRallyDraw = function()
    {

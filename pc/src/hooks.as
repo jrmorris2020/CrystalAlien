@@ -223,6 +223,22 @@ function ccHook(c, a, b, d, e, f)
       return typeof so[sq[0]];
    }
    if(c == "sum"){ return ccHookSum(L); }
+   if(c == "tree")
+   {
+      var tq = a.split(".");
+      var to = _root;
+      while(tq.length > 0){ to = to[tq.shift()]; }
+      return ccHookTree(to,b,"");
+   }
+   if(c == "hd"){ CC.hd = a; cfArtSet(a); return 1; }
+   if(c == "hurt")
+   {
+      var hq = b ? L.buildings[a] : L.units[a];
+      hq.health = hq.stats.maxHealth * 0.2;
+      hq.pain({dmg:1});
+      return hq.type;
+   }
+   if(c == "fine"){ return cfFine(a) + " " + ccHD + " " + CC.hd; }
    if(c == "win"){ L.win(); return 1; }
    if(c == "lose"){ L.lose(); return 1; }
    if(c == "cash"){ L.cash += a; return 1; }
@@ -244,6 +260,20 @@ function ccHook(c, a, b, d, e, f)
       o[q[0]] = b;
       return 1;
    }
+}
+function ccHookTree(m, n, p)
+{
+   var s = "";
+   for(var k in m)
+   {
+      var q = m[k];
+      if(typeof q == "movieclip" && q._parent == m)
+      {
+         s += p + k + "[" + q._currentframe + "/" + q._totalframes + (q.ccW ? " W" : "") + (q._visible ? "" : " hidden") + "] ";
+         if(n > 0){ s += ccHookTree(q,n - 1,p + k + "."); }
+      }
+   }
+   return s;
 }
 function ccHookSum(L)
 {

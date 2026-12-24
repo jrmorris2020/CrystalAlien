@@ -14,6 +14,7 @@ function ccInit()
    }
    CC = SO.data.cc;
    if(CC.diff == undefined){ CC.diff = 1; }
+   _global.ccHD = CC.hd == true;
    ccUnlock(1);
    ccUnlock(11);
    var i = 1;
@@ -38,7 +39,7 @@ ccKL.onKeyDown = function()
    if(k == 27 || k == 80)
    {
       if(ccScreen == "pause"){ panel.game.hud.pressResume(); }
-      else if(ccMode == "battle"){ ccPause(); }
+      else if(ccMode == "battle" && !(k == 27 && panel.game.level.control.ccEsc())){ ccPause(); }
       return undefined;
    }
    if(ccMode != "battle"){ return undefined; }
@@ -156,7 +157,8 @@ function ccCmd(c, a, b, d, e, f)
 {
    var g = panel.game;
    var ct = g.level.control;
-   if(c == "out"){ ccOut = true; return true; }
+   // the mouse left the window, and which way; without a way (another window took over) the map stands still
+   if(c == "out"){ ccOut = {n:a || b ? 0 : 99,x:a,y:b}; return true; }
    if(c == "right"){ ccRDown = true; return true; }
    if(c == "state"){ return ccState(); }
    if(c == "play"){ ccPlay(a); return true; }
@@ -356,9 +358,11 @@ function ccSnd(n, o){ var s = CC.snd ? n : o; if(s){ panel.sfx.play(s); } }
 function ccToggle(k, b)
 {
    if(k.substr(0,5) == "cheat"){ panel[k] = !panel[k]; }
+   else if(k == "hd"){ CC.hd = !CC.hd; cfArtSet(CC.hd); }
    else if(k == "diff"){ CC.diff = (CC.diff + 1) % 4; }
    else if(k == "speed"){ CC.speed = (CC.speed + 1) % 3; }
    else if(k == "full"){ ccFull(); }
+   else if(k == "classic"){ CC.classic = !CC.classic; CC.tip = 0; }
    else { CC[k] = !CC[k]; }
    if(k == "rally" && !CC.rally && panel.game.level.ccQ){ ccOrder(panel.game.level,panel.game.team,"rally",{n:"*"}); }
    ccSave();
@@ -369,6 +373,8 @@ function ccLabel(k)
    if(k == "diff"){ return "SKILL: " + ccDiffs[CC.diff]; }
    if(k == "speed"){ return "SPEED: " + ccSpeedNames[CC.speed]; }
    if(k == "full"){ return "FULL SCREEN: " + ccOnOff(ccIsFull()); }
+   if(k == "classic"){ return "MOUSE: " + (CC.classic ? "CLASSIC" : "MODERN"); }
+   if(k == "hd"){ return "IMAGES: " + (CC.hd ? "UPSCALED" : "ORIGINAL"); }
    if(k == "queue"){ return "BUILD QUEUE: " + ccOnOff(CC.queue); }
    if(k == "snd"){ return "NEW SOUNDS: " + ccOnOff(CC.snd); }
    if(k == "rally"){ return "RALLY POINTS: " + ccOnOff(CC.rally); }
@@ -381,33 +387,43 @@ function ccOptions()
    ccPanelArt(160,12,546,328);
    ccText("c14",98,30,"GAME");
    ccText("c14",356,30,"CHEATS");
-   var a = ["diff","speed","queue","rally","full"];
+   var a = ["diff","speed","queue","rally","hd","full"];
    var i = 0;
-   while(i < a.length){ ccButton(202,56 + i * 41,ccLabel(a[i]),ccToggle,a[i]); i++; }
+   while(i < a.length){ ccButton(202,53 + i * 37,ccLabel(a[i]),ccToggle,a[i]); i++; }
    a = ["cheatCashup","cheatBuildspeed","cheatFirepower","cheatShields","cheatShroud"];
    i = 0;
-   while(i < a.length){ ccButton(460,56 + i * 41,ccLabel(a[i]),ccToggle,a[i]); i++; }
-   ccText("c12",481,271,"NO MEDALS OR SCORES");
-   ccText("c12w",190,271,"SKILL APPLIES FROM THE NEXT MISSION YOU START.  MEDALS ARE KEPT FOR EACH ONE");
+   while(i < a.length){ ccButton(460,53 + i * 37,ccLabel(a[i]),ccToggle,a[i]); i++; }
+   ccText("c12",481,288,"NO MEDALS OR SCORES");
+   ccText("c12w",190,288,"SKILL APPLIES FROM THE NEXT MISSION YOU START.  MEDALS ARE KEPT FOR EACH ONE");
    ccButton(238,347,"CONTROLS",ccControls);
    ccButton(434,347,"BACK",ccBack);
 }
-ccHelp = [["LEFT CLICK","SELECT, MOVE, ATTACK"],["DRAG","SELECT A GROUP"],["SHIFT + CLICK","ADD OR REMOVE ONE"],["DOUBLE CLICK","ALL OF THAT TYPE"],["RIGHT CLICK","GIVE AN ORDER, OR CANCEL"],["WHEEL","ZOOM, OR SCROLL THE ICONS"],["ARROWS","SCROLL, OR USE THE MAP EDGE"],["H","GO TO YOUR BASE"],["SPACE","DESELECT OR CANCEL"],["A","ALL FIGHTERS IN VIEW"],["M","NEXT IDLE MINER"],["S","SELL A BUILDING"],["R","REPAIR A BUILDING"],["Q + NUMBER","SET A SQUAD"],["NUMBER","SELECT A SQUAD"],["W + NUMBER","SELECT IT AND GO THERE"],["P OR ESC","PAUSE"],["F","FULL SCREEN"]];
+// what the mouse does: two ways of using its buttons, then all that is the same in both
+ccHelpM = [["LEFT CLICK","SELECT A UNIT OR BUILDING"],["CLICK GROUND","DESELECT EVERYTHING"],["RIGHT CLICK","MOVE, ATTACK, OR CANCEL"],["DOUBLE CLICK","ALL OF THAT TYPE"]];
+ccHelpC = [["LEFT CLICK","SELECT, MOVE, ATTACK"],["RIGHT CLICK","DESELECT EVERYTHING"],["DOUBLE CLICK","A UNIT: ALL OF THAT TYPE"],["","THE GROUND: DESELECT"]];
+ccHelp = [["DRAG","SELECT A GROUP"],["SHIFT","ADD TO A SELECTION"],["SPACE OR ESC","DESELECT OR CANCEL"],["SCREEN EDGE","SCROLL. ALSO THE ARROWS"],["WHEEL","ZOOM, OR SCROLL THE ICONS"],["A","FIGHTERS IN VIEW. TWICE: ALL"],["Q + NUMBER","SET A SQUAD"],["NUMBER","SELECT IT. TWICE: GO THERE"],["H","GO TO YOUR BASE"],["M","NEXT IDLE MINER"],["S","SELL A BUILDING"],["R","REPAIR A BUILDING"],["F","FULL SCREEN"],["P","PAUSE"]];
 function ccControls()
 {
    ccLayer("controls","cc_bg");
    ccPanelArt(87,12,692,328);
    ccText("c20",183,24,"CONTROLS");
+   var a = (CC.classic ? ccHelpC : ccHelpM).concat(ccHelp);
    var i = 0;
-   while(i < ccHelp.length)
+   while(i < a.length)
    {
       var x = i < 9 ? 100 : 436;
       var y = 60 + i % 9 * 29;
-      ccText("r12",x + 20,y,ccHelp[i][0],0x8A3A00);
-      ccText("l12",x + 122,y,ccHelp[i][1]);
+      ccText("r12",x + 20,y,a[i][0],0x8A3A00);
+      ccText("l12",x + 122,y,a[i][1]);
       i++;
    }
-   ccButton(328,347,"BACK",ccOptions);
+   ccButton(180,347,ccLabel("classic"),ccMouse);
+   ccButton(476,347,"BACK",ccOptions);
+}
+function ccMouse()
+{
+   ccToggle("classic",{});
+   ccControls();
 }
 function ccPause()
 {
@@ -421,9 +437,9 @@ function ccPause()
    ccLayer("pause","cc_dim");
    ccL.bg._alpha = 0;
    ccL.bg._height = 1;
-   var a = ["speed","queue","rally","snd"];
+   var a = ["speed","hd","queue","snd","rally","classic"];
    var i = 0;
-   while(i < a.length){ ccButton(328,112 + i * 50,ccLabel(a[i]),ccToggle,a[i]); i++; }
+   while(i < a.length){ ccButton(i % 2 ? 460 : 202,125 + Math.floor(i / 2) * 52,ccLabel(a[i]),ccToggle,a[i]); i++; }
 }
 // ---- debrief ----
 function ccDebrief(g)

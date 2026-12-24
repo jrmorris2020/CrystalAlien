@@ -4,12 +4,14 @@ def tok(s): return s.replace('@VX@',str(VX))
 def run(S,D,cc):
     os.makedirs(D,exist_ok=True)
     def load(n): return re.sub(r'^var §.*\n','',open(f'{S}/DoAction{n}.as').read(),flags=re.M)
-    F={n:load(n) for n in ['','_3','_4','_5','_9','_10','_11','_12','_13','_15','_16','_17','_18','_19','_22','_23','_24','_26','_27','_28']}
+    F={n:load(n) for n in ['','_2','_3','_4','_5','_9','_10','_11','_12','_13','_15','_16','_17','_18','_19','_22','_23','_24','_26','_27','_28']}
     def r(n,a,b,c=1):
         k=F[n].count(a);assert k==c or c==0 and k,(n,a[:70],k);F[n]=F[n].replace(a,b)
     def cut(n,a,z,b):
         i=F[n].index(a);j=F[n].index(z,i);F[n]=F[n][:i]+b+F[n][j:]
     F['']='ccNoTracker = true;\n'
+    # 2 some hints depend on which mouse buttons are used for what
+    r('_2','   var _loc2_ = this.dialogueStore[id];\n','   var _loc2_ = this.dialogueStore[id];\n   if(CC.classic && this.dialogueStore[id + "_c"].length)\n   {\n      _loc2_ = this.dialogueStore[id + "_c"];\n   }\n')
     # 4 radar: portal follows zoom, attack alerts, jump helper
     r('_4','   this.addBlip = function','''   this.ccPortal = function()
    {
@@ -264,10 +266,8 @@ def run(S,D,cc):
                   nu.nav.voyage(rp.x,rp.y,true);
                }''')
     # 13 placement: a missed drop keeps the finished building ready; a good one becomes an order
-    cut('_13','      this.parent.parent.outcomeFutures++;\n','      this.destroy(true);\n','      ccOrder(this.parent.parent,this.parent.parent.parent.team,"place",{n:this.type,x:this.parent.parent.control.tilePos.x,y:this.parent.parent.control.tilePos.y});\n')
-    r('_13','      this.parent.parent.parent.sfx.play("INT_breakground");\n','')
-    r('_13','            if(tooFarAway || ','            if(_loc3_ < 1 || _loc2_ < 1 || _loc3_ > this.arena.cols || _loc2_ > this.arena.rows || tooFarAway || ')
-    r('_13','         this.parent.parent.cash += this.stats.cost;\n','         this.parent.ccReturn(this.type);\n')
+    # 13 a building in hand: checked by the same rule as the order, its tiles kept from turn to turn
+    F['_13']=open(os.path.dirname(cc)+'/site.as').read().replace('@SNAP@','0')
     # 15/19 alerts and tallies
     r('_15','      if(weapon.dmg)\n      {\n','      if(weapon.dmg)\n      {\n         this.parent.ccAlert(this);\n')
     r('_15','            this.parent.parent.sfx.play("INT_damage_" + (random(3) + 1));\n','            this.parent.parent.sfx.play("INT_damage_" + (random(3) + 1));\n            if(this.friend && this.stats.isHQ && this.active && this.parent.active)\n            {\n               ccSnd("CC_redalert",false);\n            }\n')
@@ -330,6 +330,8 @@ def run(S,D,cc):
     r('_22','         this.cash += cash * 5;\n','         this.cash += cash * 5;\n         this.ccMined += cash;\n')
     # 23 control
     cut('_23','   this.doConfirmedPress = function()','   this.doDrag = function(firsttime)','')
+    # over the black bars beside the game the pointer stays visible at its edge
+    r('_23','      this.cursorMC._x = _xmouse;\n      this.cursorMC._y = _ymouse;\n','      this.cursorMC._x = limit(_root._xmouse,0,SCREENX - 6);\n      this.cursorMC._y = limit(_root._ymouse,0,SCREENY - 6);\n')
     cut('_23','   this.handle = function()','   this.doCursor = function()',open(os.path.dirname(cc)+'/control.as').read())
     cut('_23','      if(this.cursorState == "superweapon")\n      {\n         this.parent.cash +=','      this.cursorState = "standard";\n      for(var _loc2_ in this.selected)','')
     # 24 hud
@@ -474,11 +476,15 @@ def fast(F,r,cut,here,hover,at):
     r('_12','      this.buildings = 0;\n      this.units = 0;\n','      this.buildings = 0;\n      this.units = 0;\n      this.ccAct = new Array();\n')
     r('_12','            this[_loc4_]++;\n','            this[_loc4_]++;\n            this.ccAct.push(_loc3_);\n            _loc3_.ccA = 100;\n            _loc3_.ccGl = false;\n')
     # 13 the building being placed reads the map of taken tiles
-    r('_13','   this.handle = function()\n   {\n','   this.handle = function()\n   {\n      cfUsed(this.parent.parent);\n')
     # 15 and 19 buildings and units
     cut('_15','   this.draw = function()\n','   this.checkForHit = function(',S['building.draw'])
     cut('_19','   this.draw = function()\n','   this.checkForHit = function(',S['unit.draw'])
     for n in ('_15','_19'): r(n,'      this.parent.arena.radar.addBlip(this);\n','')
+    # 15, 19, 22, 5, 27 the pictures come from the original or the finer set; units and buildings can change clothes on the spot
+    cut('_19','   this.MCsprite = this.MC.attachMovie("unit","unit",1);\n','   this.handle = function()',S['unit.dress'])
+    cut('_15','   this.MCbaseplate = this.MC.attachMovie("baseplate","baseplate",1);\n','   this.MC._x = this.posX;\n',S['building.dress'])
+    r('_15','   this.color = new Color(this.MCsprite.building);\n','')
+    for n,x in (('_22','explosion'),('_22','superweapon'),('_5','weapon'),('_27','movie')): r(n,f'attachMovie("{x}",',f'attachMovie(cfFine("{x}"),')
     # 22 the turn's bookkeeping, burn marks, and giving pictures back at the end of a level
     cut('_22','   this.cleanup = function()\n','      var _loc12_ = this.powerLow;\n',S['level.cleanup'])
     cut('_22','      var _loc3_ = this.arena.scorchMC.attachMovie("scorch"','      if(pulse)\n','      this.arena.ccG.scorch(x,y / 2,false);\n')
@@ -486,24 +492,38 @@ def fast(F,r,cut,here,hover,at):
     r('_22','      this.parent.sfx.play("INT_windscape_stop");\n','      this.parent.sfx.play("INT_windscape_stop");\n      this.arena.ccG.free();\n      this.arena.shroud.free();\n')
     # 23 lines kept from turn to turn
     r('_23','this.parent.arena.shroud.active && this.parent.arena.shroud.MC["shroud_" + this.tilePos.x + "_" + this.tilePos.y]._currentframe == 1','this.parent.arena.shroud.dark(this.tilePos.x,this.tilePos.y)')
+    # 23 the nearest unit under the pointer, not the first in the list; and boxes that touch are enough
+    cut('_23','      for(var _loc2_ in this.parent.units)\n      {\n         if(this.parent.units[_loc2_].checkForHit(this.posX,this.posY))\n','      if(!this.activeTarget)\n','      var _loc2_ = cfHit(this.parent,this.posX,this.posY);\n      if(_loc2_)\n      {\n         this.activeTarget = _loc2_;\n         if(_loc2_.friend)\n         {\n            this.cursorState = "select";\n         }\n      }\n')
+    cut('_23','   this.doDragRelease = function()\n','   this.updateSelected = function()\n','   this.doDragRelease = function()\n   {\n      this.isDragging = false;\n      this.dragMC._visible = false;\n      cfBox(this,Key.isDown(16));\n   };\n')
+    # 9 scrolling can be slower than full speed: the flags are shares of it now
+    for a,b in (('dy -','UP'),('dx +','RIGHT'),('dy +','DOWN'),('dx -','LEFT')): r('_9',f'         if(this.parent.control.{b})\n         {{\n            this.{a}= this.accelerate;\n',f'         if(this.parent.control.{b})\n         {{\n            this.{a}= this.accelerate * this.parent.control.{b};\n')
     # 24 the sidebar's texts and power bars
     cut('_24','   this.draw = function()\n','   this.doCash = function()\n',S['hud.draw'])
     cut('_24','   this.doPower = function()\n','   this.flash = function()\n',S['hud.power'])
+    # 22 an explosion out of sight leaves its mark and shakes the ground, but is not drawn
+    i=F['_22'].index('      var _loc2_ = this.arena.MC.attachMovie(cfFine("explosion")');j=F['_22'].index('      this.camera.shake += 5;\n',i);w=F['_22'][i:j];w=w.replace('      this.arena.ccG.scorch(x,y / 2,false);\n','')
+    F['_22']=F['_22'][:i]+'      this.arena.ccG.scorch(x,y / 2,false);\n      if(cfNear(this.arena,x,y / 2,120))\n      {\n'+''.join('   '+l+'\n' for l in w.splitlines())+'      }\n'+F['_22'][j:]
     # 27 picture quality is set when it changes, not every frame
     r('_27','_quality = "low";','cfQuality("low");');r('_27','_quality = "high";','cfQuality("high");')
 
 XML={
- 'deselect':'TO DESELECT PRESS SPACE OR DOUBLE CLICK','buildingsite_deselect':'CLICK TO BUILD HERE.  RIGHT CLICK OR SPACE TO CANCEL',
+ 'deselect':'RIGHT CLICK TO MOVE.  CLICK THE GROUND TO DESELECT','buildingsite_deselect':'CLICK TO BUILD HERE.  RIGHT CLICK OR SPACE TO CANCEL',
  'gameComplete2':'YOUR SCORE HAS BEEN SAVED','gameComplete3':'YOUR SCORE HAS BEEN SAVED',
  'gameComplete4':'SCORES CANNOT BE SAVED WITH CHEATS ENABLED.  TURN CHEATS OFF IN OPTIONS',
- 'level1_ind6':'you can deselect the miner by pressing space or double clicking','level1_ind7':'move around the map with the arrow keys or by resting the mouse at the edge.  zoom with the wheel',
- 'level11_ind5':'move around the map with the arrow keys or by resting the mouse at the edge.  zoom with the wheel'}
+ 'level1_ind2':'right click here to move the miner','level1_ind3':'right click the crystals',
+ 'level1_ind6':'to deselect the miner, click the empty ground','level1_ind7':'move the mouse to the edge of the screen to look around, or use the arrow keys.  zoom with the wheel',
+ 'level11_ind3':'right click here to move the drone','level11_ind5':'move the mouse to the edge of the screen to look around, or use the arrow keys.  zoom with the wheel',
+ 'level13_ind5':'right click here to move the extracter'}
+# the same hints when the mouse is set to CLASSIC, the original's one-button way
+OLD={'deselect':'RIGHT CLICK TO DESELECT','deselect_b':'RIGHT CLICK TO DESELECT','level1_ind2':'click here to move the miner','level1_ind3':'mine some crystals',
+ 'level1_ind6':'to deselect the miner, right click','level11_ind3':'click here to move the drone','level13_ind5':'click here to move the extracter'}
 def xml(src,dst):
     t=open(src,'rb').read().decode('utf-16')
     for k,v in XML.items():
         p=re.compile(rf'(<int_{k}>)(.*?)(</int_{k}>)',re.S);assert p.search(t),k
         t=p.sub(lambda m:m[1]+v+m[3],t)
-    new='  <int_cc_sell>CLICK A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>CLICK A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>CLICK THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n'
+    new=''.join(f'  <int_{k}_c>{v}</int_{k}_c>\r\n' for k,v in OLD.items())+'  <int_deselect_b>CLICK THE GROUND TO DESELECT</int_deselect_b>\r\n'
+    new+='  <int_cc_sell>CLICK A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>CLICK A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>CLICK THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'
     new+=''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))
     assert t.count('</root>')==1;t=t.replace('</root>',new+'</root>')
     open(dst,'wb').write(t.encode('utf-16'))

@@ -1,6 +1,7 @@
    // ---- mouse and keyboard ----
-   // The original's left-click rules stay as they were. New: right click gives orders or cancels, the wheel zooms or scrolls,
-   // quick trackpad taps are never missed, and every command goes out as an order (see design/multiplayer.md).
+   // Left picks, right gives orders, and a left click on empty ground lets go of everything. CLASSIC in the options brings back
+   // the original's way: left does both and right lets go. The wheel zooms or scrolls the icons, quick trackpad taps are never
+   // missed, and every command goes out as an order (see design/multiplayer.md).
    this.handle = function()
    {
       cfLines(this);
@@ -20,35 +21,16 @@
          return undefined;
       }
       // keys that act while held
-      this.UP = Key.isDown(this.keyUP);
-      this.RIGHT = Key.isDown(this.keyRIGHT);
-      this.DOWN = Key.isDown(this.keyDOWN);
-      this.LEFT = Key.isDown(this.keyLEFT);
+      this.UP = Key.isDown(this.keyUP) ? 1 : 0;
+      this.RIGHT = Key.isDown(this.keyRIGHT) ? 1 : 0;
+      this.DOWN = Key.isDown(this.keyDOWN) ? 1 : 0;
+      this.LEFT = Key.isDown(this.keyLEFT) ? 1 : 0;
       if(Key.isDown(72))
       {
          L.camera.focus = L.findBuilding("BA_" + L.parent.team,L.parent.team) || L.findBuilding("BK_" + L.parent.team,L.parent.team);
       }
       this.ccPos();
-      // resting at the edge scrolls the map, as in the original, unless the mouse has left the game
-      if(this.prevMouseX == mx && this.prevMouseY == my && L.count > 20)
-      {
-         this.still++;
-      }
-      else
-      {
-         this.still = 0;
-         ccOut = false;
-      }
-      this.prevMouseX = mx;
-      this.prevMouseY = my;
-      if(this.still > 1 && !ccOut && !this.ccRadar)
-      {
-         var m = this.scrollMargin;
-         if(mx > SCREENX - m && mx <= SCREENX){ this.RIGHT = true; }
-         else if(onMap && mx < @VX@ + m && (!this.isDragging || mx < @VX@ + 8)){ this.LEFT = true; }
-         if(onMap && my < m && my >= 0){ this.UP = true; }
-         else if(onMap && my > SCREENY - m && my <= SCREENY){ this.DOWN = true; }
-      }
+      this.ccEdges(mx,my,onMap);
       if(this.dblClickCount)
       {
          this.dblClickCount--;
@@ -116,6 +98,8 @@
             {
                this.pressX = this.posX;
                this.pressY = this.posY;
+               this.ccSx = mx;
+               this.ccSy = my;
                this.singleClick = true;
                this.ccMapPress = true;
             }
@@ -133,9 +117,9 @@
          }
          if(down && this.ccMapPress)
          {
-            var dx = this.pressX - this.posX;
-            var dy = this.pressY - this.posY;
-            if(!this.isDragging && dx * dx + dy * dy > 2000 / (L.arena.ccZ * L.arena.ccZ))
+            var dx = this.ccSx - mx;
+            var dy = this.ccSy - my;
+            if(!this.isDragging && dx * dx + dy * dy > 49)
             {
                L.parent.sfx.play("INT_cursor_drag");
                this.isDragging = true;
@@ -148,16 +132,16 @@
             }
          }
          this.doSquads();
-         this.ccRallyDraw();
       }
       this.FIRE = Key.isDown(this.keyFIRE) || Key.isDown(4);
       if(this.FIRE && !this.ccFireWas)
       {
          L.parent.sfx.play("INT_invalid");
-         this.resetSelected();
+         this.ccLetGo();
       }
       this.ccFireWas = this.FIRE;
       this.updateSelected();
+      this.ccRallyDraw();
       if(!onMap)
       {
          this.cursorState = "standard";
@@ -166,6 +150,63 @@
       // a tap so short that it began and ended between two frames still counts as one full click
       if(ccTapped == 2){ MOUSEDOWN = false; }
       ccTapped = 0;
+   };
+   // ---- the map scrolls while the pointer is near its edge ----
+   // It need not be still, as in the original: near the edge the map moves slowly, at the edge at full speed. Black bars beside
+   // the game count as its edge, and a mouse that slips out of the window goes on scrolling that way for two seconds.
+   this.ccEdges = function(mx, my, onMap)
+   {
+      if(mx != this.prevMouseX || my != this.prevMouseY)
+      {
+         // where the pointer happens to rest when a battle begins says nothing yet
+         ccOut = this.prevMouseX == undefined ? {n:99} : false;
+         this.prevMouseX = mx;
+         this.prevMouseY = my;
+      }
+      var r = 0;
+      var l = 0;
+      var u = 0;
+      var d = 0;
+      if(ccOut)
+      {
+         ccOut.n++;
+         if(ccOut.n < 46)
+         {
+            r = ccOut.x > 0 ? 1 : 0;
+            l = ccOut.x < 0 ? 1 : 0;
+            u = ccOut.y < 0 ? 1 : 0;
+            d = ccOut.y > 0 ? 1 : 0;
+         }
+      }
+      else if(!this.ccRadar)
+      {
+         r = this.ccPull(SCREENX - mx);
+         // the sidebar lies between the map and the left edge of the screen, so both of them pull left
+         l = mx < 5 ? 1 : onMap && (!this.isDragging || mx < @VX@ + 8) ? this.ccPull((mx - @VX@) * 1.5) : 0;
+         if(onMap)
+         {
+            u = this.ccPull(my);
+            d = this.ccPull(SCREENY - my);
+         }
+      }
+      if(!r && !l && !u && !d)
+      {
+         this.ccNear = 0;
+         return undefined;
+      }
+      // a pointer only passing through does nothing; on its way to the sidebar it gets a moment longer
+      this.ccNear++;
+      if(this.parent.count < 20 || this.ccNear < (l && !r && !u && !d && mx > 5 ? 7 : 3)){ return undefined; }
+      this.RIGHT = max(this.RIGHT,r);
+      this.LEFT = max(this.LEFT,l);
+      this.UP = max(this.UP,u);
+      this.DOWN = max(this.DOWN,d);
+   };
+   // how hard an edge pulls from this far away
+   this.ccPull = function(d)
+   {
+      if(d > this.scrollMargin){ return 0; }
+      return d < 10 ? 1 : 0.35 + 0.65 * (this.scrollMargin - d) / (this.scrollMargin - 10);
    };
    this.ccPos = function()
    {
@@ -270,6 +311,12 @@
       if(!this.selected.length){ return undefined; }
       this.dblClickCount = 0;
       this.singleClick = false;
+      if(CC.classic)
+      {
+         L.parent.sfx.play("INT_invalid");
+         this.ccLetGo();
+         return undefined;
+      }
       var b = this.selected[0];
       if(b.isBuilding)
       {
@@ -284,6 +331,7 @@
          return undefined;
       }
       this.doCursor();
+      if(!this.activeTarget){ cfSnap(this,10,false); }
       var s = this.cursorState;
       if(this.activeTarget && (s == "target" || s == "repair" || s == "infiltrate" || s == "deploy"))
       {
@@ -302,6 +350,7 @@
       ccSend(this.parent,"move",this.selected,false,this.pressX,this.pressY);
       this.parent.parent.sfx.play("INT_cursor_move");
    };
+   // the original's single click on the ground
    this.doConfirmedPress = function()
    {
       if(this.selected.length && !this.selected[0].isUnit)
@@ -358,75 +407,104 @@
          L.parent.sfx.play("INT_cursor_target");
       }
    };
-   // the original's click rules, with each command sent as an order
+   // the left button came up over the map
    this.doRelease = function()
    {
       var L = this.parent;
-      var t = this.activeTarget;
-      var s = this.cursorState;
-      if(this.dblClickCount)
-      {
-         this.doDblClick();
-      }
-      else if(this.isDragging)
+      if(this.isDragging)
       {
          this.doDragRelease();
          this.dblClickCount = 0;
-      }
-      else
-      {
-         if(t)
-         {
-            this.singleClick = false;
-            if(s == "select" || s == "standard" && t.friend)
-            {
-               if(!Key.isDown(16))
-               {
-                  this.resetSelected();
-               }
-               if(t.isBuilding)
-               {
-                  this.resetSelected();
-                  this.selected = new Array(t);
-               }
-               if(!t.isBuilding && this.selected[0].isBuilding)
-               {
-                  this.resetSelected();
-               }
-               t.selected = !t.selected;
-               L.parent.sfx.play("INT_cursor_select");
-            }
-            else
-            {
-               this.ccCommand(t,s);
-            }
-         }
-         this.dblClickCount = this.sensitivity;
-         this.ccLastT = t;
-      }
-   };
-   // double click: every unit of that type in view when it was on one of yours, otherwise deselect as before
-   this.doDblClick = function()
-   {
-      var t = this.activeTarget;
-      this.singleClick = false;
-      this.dblClickCount = 0;
-      if(t.isUnit && t.friend && t == this.ccLastT)
-      {
-         this.ccAllLike(t.type);
          return undefined;
       }
+      if(!this.activeTarget){ cfSnap(this,10,!CC.classic || !this.selected.length); }
+      var t = this.activeTarget;
+      var s = this.cursorState;
+      var now = getTimer();
+      var twice = now - this.ccLastN < 500;
+      if(t.isUnit && t.friend && s != "deploy" && (Key.isDown(17) || twice && t == this.ccLastT))
+      {
+         // double click, or Ctrl and click: every unit of that kind in view
+         this.ccLastT = false;
+         this.singleClick = false;
+         this.dblClickCount = 0;
+         this.ccAllLike(t.type,false);
+         return undefined;
+      }
+      this.ccLastT = t;
+      this.ccLastN = now;
+      if(t)
+      {
+         this.singleClick = false;
+         if(s == "select" || s == "standard" && t.friend)
+         {
+            this.ccPick(t);
+         }
+         else
+         {
+            this.ccCommand(t,s);
+         }
+         return undefined;
+      }
+      // the sell and repair tools stay in hand after a miss
+      if(this.advancedCursorState)
+      {
+         L.parent.sfx.play("INT_invalid");
+         return undefined;
+      }
+      if(CC.classic)
+      {
+         // the original's rules: one click sends them there, two let go
+         if(this.dblClickCount)
+         {
+            this.dblClickCount = 0;
+            this.singleClick = false;
+            this.ccLetGo();
+         }
+         else
+         {
+            this.dblClickCount = this.sensitivity;
+         }
+         return undefined;
+      }
+      this.singleClick = false;
+      if(s == "target")
+      {
+         // a miner sent to the crystals
+         this.ccMoveTo();
+      }
+      else if(!Key.isDown(16))
+      {
+         this.ccLetGo();
+      }
+   };
+   this.ccPick = function(t)
+   {
+      var was = t.selected;
+      if(!Key.isDown(16) || t.isBuilding || this.selected[0].isBuilding)
+      {
+         this.resetSelected();
+         was = false;
+      }
+      if(t.isBuilding){ this.selected = new Array(t); }
+      t.selected = !was;
+      this.parent.parent.sfx.play("INT_cursor_select");
+   };
+   // let go of everything
+   this.ccLetGo = function()
+   {
+      if(this.selected.length && !(CC.tip > 2)){ CC.tip = CC.tip ? CC.tip + 1 : 1; }
       this.resetSelected();
    };
-   // every fighter in view, or every unit of one type
-   this.ccAllLike = function(type)
+   // every fighter, or every unit of one type: those in view, or on the whole map
+   this.ccAllLike = function(type, everywhere)
    {
       var n = 0;
       if(this.selected[0].isBuilding || !Key.isDown(16)){ this.resetSelected(); }
       for(var i in this.parent.units)
       {
          var u = this.parent.units[i];
-         if(u.active && u.friend && (type ? u.type == type : u.stats.weapon) && this.parent.arena.onDisplay(u))
+         if(u.active && u.friend && u.posX > 0 && (type ? u.type == type : u.stats.weapon) && (everywhere || this.parent.arena.onDisplay(u)))
          {
             u.selected = true;
             n++;
@@ -468,13 +546,51 @@
          delete this.parent.construction.buildingSite;
       }
    };
+   // Escape first lets go of whatever is in hand; true when there was something
+   this.ccEsc = function()
+   {
+      if(!this.selected.length && !this.advancedCursorState && !this.parent.construction.buildingSite){ return false; }
+      this.parent.parent.sfx.play("INT_invalid");
+      this.ccLetGo();
+      return true;
+   };
    // one press of a key
    this.ccKeyDown = function(k)
    {
+      var now = getTimer();
       if(k == 83){ this.ccTool("sell"); }
       if(k == 82){ this.ccTool("repair"); }
       if(k == 77){ this.ccMiner(); }
-      if(k == 65){ this.ccAllLike(false); }
+      if(k == 65)
+      {
+         // once for the fighters in view, twice for all of them
+         this.ccAllLike(false,now - this.ccAllN < 700);
+         this.ccAllN = now;
+      }
+      if(k > 48 && k < 58)
+      {
+         // a squad's number twice goes to where it is
+         if(k == this.ccNumK && now - this.ccNumN < 500 && !Key.isDown(81)){ this.ccGoSquad(k - 48); }
+         this.ccNumK = k;
+         this.ccNumN = now;
+      }
+   };
+   this.ccGoSquad = function(n)
+   {
+      var l = this.parent.squads["squad" + n];
+      var x = 0;
+      var y = 0;
+      var k = 0;
+      for(var i in l)
+      {
+         if(l[i].active && l[i].posX > 0)
+         {
+            x += l[i].posX;
+            y += l[i].posY;
+            k++;
+         }
+      }
+      if(k){ this.parent.camera.focus = {posX:x / k,posY:y / k}; }
    };
    this.ccWheel = function(d)
    {
@@ -492,4 +608,3 @@
       var b = this.selected[0];
       cfRally(this,b,b.isBuilding && b.friend ? this.parent.ccRally[b.team][b.type] : false);
    };
-

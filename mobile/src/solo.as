@@ -51,6 +51,9 @@ function ccSoloUp()
 function ccSoloFrame()
 {
    ccSoloStart();
+   // a move, too, reports before its new position: without a look at every frame, whatever is dragged stays one step
+   // behind the finger, and a building lands somewhere else than it was shown
+   ccSoloMove();
    var s = ccS;
    if(s.m == "none" || s.moved || s.held){ return undefined; }
    var d = getTimer() - s.t;

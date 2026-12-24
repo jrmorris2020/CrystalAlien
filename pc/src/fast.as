@@ -12,6 +12,57 @@ function cfPic(n)
    if(!cfArt[n]){ cfArt[n] = flash.display.BitmapData.loadBitmap(n); }
    return cfArt[n];
 }
+// ---- two sets of pictures: the original's, and the same ones upscaled to twice the size ----
+// units, buildings and films have a complete second version; in the menus and the sidebar every picture is a little clip that
+// holds both and shows the one that _global.ccHD asks for
+function cfFine(n){ return ccHD ? n + "_hd" : n; }
+function cfSwap(m, f)
+{
+   if(m.ccW)
+   {
+      m.gotoAndStop(f);
+      return undefined;
+   }
+   for(var k in m)
+   {
+      var c = m[k];
+      if(typeof c == "movieclip" && c._parent == m){ cfSwap(c,f); }
+   }
+}
+// changes everything that is on the screen
+function cfArtSet(on)
+{
+   _global.ccHD = on;
+   var f = on ? 2 : 1;
+   // by hand, since the scripts keep things of the same names on the main timeline
+   cfSwap(panel.MC,f);
+   cfSwap(panel.game.MC,f);
+   cfSwap(ccL,f);
+   var L = panel.game.level;
+   if(!L.arena.ccG){ return undefined; }
+   L.arena.ccG.fit();
+   L.arena.ccG.look();
+   var i = L.units.length - 1;
+   while(i > -1)
+   {
+      if(L.units[i].active)
+      {
+         L.units[i].ccDress();
+         L.units[i].draw();
+      }
+      i--;
+   }
+   i = L.buildings.length - 1;
+   while(i > -1)
+   {
+      if(L.buildings[i].active)
+      {
+         L.buildings[i].ccDress();
+         L.buildings[i].draw();
+      }
+      i--;
+   }
+}
 // a character of the map data as a number
 function cfCode(c)
 {
@@ -69,14 +120,21 @@ function CfGround(A)
    this.t = new Array();
    this.s = new Array();
    this.p = new flash.geom.Point(0,0);
-   this.src = cfPic(A.ccSnow ? "cc_snow" : "cc_tiles");
-   this.r = new Array();
-   var i = 0;
-   while(i < 54)
+   // the sheet of tiles in use, and its scale; blocks painted from another one are forgotten
+   this.fit = function()
    {
-      this.r[i] = new flash.geom.Rectangle(i % 10 * 96,Math.floor(i / 10) * 48,96,48);
-      i++;
-   }
+      this.free();
+      var K = ccHD ? 2 : 1;
+      this.K = K;
+      this.src = cfPic(cfFine(this.A.ccSnow ? "cc_snow" : "cc_tiles"));
+      this.r = new Array();
+      var i = 0;
+      while(i < 54)
+      {
+         this.r[i] = new flash.geom.Rectangle(i % 10 * 96 * K,Math.floor(i / 10) * 48 * K,96 * K,48 * K);
+         i++;
+      }
+   };
    // a tile joins its block; it is painted with the block, or at once when the block is already there
    this.add = function(t)
    {
@@ -89,22 +147,22 @@ function CfGround(A)
    {
       var o = this.b[t.ccK];
       if(!o){ return undefined; }
-      this.p.x = (t.x - 1) % 6 * 96;
-      this.p.y = (t.y - 1) % 8 * 48;
+      this.p.x = (t.x - 1) % 6 * 96 * this.K;
+      this.p.y = (t.y - 1) % 8 * 48 * this.K;
       o.copyPixels(this.src,this.r[t.bait ? 49 + t.ccF : t.id - 1],this.p);
    };
    this.stamp = function(o, k, z)
    {
-      var q = cfPic(z.big ? "cc_scorch2" : "cc_scorch");
-      this.p.x = z.x - k % this.n * 576;
-      this.p.y = z.y - Math.floor(k / this.n) * 384;
+      var q = cfPic(cfFine(z.big ? "cc_scorch2" : "cc_scorch"));
+      this.p.x = (z.x - k % this.n * 576) * this.K;
+      this.p.y = (z.y - Math.floor(k / this.n) * 384) * this.K;
       o.copyPixels(q,q.rectangle,this.p,null,null,true);
    };
    this.make = function(k)
    {
       var bx = k % this.n;
       var by = Math.floor(k / this.n);
-      var o = new flash.display.BitmapData(min(6,this.A.cols - bx * 6) * 96,min(8,this.A.rows - by * 8) * 48,true,0);
+      var o = new flash.display.BitmapData(min(6,this.A.cols - bx * 6) * 96 * this.K,min(8,this.A.rows - by * 8) * 48 * this.K,true,0);
       this.b[k] = o;
       var l = this.t[k];
       var i = l.length - 1;
@@ -121,7 +179,9 @@ function CfGround(A)
          i++;
       }
       var c = this.MC.createEmptyMovieClip("g" + k,k + 1);
-      c.attachBitmap(o,1,"auto",false);
+      c.attachBitmap(o,1,"auto",this.K > 1);
+      c._xscale = 100 / this.K;
+      c._yscale = 100 / this.K;
       c._x = bx * 576;
       c._y = by * 384;
    };
@@ -170,6 +230,7 @@ function CfGround(A)
       for(var i in this.b){ this.b[i].dispose(); }
       this.b = new Array();
    };
+   this.fit();
 }
 // ---- the radar's picture and blips ----
 function cfRadarPic(R)
@@ -379,6 +440,127 @@ function cfQuality(q)
       _quality = q;
    }
 }
+// ---- picking units ----
+// the unit under a point: of several, the one nearest to it
+function cfHit(L, x, y)
+{
+   var best = false;
+   var bd = 99999999;
+   var l = L.units;
+   var i = l.length - 1;
+   while(i > -1)
+   {
+      var u = l[i];
+      i--;
+      if(u.active && u.checkForHit(x,y))
+      {
+         var dx = u.posX - x;
+         var dy = u.posY - u.stats.altitudeT2 - u.stats.size2 - y;
+         var d = dx * dx + dy * dy;
+         if(d < bd)
+         {
+            bd = d;
+            best = u;
+         }
+      }
+   }
+   return best;
+}
+// a near miss counts: the closest unit within r points of the screen, else the ground in front of a building, which
+// belongs to it as well. The control then stands on what was found; false when there was nothing
+function cfSnap(C, r, friends)
+{
+   var L = C.parent;
+   var sx = C.posX;
+   var sy = C.posY;
+   var best = false;
+   var bd = 9999;
+   var l = L.units;
+   var i = l.length - 1;
+   while(i > -1 && !C.advancedCursorState)
+   {
+      var u = l[i];
+      i--;
+      if(u.active && !u.stats.pickup && (!u.friend || friends))
+      {
+         var d = distance(u.posX,u.posY - u.stats.altitudeT2 - u.stats.size2,sx,sy) - u.stats.size;
+         if(d < r / L.arena.ccZ && d < bd)
+         {
+            best = u;
+            bd = d;
+         }
+      }
+   }
+   if(best)
+   {
+      C.posX = best.posX;
+      C.posY = best.posY - best.stats.altitudeT2 - best.stats.size2;
+   }
+   l = L.buildings;
+   i = l.length - 1;
+   while(i > -1 && !best)
+   {
+      var b = l[i];
+      var t = b.stats;
+      i--;
+      if(b.active && (!b.friend || friends) && sx > (t.topLeftX - 1) * 96 && sx < (t.topLeftX + t.width - 1) * 96 && sy > (t.topLeftY - 1) * 96 && sy < (t.topLeftY + t.height - 1) * 96)
+      {
+         best = b;
+         C.posY = (t.topLeftY + t.height - 2) * 96 - 10;
+      }
+   }
+   if(!best){ return false; }
+   C.tilePos = L.arena.translatePos(C.posX,C.posY);
+   C.doCursor();
+   if(C.activeTarget){ return best; }
+   C.posX = sx;
+   C.posY = sy;
+   C.tilePos = L.arena.translatePos(sx,sy);
+   C.doCursor();
+   return false;
+}
+// everybody whose body touches the box. A mixed box leaves the miners at work, unless all are asked for.
+function cfBox(C, all)
+{
+   var L = C.parent;
+   var x1 = min(C.posX,C.pressX);
+   var x2 = max(C.posX,C.pressX);
+   var y1 = min(C.posY,C.pressY);
+   var y2 = max(C.posY,C.pressY);
+   var a = new Array();
+   var others = 0;
+   var n = 0;
+   var l = L.units;
+   var i = l.length - 1;
+   while(i > -1)
+   {
+      var u = l[i];
+      var s = u.stats;
+      i--;
+      if(u.active && u.posX > 0 && u.team == L.parent.team && !s.pickup)
+      {
+         var y = u.posY - s.altitudeT2 - s.size2;
+         if(u.posX + s.size2 > x1 && u.posX - s.size2 < x2 && y + s.size2 > y1 && y - s.size2 < y2)
+         {
+            a.push(u);
+            if(!s.miner){ others++; }
+         }
+      }
+   }
+   i = a.length - 1;
+   while(i > -1)
+   {
+      if((all || !others || !a[i].stats.miner) && !a[i].selected)
+      {
+         a[i].selected = true;
+         n++;
+      }
+      i--;
+   }
+   if(n){ L.parent.sfx.play("INT_cursor_select"); }
+}
+// how to let go of a selection is said in the training missions, and elsewhere until the player has done it three times
+function cfTip(L){ return L.level < 3 || L.level == 11 || L.level == 12 || !(CC.tip > 2); }
 // ---- which tiles are taken, worked out only in turns when somebody asks ----
 function cfUsed(L)
 {

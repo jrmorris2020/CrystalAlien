@@ -306,20 +306,30 @@ function ccCanPlace(L, side, type, x, y)
       }
       i++;
    }
-   if(!st.power){ return true; }
-   i = x0 - st.powerMargin;
-   while(i < x0 + f[2] + st.powerMargin)
+   return !ccFar(L,side,type,x,y);
+}
+// buildings that make or use power stand near another one of their side
+function ccFar(L, side, type, x, y)
+{
+   var f = ccFoot[type.substr(0,2)];
+   var U = cfUsed(L);
+   var st = L.construction.shortcuts[type];
+   if(!st.power){ return false; }
+   var i = x + f[0] - st.powerMargin;
+   var j;
+   var v;
+   while(i < x + f[0] + f[2] + st.powerMargin)
    {
-      j = y0 - st.powerMargin;
-      while(j < y0 + f[3] + st.powerMargin)
+      j = y + f[1] - st.powerMargin;
+      while(j < y + f[1] + f[3] + st.powerMargin)
       {
          v = U[i][j];
-         if(v.isBuilding && v.team == side && v.stats.power){ return true; }
+         if(v.isBuilding && v.team == side && v.stats.power){ return false; }
          j++;
       }
       i++;
    }
-   return false;
+   return true;
 }
 // ---- the computer's build yard: same speed, cost and power rules as the player's sidebar ----
 function ccYardNew(){ return {b:"",bp:0,bDone:false,u:"",up:0,uDone:false,speed:8}; }

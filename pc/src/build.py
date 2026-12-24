@@ -13,6 +13,10 @@ spec=importlib.util.spec_from_file_location('edits',HERE+'/edits.py');ed=importl
 shutil.rmtree('imp',ignore_errors=True);ed.run('out/game/scripts/frame_201','imp/scripts/frame_201',HERE+'/cc.as')
 OUT=TEST or ROOT+'/pc/game.swf'
 ed.pack('imp/scripts/frame_201',ROOT+'/original/dialogue.xml')
+os.makedirs('imp/scripts/DefineSprite_973_smoke/frame_1');shutil.copy(HERE+'/smoke.as','imp/scripts/DefineSprite_973_smoke/frame_1/DoAction.as')
+# the menu's own clip starts the briefing films: from the set of pictures in use
+f_='DefineSprite_4961_panel/frame_70';t=re.sub(r'^var §.*\n','',open(f'out/game/scripts/{f_}/DoAction.as').read(),flags=re.M);k='movieholder.attachMovie("movie",';assert t.count(k)==1
+os.makedirs(f'imp/scripts/{f_}');open(f'imp/scripts/{f_}/DoAction.as','w').write(t.replace(k,'movieholder.attachMovie(_root.cfFine("movie"),'))
 if TEST:
     p='imp/scripts/frame_201/DoAction_28.as';t=open(p).read();k='   var g = panel.game;\n   var ct = g.level.control;\n';assert t.count(k)==1
     open(p,'w').write(ed.tok(open(HERE+'/hooks.as').read())+t.replace(k,k+'   var hk = ccHook(c,a,b,d,e,f);\n   if(hk != undefined){ return hk; }\n'))
@@ -216,14 +220,14 @@ def grid(cells,cols):
     for n,c in enumerate(cells): o[n//cols*h:n//cols*h+h,n%cols*w:n%cols*w+w]=c
     return o
 def shrink(c,fy,fx): h,w=c.shape[:2];return c.reshape(h//fy,fy,w//fx,fx,4).mean((1,3))
+SNOW=np.array([[.376781,1.182397,.150822,40.415],[.547781,1.011396,.150822,40.415],[.547781,1.182397,-.020178,40.415]],np.float32)  # the original's snow filter
+def snow(c):
+    a=c[...,3:4];k=np.maximum(a,1)/255;rgb=c[...,:3]/k;return np.dstack([np.clip(rgb@SNOW[:,:3].T+SNOW[:,3],0,255)*k*(a>0),a])
 def sheets():
     """(id, name, tag) of every new picture"""
     ident={n:i for t,q in tags(b,ho+4) if t==56 for i,n in exports(q)}
     rock=[picture(fillof(c)) for c in frames(ident['tile'])];ore=[picture(fillof(c)) for c in frames(ident['bait'])];fog=[picture(fillof(c)) for c in frames(ident['shroud'])]
     assert len(rock)==50 and len(ore)==4 and len(fog)==16 and all(c.shape==(48,96,4) for c in rock+ore+fog)
-    M=np.array([[.376781,1.182397,.150822,40.415],[.547781,1.011396,.150822,40.415],[.547781,1.182397,-.020178,40.415]],np.float32)  # the original's snow filter
-    def snow(c):
-        a=c[...,3:4];k=np.maximum(a,1)/255;rgb=c[...,:3]/k;return np.dstack([np.clip(rgb@M[:,:3].T+M[:,3],0,255)*k*(a>0),a])
     ground=np.array([0xC4,0x5C,0x2E],np.float32)
     def mini(c,ore=False):
         s=shrink(c,6,12)
@@ -282,7 +286,7 @@ buf=b''
 early={4512:[60002,60001]}
 emitted=set();body=b'';SHINE=shine()
 P={struct.unpack('<H',q[:2])[0]:(t,q) for t,q in parts if t in(39,37,32)}
-frames=0;lastdef=max(i for i,(t,q,_) in enumerate(fixed) if idof(t,q))
+lastdef=max(i for i,(t,q,_) in enumerate(fixed) if idof(t,q))
 for i,(t,q,raw) in enumerate(fixed):
     if t==9:raw=tag(9,b'\0\0\0')
     if t==39 and q[:2]==struct.pack('<H',164):
@@ -294,6 +298,55 @@ for i,(t,q,raw) in enumerate(fixed):
         for tt,qq in parts:
             if tt in(39,37,32) and struct.unpack('<H',qq[:2])[0] in emitted:continue
             body+=tag(tt,qq)
+# ---- the pictures: empty borders cut away, and a second set at twice the size for the UPSCALED option ----
+spec=importlib.util.spec_from_file_location('art',HERE+'/art.py');art=importlib.util.module_from_spec(spec);spec.loader.exec_module(art)
+def outlines(L):
+    """Light texts stand out from the ground by a dark glow. Without a graphics chip the page has Ruffle draw on a plain canvas,
+    which knows no glows. There (_root.soft) each of these texts gets dark copies of itself all around. Elsewhere the clips made here stay empty."""
+    I=lambda q,k=0:struct.unpack('<H',q[k:k+2])[0]
+    text={I(q):q for t,q in L if t==37};num=next(i for t,q in L if t==56 for i,n in exports(q) if n=='cc_t_num');free=61100;made={};out=[]
+    var=b'_root.soft\0';ask=b'\x96'+struct.pack('<H',len(var)+1)+b'\0'+var+b'\x1c\x12\x9d\2\0\5\0\x81\2\0\1\0\7\0'
+    def twin(i,q,dark):
+        """the same text field once more, following the variable of the clip around it"""
+        k=art.rect(q,2);f,g=q[k],q[k+1];k+=2;k+=4*(g>>7|f&1);c=k;assert f&4 and not g&128
+        k+=4+2*(f>>1&1)+9*(g>>5&1);e=q.index(b'\0',k);rest=q[e+1:]
+        if dark: rest=re.sub(rb'color="#[0-9a-fA-F]{6}"',b'color="#000000"',rest)
+        return tag(37,struct.pack('<H',i)+q[2:c]+(b'\0\0\0\xff' if dark else q[c:c+4])+q[c+4:k]+b'_parent.'+q[k:e]+b'\0'+rest)
+    glows=lambda tt,x: tt==70 and x['g']&1 and x['z'][:6]==b'\1\2\0\0\0\xff' and I(x['z'],14)>=512
+    # the glow can also sit on a clip that holds the text, as with the squad numbers and the clip that scripts give one
+    inside={x['c'] for t,q in L if t==39 for tt,p in art.inner(q) if tt==70 for x in [art.parts(tt,p)] if glows(tt,x)}|{num}
+    for t,q in L:
+        if t==39:
+            P=[(tt,p,art.parts(tt,p) if tt in(26,70) else None) for tt,p in art.inner(q)];used={x['d'] for *_,x in P if x};o=q[:4];pre=b'';own=I(q) in inside;new=0
+            for tt,p,x in P:
+                o+=tag(tt,p)
+                if not(x and x['c'] in text and (own or glows(tt,x))): continue
+                if sum(1 for ts,ps in art.inner(q) if ts in(26,70) and art.parts(ts,ps)['d']==x['d'] or ts in(5,28) and I(ps,2*(ts==5))==x['d'])>1: continue   # comes and goes
+                below=x['d']>1 and x['d']-1 not in used;d=x['d']-1 if below else next(n for n in range(x['d']+1,999) if n not in used);used.add(d)
+                if (x['c'],below) not in made:
+                    i=made[x['c'],below]=free;c=text[x['c']];copies=[twin(i+1,c,1)]+([] if below else [twin(i+2,c,0)]);free+=3
+                    pre+=b''.join(copies)+sprite(i,tag(12,ask)+SF+b''.join(place(n+1,i+1,(1,1),(a,b)) for n,(a,b) in enumerate(AROUND))+(b'' if below else place(99,i+2))+SF,2)
+                new=1;o+=tag(26,b'\6'+struct.pack('<HH',d,made[x['c'],below])+(x['m'] or wrm((1,1),None,(0,0))))
+            if new: out+=list(tags(pre,0))+[(39,o)];continue
+        out.append((t,q))
+    print('dark copies for',len(made),'texts');return out
+AROUND=[(-1.1,-1.1),(1.1,-1.1),(-1.1,1.1),(1.1,1.1)]
+L=outlines(list(tags(body,0)));art.under(L);OFF=art.trim(L)
+def finesheets(Z,B):
+    """the ground sheets again, from the larger tiles"""
+    ident={n:i for t,q in tags(b,ho+4) if t==56 for i,n in exports(q)}
+    big=lambda sym:[art.unjpeg(35 if B[i][4] else 21,Z.read(f'{i}.jpg')) for i in map(fillof,frames(ident[sym]))]
+    rock,ore=big('tile'),big('bait');import cv2
+    small=picture(960);return [('cc_tiles_hd',grid(rock+ore,10),88),('cc_snow_hd',grid([snow(c) for c in rock]+ore,10),88),('cc_scorch_hd',cv2.resize(small,(small.shape[1]*2,small.shape[0]*2),interpolation=cv2.INTER_CUBIC),88)]
+CLONES=['unit','building','baseplate','explosion','superweapon','weapon','movie']
+WRAPS=['hud','panel','mugshots','scorePopup','cursor','indicator','pulse','terrain','cc_hudart','cc_panel','cc_bg','cc_btn','cc_good','cc_evil','cc_chev']
+N,EX2,HB,HZ=art.finer(L,ROOT+'/original/hd.zip',CLONES,WRAPS,20000,OFF);nid=N and max(struct.unpack('<H',q[:2])[0] for _,q in N)+1
+for nm,o,q_ in finesheets(HZ,HB): t_,d_=art.jpeg(o,q_);N.append((t_,struct.pack('<H',nid)+d_));EX2.append((nid,nm));nid+=1
+t_=35 if HB[966][4] else 21;N.append((t_,struct.pack('<H',nid)+HZ.read('966.jpg')));EX2.append((nid,'cc_scorch2_hd'));nid+=1
+assert nid<60000
+at=max(i for i,(t,q) in enumerate(L) if idof(t,q))+1
+L[at:at]=N+[(56,struct.pack('<H',len(EX2))+b''.join(struct.pack('<H',i)+nm.encode()+b'\0' for i,nm in EX2))]
+print('finer set:',len(N),'definitions,',round(sum(len(q) for _,q in N)/1e6,1),'MB');body=b''.join(tag(t,q) for t,q in L)
 b=hdr+body
 open(OUT,'wb').write(b'CWS'+bytes([8])+struct.pack('<I',len(b)+8)+zlib.compress(b,9))
 miss=[k for k,v in R.items() if v and k not in seen]

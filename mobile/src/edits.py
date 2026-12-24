@@ -74,6 +74,8 @@ def run(S,D,cc):
 '''%(VX,W-VX,W-VX))
     r('_12','this.maxOnScreen = 6;','this.maxOnScreen = 3.75;')
     r('_15','this.health -= weapon.dmg;','this.health -= ccDmg(this,weapon.dmg);')
+    # 15 a building put down in plain view leaves the view where it is; the original jumped there every time
+    r('_15','      this.parent.camera.focus = this;\n','      var ax = this.posX + this.parent.arena.MC._x;\n      var ay = this.posY / 2 + this.parent.arena.MC._y;\n      if(!(this.parent.count > 5 && ax > 90 && ax < this.parent.arena.viewWidth - 90 && ay > 50 && ay < this.parent.arena.viewHeight - 20))\n      {\n         this.parent.camera.focus = this;\n      }\n')
     r('_19','this.health -= weapon.dmg;','this.health -= ccDmg(this,weapon.dmg);')
     # 12 construction: tap instead of hover, queue, drag to place, swipe to scroll
     r('_12','   this.doPrereq = false;\n   this.mask','   this.qB = new Array();\n   this.qU = new Array();\n   this.doPrereq = false;\n   this.mask')
@@ -265,10 +267,8 @@ def run(S,D,cc):
                   nu.nav.voyage(rp.x,rp.y,true);
                }''')
     # 13 placement: a missed drop keeps the finished building ready; a good one becomes an order
-    cut('_13','      this.parent.parent.outcomeFutures++;\n','      this.destroy(true);\n','      ccOrder(this.parent.parent,this.parent.parent.parent.team,"place",{n:this.type,x:this.parent.parent.control.tilePos.x,y:this.parent.parent.control.tilePos.y});\n')
-    r('_13','      this.parent.parent.parent.sfx.play("INT_breakground");\n','')
-    r('_13','            if(tooFarAway || ','            if(_loc3_ < 1 || _loc2_ < 1 || _loc3_ > this.arena.cols || _loc2_ > this.arena.rows || tooFarAway || ')
-    r('_13','         this.parent.parent.cash += this.stats.cost;\n','         this.parent.ccReturn(this.type);\n')
+    # 13 a building in hand: checked by the same rule as the order, its tiles kept from turn to turn
+    F['_13']=open(os.path.dirname(cc)+'/site.as').read().replace('@SNAP@','190')
     # 15/19 alerts and tallies
     r('_15','      if(weapon.dmg)\n      {\n','      if(weapon.dmg)\n      {\n         this.parent.ccAlert(this);\n')
     r('_15','            this.parent.parent.sfx.play("INT_damage_" + (random(3) + 1));\n','            this.parent.parent.sfx.play("INT_damage_" + (random(3) + 1));\n            if(this.friend && this.stats.isHQ && this.active && this.parent.active)\n            {\n               ccSnd("CC_redalert",false);\n            }\n')
@@ -336,7 +336,7 @@ def run(S,D,cc):
          return undefined;
       }
 ''')
-    cut('_23','      this.posX = Math.round(limit(_xmouse','      if(MOUSESCROLL > 0)','      this.ccPos();\n      if(this.parent.construction.buildingSite)\n      {\n         if(PX > %d){ this.RIGHT = true; }\n         else if(PX < %d){ if(ccG.away){ this.LEFT = true; } }\n         else if(PX > %d){ ccG.away = true; }\n         if(PY < 26){ this.UP = true; }\n         else if(PY > 345){ this.DOWN = true; }\n      }\n'%(W-50,VX+30,VX+70))
+    cut('_23','      this.posX = Math.round(limit(_xmouse','      if(MOUSESCROLL > 0)','      this.ccPos();\n      this.ccEdges();\n')
     cut('_23','      if(this.dblClickCount)\n      {\n         this.dblClickCount--;','      if(this.FIRE || ASnative','''      this.activeTarget = false;
       if(this.advancedCursorState)
       {
@@ -504,11 +504,15 @@ def fast(F,r,cut,here,hover,at):
     r('_12','      this.buildings = 0;\n      this.units = 0;\n','      this.buildings = 0;\n      this.units = 0;\n      this.ccAct = new Array();\n')
     r('_12','            this[_loc4_]++;\n','            this[_loc4_]++;\n            this.ccAct.push(_loc3_);\n            _loc3_.ccA = 100;\n            _loc3_.ccGl = false;\n')
     # 13 the building being placed reads the map of taken tiles
-    r('_13','   this.handle = function()\n   {\n','   this.handle = function()\n   {\n      cfUsed(this.parent.parent);\n')
     # 15 and 19 buildings and units
     cut('_15','   this.draw = function()\n','   this.checkForHit = function(',S['building.draw'])
     cut('_19','   this.draw = function()\n','   this.checkForHit = function(',S['unit.draw'])
     for n in ('_15','_19'): r(n,'      this.parent.arena.radar.addBlip(this);\n','')
+    # 15, 19, 22, 5, 27 the pictures come from the original or the finer set; units and buildings can change clothes on the spot
+    cut('_19','   this.MCsprite = this.MC.attachMovie("unit","unit",1);\n','   this.handle = function()',S['unit.dress'])
+    cut('_15','   this.MCbaseplate = this.MC.attachMovie("baseplate","baseplate",1);\n','   this.MC._x = this.posX;\n',S['building.dress'])
+    r('_15','   this.color = new Color(this.MCsprite.building);\n','')
+    for n,x in (('_22','explosion'),('_22','superweapon'),('_5','weapon'),('_27','movie')): r(n,f'attachMovie("{x}",',f'attachMovie(cfFine("{x}"),')
     # 22 the turn's bookkeeping, burn marks, and giving pictures back at the end of a level
     cut('_22','   this.cleanup = function()\n','      var _loc12_ = this.powerLow;\n',S['level.cleanup'])
     cut('_22','      var _loc3_ = this.arena.scorchMC.attachMovie("scorch"','      if(pulse)\n','      this.arena.ccG.scorch(x,y / 2,false);\n')
@@ -517,9 +521,17 @@ def fast(F,r,cut,here,hover,at):
     # 23 lines kept from turn to turn
     r('_23','      this.drawMC = this.parent.arena.tileMC.createEmptyMovieClip("draw",9999998);\n','      cfLines(this);\n')
     r('_23','this.parent.arena.shroud.active && this.parent.arena.shroud.MC["shroud_" + this.tilePos.x + "_" + this.tilePos.y]._currentframe == 1','this.parent.arena.shroud.dark(this.tilePos.x,this.tilePos.y)')
+    # 23 the nearest unit under the pointer, not the first in the list; and boxes that touch are enough
+    cut('_23','      for(var _loc2_ in this.parent.units)\n      {\n         if(this.parent.units[_loc2_].checkForHit(this.posX,this.posY))\n','      if(!this.activeTarget)\n','      var _loc2_ = cfHit(this.parent,this.posX,this.posY);\n      if(_loc2_)\n      {\n         this.activeTarget = _loc2_;\n         if(_loc2_.friend)\n         {\n            this.cursorState = "select";\n         }\n      }\n')
+    cut('_23','   this.doDragRelease = function()\n','   this.updateSelected = function()\n','   this.doDragRelease = function()\n   {\n      this.isDragging = false;\n      this.dragMC._visible = false;\n      cfBox(this,Key.isDown(16));\n   };\n')
+    # 9 scrolling can be slower than full speed: the flags are shares of it now
+    for a,b in (('dy -','UP'),('dx +','RIGHT'),('dy +','DOWN'),('dx -','LEFT')): r('_9',f'         if(this.parent.control.{b})\n         {{\n            this.{a}= this.accelerate;\n',f'         if(this.parent.control.{b})\n         {{\n            this.{a}= this.accelerate * this.parent.control.{b};\n')
     # 24 the sidebar's texts and power bars
     cut('_24','   this.draw = function()\n','   this.doCash = function()\n',S['hud.draw'])
     cut('_24','   this.doPower = function()\n','   this.flash = function()\n',S['hud.power'])
+    # 22 an explosion out of sight leaves its mark and shakes the ground, but is not drawn
+    i=F['_22'].index('      var _loc2_ = this.arena.MC.attachMovie(cfFine("explosion")');j=F['_22'].index('      this.camera.shake += 5;\n',i);w=F['_22'][i:j];w=w.replace('      this.arena.ccG.scorch(x,y / 2,false);\n','')
+    F['_22']=F['_22'][:i]+'      this.arena.ccG.scorch(x,y / 2,false);\n      if(cfNear(this.arena,x,y / 2,120))\n      {\n'+''.join('   '+l+'\n' for l in w.splitlines())+'      }\n'+F['_22'][j:]
     # 27 picture quality is set when it changes, not every frame
     r('_27','_quality = "low";','cfQuality("low");');r('_27','_quality = "high";','cfQuality("high");')
 
@@ -537,7 +549,7 @@ def xml(src,dst):
         p=re.compile(rf'(<int_{k}>)(.*?)(</int_{k}>)',re.S);assert p.search(t),k
         if v is None: t=p.sub(lambda m:m[1]+re.sub('click on','tap',m[2],flags=re.I)+m[3],t)
         else: t=p.sub(lambda m:m[1]+v+m[3],t)
-    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n'+''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))+'</root>');assert 'int_cc_sell' in t
+    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'+''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))+'</root>');assert 'int_cc_sell' in t
     left=[x for x in re.findall(r'<int_(\w+)>([^<]*)<',t) if re.search(r'click|mouse|cursor|press',x[1],re.I)]
     print('mouse wording left:',left)
     open(dst,'wb').write(t.encode('utf-16'))
@@ -546,7 +558,7 @@ def solo(D,src,xmlsrc):
     """One self-contained SWF: text packed inside, one-finger controls."""
     global XML
     keep=dict(XML)
-    XML.update({'deselect':'HOLD, THEN LET GO TO DESELECT','level1_ind6':'to deselect the miner, hold your finger on the map, then let go',
+    XML.update({'deselect':'TAP HERE OR HOLD THE MAP TO DESELECT','level1_ind6':'to deselect the miner, hold your finger on the map, then let go',
       'level1_ind7':'you can move around the map by dragging. to select a group, hold, then drag','level11_ind5':'you can move around the map by dragging. to select a group, hold, then drag'})
     xml(xmlsrc,'/tmp/solo.xml');XML.clear();XML.update(keep)
     t=open('/tmp/solo.xml','rb').read().decode('utf-16');t=t[t.index('<root'):] if '<root' in t else re.sub(r'^\s*<\?xml.*?\?>','',t)
@@ -562,7 +574,6 @@ def solo(D,src,xmlsrc):
     r('   MOUSEDOWN = true;\n','   MOUSEDOWN = true;\n   ccSoloDown();\n')
     r('   MOUSEDOWN = false;\n};','   MOUSEDOWN = false;\n   ccSoloUp();\n};\nonMouseMove = function()\n{\n   ccSoloMove();\n};')
     r('   ccFrame();\n','   ccFrame();\n   ccSoloFrame();\n')
-    r('var a = ["speed","queue","rally","snd"];\n   var i = 0;\n   while(i < a.length){ ccButton(328,112 + i * 50','var a = ["speed","queue","rally","zoom","snd"];\n   var i = 0;\n   while(i < a.length){ ccButton(328,84 + i * 43')
     r('   else if(k == "speed"){','   else if(k == "zoom"){ CC.zoom = ((CC.zoom ? CC.zoom : 0) + 1) % 3; var ar = panel.game.level.arena; ar.ccPan(0,0,ccZooms[CC.zoom] / ar.ccZ,546,200); }\n   else if(k == "speed"){')
     r('   if(k == "queue"){ return','   if(k == "zoom"){ return "ZOOM: " + ccZoomNames[CC.zoom ? CC.zoom : 0]; }\n   if(k == "queue"){ return')
     s=tok(open(src).read())+'''

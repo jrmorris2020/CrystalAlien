@@ -66,6 +66,9 @@
       var m = new flash.geom.Matrix();
       m.rotate(-0.463);
       var w = this.windMC;
+      // on the plain canvas the dust comes out as a dark veil; the snow looks right
+      if(_root.soft && !this.ccSnow){ w._visible = false; return undefined; }
+      w._visible = true;
       w.clear();
       w.beginBitmapFill(this.windBitmap,m);
       w.moveTo(0,-180);
@@ -144,6 +147,111 @@
       this.windBitmap = flash.display.BitmapData.loadBitmap("snow");
       this.ccWind();
    };
+//@ unit.dress
+   // the clip that shows the unit, from the original or the finer set of pictures; also puts on the other one in mid battle
+   this.ccDress = function()
+   {
+      var o = this.MCsprite.unit;
+      var spark = o.sparks._visible == true;
+      var burns = o.smoke._visible == true;
+      var s = this.stats;
+      this.MCsprite = this.MC.attachMovie(cfFine("unit"),"unit",1);
+      var p = this.MCsprite;
+      p.gotoAndStop(this.type);
+      var x = (- p.unit.bank._width) / 2;
+      var y = (- p.unit.bank._height) / 2;
+      p.unit._x = x;
+      p.shadow._x = x;
+      p.unit._y = y;
+      p.shadow._y = y;
+      p.health._y = - Math.round(s.altitude + s.size2 + 20);
+      p.health._xscale = min(500,s.maxHealth * 0.5);
+      p.squad._y = p.health._y;
+      p.squad._x = p.health._xscale / 10 + 10;
+      p.unit.sparks._visible = spark;
+      if(burns)
+      {
+         o = p.unit.attachMovie("smoke","smoke",1);
+         o._x = p.unit.bank._width / 2;
+         o._y = p.unit.bank._height / 2;
+      }
+      this.color = new Color(p.unit);
+      // what the drawing below remembers of the old clip
+      this.ccBk = undefined;
+      this.ccFr = undefined;
+      this.ccHv = undefined;
+      this.ccHl = undefined;
+      this.ccPu = undefined;
+      this.ccHy = undefined;
+      this.ccHp = undefined;
+      this.ccSq = undefined;
+   };
+   this.ccDress();
+//@ building.dress
+   this.ccDress = function()
+   {
+      var o = this.MCsprite;
+      var was = o.building._currentframe;
+      var sh = o.shadow._currentframe;
+      var burns = o.building.smoke._visible == true;
+      var s = this.stats;
+      this.MCbaseplate = this.MC.attachMovie(cfFine("baseplate"),"baseplate",1);
+      this.MCbaseplate.gotoAndStop(this.team + (s.width == 1 ? "_1" : "_2"));
+      if(s.height == 2)
+      {
+         this.MCbaseplate._y = - this.parent.arena.tileSize2;
+      }
+      this.MCbaseplate._alpha = 50;
+      this.MCsprite = this.MC.attachMovie(cfFine("building"),"building",2);
+      var p = this.MCsprite;
+      p.gotoAndStop(this.type);
+      var x = (- p.building._width) / 2;
+      var y = (- p.building._height) / 2;
+      p.building._x = x;
+      p.shadow._x = x;
+      p.building._y = y;
+      p.shadow._y = y;
+      if(was == undefined)
+      {
+         p.building.gotoAndPlay(2);
+         p.shadow.gotoAndPlay(2);
+      }
+      else if(was == 1)
+      {
+         // no power
+         p.building.gotoAndStop(1);
+         p.shadow.gotoAndStop(1);
+      }
+      else
+      {
+         p.building.gotoAndPlay(was);
+         if(sh < p.shadow._totalframes){ p.shadow.gotoAndPlay(sh); }
+         else { p.shadow.gotoAndStop(sh); }
+      }
+      p.shadow._alpha = 50;
+      p.health._y = - Math.round(s.height * this.parent.arena.tileSize2 * 0.5);
+      p.health._xscale = min(500,s.maxHealth * 5);
+      p.health._alpha = 50;
+      p.title._y = p.health._y + 14;
+      p.title.message = dialogue("int_" + this.type + "_title").toUpperCase();
+      p.repair._y = - this.parent.arena.tileSize2;
+      if(burns)
+      {
+         o = p.building.attachMovie("smoke","smoke",1);
+         o._x = p.building._width / 2;
+         o._y = p.building._height / 2;
+         o._xscale = 200;
+         o._yscale = 200;
+      }
+      this.color = new Color(p.building);
+      this.ccFr = undefined;
+      this.ccHv = undefined;
+      this.ccHp = undefined;
+      this.ccRp = undefined;
+      this.ccHl = undefined;
+      this.ccPu = undefined;
+   };
+   this.ccDress();
 //@ unit.draw
    this.draw = function()
    {
@@ -527,7 +635,8 @@
       {
          this.MC.readout = L.count + ": " + VERSION + ": " + this.parent.fps + " FPS";
       }
-      if(this.displayCash != this.ccCash)
+      // the amount has a glow that is worked out again at every change: while it counts up or down, every third turn will do
+      if(this.displayCash != this.ccCash && (L.count % 3 == 0 || this.displayCash == L.cash))
       {
          this.ccCash = this.displayCash;
          this.MC.cash = "$" + this.displayCash;
@@ -549,9 +658,9 @@
       {
          w = dialogue("int_buildingsite_deselect").toUpperCase();
       }
-      else if(L.control.selected.length && (L.level < 3 || L.level == 11 || L.level == 12))
+      else if(L.control.selected.length && cfTip(L))
       {
-         w = dialogue("int_deselect").toUpperCase();
+         w = dialogue(L.control.selected[0].isBuilding ? "int_deselect_b" : "int_deselect").toUpperCase();
       }
       if(w != this.ccWord)
       {

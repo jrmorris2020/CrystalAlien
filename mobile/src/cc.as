@@ -14,6 +14,7 @@ function ccInit()
    }
    CC = SO.data.cc;
    if(CC.diff == undefined){ CC.diff = 1; }
+   _global.ccHD = CC.hd == true;
    ccUnlock(1);
    ccUnlock(11);
    var i = 1;
@@ -138,7 +139,7 @@ function ccCmd(c, a, b, d, e, f)
    if(c == "hold"){ ct.ccHold(a,b); }
    if(c == "cancel"){ TOUCHING = false; ct.ccCancel(); }
    if(c == "two"){ g.level.arena.ccPan(a,b,d,e,f); updateAfterEvent(); }
-   if(c == "twotap"){ g.sfx.play("INT_invalid"); ct.resetSelected(); }
+   if(c == "twotap"){ ct.ccLetGo(true); }
    return true;
 }
 function ccState()
@@ -335,6 +336,7 @@ function ccSnd(n, o){ var s = CC.snd ? n : o; if(s){ panel.sfx.play(s); } }
 function ccToggle(k, b)
 {
    if(k.substr(0,5) == "cheat"){ panel[k] = !panel[k]; }
+   else if(k == "hd"){ CC.hd = !CC.hd; cfArtSet(CC.hd); }
    else if(k == "diff"){ CC.diff = (CC.diff + 1) % 4; }
    else if(k == "speed"){ CC.speed = (CC.speed + 1) % 3; }
    else { CC[k] = !CC[k]; }
@@ -346,6 +348,7 @@ function ccLabel(k)
 {
    if(k == "diff"){ return "SKILL: " + ccDiffs[CC.diff]; }
    if(k == "speed"){ return "SPEED: " + ccSpeedNames[CC.speed]; }
+   if(k == "hd"){ return "IMAGES: " + (CC.hd ? "UPSCALED" : "ORIGINAL"); }
    if(k == "queue"){ return "BUILD QUEUE: " + ccOnOff(CC.queue); }
    if(k == "snd"){ return "NEW SOUNDS: " + ccOnOff(CC.snd); }
    if(k == "rally"){ return "RALLY POINTS: " + ccOnOff(CC.rally); }
@@ -358,14 +361,14 @@ function ccOptions()
    ccPanelArt(160,12,546,328);
    ccText("c14",98,30,"GAME");
    ccText("c14",356,30,"CHEATS");
-   var a = ["diff","speed","queue","rally"];
+   var a = ["diff","speed","queue","rally","hd"];
    var i = 0;
    while(i < a.length){ ccButton(202,56 + i * 46,ccLabel(a[i]),ccToggle,a[i]); i++; }
    a = ["cheatCashup","cheatBuildspeed","cheatFirepower","cheatShields","cheatShroud"];
    i = 0;
    while(i < a.length){ ccButton(460,56 + i * 46,ccLabel(a[i]),ccToggle,a[i]); i++; }
    ccText("c12",481,292,"NO MEDALS OR SCORES");
-   ccText("c12w",190,250,"SKILL APPLIES FROM THE NEXT MISSION YOU START.  MEDALS ARE KEPT FOR EACH ONE");
+   ccText("c12w",190,288,"SKILL APPLIES FROM THE NEXT MISSION YOU START.  MEDALS ARE KEPT FOR EACH ONE");
    ccButton(328,347,"BACK",ccBack);
 }
 function ccPause()
@@ -378,9 +381,9 @@ function ccPause()
    ccLayer("pause","cc_dim");
    ccL.bg._alpha = 0;
    ccL.bg._height = 1;
-   var a = ["speed","queue","rally","snd"];
+   var a = ["speed","hd","queue","snd","rally","zoom"];
    var i = 0;
-   while(i < a.length){ ccButton(328,112 + i * 50,ccLabel(a[i]),ccToggle,a[i]); i++; }
+   while(i < a.length){ ccButton(i % 2 ? 460 : 202,125 + Math.floor(i / 2) * 52,ccLabel(a[i]),ccToggle,a[i]); i++; }
 }
 // ---- debrief ----
 function ccDebrief(g)
