@@ -17,7 +17,7 @@ addEventListener('resize',()=>{layout();draw()});addEventListener('orientationch
 // ---- loading ----
 async function load(url,show){const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);const all=+r.headers.get('x-size')||SIZE[url]||0;if(!r.body||!r.body.getReader)return r.arrayBuffer();
  const g=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await g.read();if(done)break;parts.push(value);n+=value.length;if(all)show(Math.min(1,n/all))}const o=new Uint8Array(n);let p=0;for(const x of parts){o.set(x,p);p+=x.length}return o.buffer}
-const SIZE={'game.bin':/*GAME*/6511428,'fine.bin':/*FINE*/10083160},bar=s=>f=>{$(s+' i').style.width=Math.round(f*100)+'%'};
+const SIZE={'game.bin':/*GAME*/6537060,'fine.bin':/*FINE*/10083160},bar=s=>f=>{$(s+' i').style.width=Math.round(f*100)+'%'};
 const wantsFine=()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('cac:')){const d=JSON.parse(localStorage.getItem(k));if(d&&d.cc&&d.cc.hd)return true}}}catch(e){}return false};
 let fine=false,asking=false;
 // the upscaled pictures come when they are first switched on; the game waits for them

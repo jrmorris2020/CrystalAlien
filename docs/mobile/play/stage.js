@@ -49,7 +49,8 @@ class Thing extends Node{
  $at(x,y){const m=inv(this.$world())||PLAIN;return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]}
  get filters(){return this.$fo||[]}set filters(l){this.$fo=l;this.$own=true;this.$f=(Array.isArray(l)?l:[]).filter(f=>f&&f.$filter).map(f=>f.$filter()).filter(f=>f.q>0&&(f.t==='blur'?f.x>1||f.y>1:f.s>0))}
  get _target(){return '/'+this.$path().split('.').slice(1).join('/')}
- swapDepths(t){const p=this.$p;if(!p)return;if(t&&t.$node){if(t.$p===p&&t!==this){const d=this.$d;this.$d=t.$d;t.$d=d;p.$c.sort((a,b)=>a.$d-b.$d)}return}
+ // scripts go on holding clips that are gone; nothing may happen to those any more
+ swapDepths(t){const p=this.$p;if(!p||this.$gone)return;if(t&&t.$node){if(t.$p===p&&t!==this&&!t.$gone){const d=this.$d;this.$d=t.$d;t.$d=d;p.$c.sort((a,b)=>a.$d-b.$d)}return}
   const d=(num(t)|0)+BIAS;if(d===this.$d||num(t)!==num(t))return;const o=p.$c.find(c=>c.$d===d);if(o)o.$d=this.$d;p.$c.splice(p.$c.indexOf(this),1);this.$d=d;insert(p.$c,this);if(o){p.$c.splice(p.$c.indexOf(o),1);insert(p.$c,o)}this.$by=false}
  getDepth(){return this.$d-BIAS}
  localToGlobal(o){if(o==null)return;const m=this.$world(),x=num(o.x),y=num(o.y);o.x=tw(m[0]*x+m[2]*y+m[4]);o.y=tw(m[1]*x+m[3]*y+m[5])}
@@ -77,17 +78,17 @@ class Clip extends Thing{constructor(d){super();this.$def=d;this.$c=[];this.$fr=
  $stays(c,q){if(c.$d>=BIAS&&!(c instanceof Morph))return true;if(!q)return false;if(!c.$by&&c.$d<BIAS)return false;const t=q.t,same=(a,b)=>a.every((v,i)=>v===b[i]);if(t.r!==undefined&&t.r!==c.$r)return false;if(c instanceof Clip)return true;if(t.id!==undefined&&t.id!==c.$id||t.cd!==undefined&&t.cd!==c.$cd)return false;
   return !(c instanceof Shape||c instanceof Morph||c instanceof Words)||(t.cx===undefined||c.$cx!==null&&same(t.cx,c.$cx))&&(t.m===undefined||same(t.m,c.$m))}
  $run(){if(this.$gone)return;const load=!this.$began;this.$began=true;if(this.$ev)for(const e of this.$ev)if(e.e&(load?1:2))later(this,P.script(e.p,e.l));if(!load&&typeof this.onEnterFrame==='function')later(this,T=>T.onEnterFrame&&T.onEnterFrame());if(this.$play)this.$step()}
- $goto(f,go){this.$play=!!go;f=Math.max(1,f);if(f!==this.$fr&&this.$def)this.$jump(f)}
+ $goto(f,go){if(this.$gone)return;this.$play=!!go;f=Math.max(1,f);if(f!==this.$fr&&this.$def)this.$jump(f)}
  $where(v){if(typeof v==='number')return Number.isInteger(v)?v:-1;const s=text(v),L=this.$def?timeline(this.$def).L:{};if(/^\d+$/.test(s))return +s;if(L[s]!==undefined)return L[s];const l=s.toLowerCase();for(const k in L)if(k.toLowerCase()===l)return L[k];return -1}
  gotoAndStop(v){const f=this.$where(v);if(f>0)this.$goto(f,false)}gotoAndPlay(v){const f=this.$where(v);if(f>0)this.$goto(f,true)}
  play(){this.$play=true}stop(){this.$play=false}nextFrame(){if(this.$fr<this._totalframes)this.$goto(this.$fr+1,false)}prevFrame(){if(this.$fr>1)this.$goto(this.$fr-1,false)}
  attachMovie(id,name,depth,init){const d=(num(depth)|0)+BIAS,n=d<0?null:create(exportsBy[text(id)]);if(!n)return undefined;n.$n=text(name);return this.$put(n,d,init)}
  createEmptyMovieClip(name,depth){const n=new Clip(null);n.$n=text(name);n.$fr=1;return this.$put(n,(num(depth)|0)+BIAS)}
- $put(n,d,init){const o=this.$child(d);if(o)this.$drop(o);n.$d=d;start(n,this);if(n.$clip)n.$run();if(init!=null&&typeof init==='object')for(const k of P.keys(init).reverse())n[k]=init[k];return n}
+ $put(n,d,init){if(this.$gone)return undefined;const o=this.$child(d);if(o)this.$drop(o);n.$d=d;start(n,this);if(n.$clip)n.$run();if(init!=null&&typeof init==='object')for(const k of P.keys(init).reverse())n[k]=init[k];return n}
  removeMovieClip(){if(this.$p&&this.$d>=BIAS)this.$p.$drop(this)}
  getNextHighestDepth(){const l=this.$c[this.$c.length-1];return l&&l.$d>=BIAS?l.$d-BIAS+1:0}
  getInstanceAtDepth(d){const c=this.$child((num(d)|0)+BIAS);return c?c instanceof Thing?c:this:undefined}
- attachBitmap(b,depth,snap,smooth){if(!(b instanceof BitmapData))return;const d=(num(depth)|0)+BIAS,o=this.$child(d);if(o)this.$drop(o);const n=new Picture(b,!!smooth);n.$d=d;this.$add(n)}
+ attachBitmap(b,depth,snap,smooth){if(!(b instanceof BitmapData)||this.$gone)return;const d=(num(depth)|0)+BIAS,o=this.$child(d);if(o)this.$drop(o);const n=new Picture(b,!!smooth);n.$d=d;this.$add(n)}
  setMask(m){if(this.$mask){this.$mask.$masks=null;this.$mask=null}if(m&&m.$node){if(m.$masks)m.$masks.$mask=null;m.$masks=this;this.$mask=m}}
  hitTest(x,y,exact){if(arguments.length>1){x=num(x);y=num(y);if(exact)return touches(this,x,y);const b=box(this,this.$world());return !!b&&x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]}
   if(!x||!x.$node)return false;const a=box(this,this.$world()),b=box(x,x.$world());return !!a&&!!b&&a[0]<=b[2]&&b[0]<=a[2]&&a[1]<=b[3]&&b[1]<=a[3]}
@@ -126,7 +127,7 @@ function end(n){n.$leave();if(n.$c)for(const c of n.$c)end(c)}
 // ---- the queue: scripts of a frame run after all clips have moved on ----
 const queue=[];const later=(c,f)=>queue.push(c,f);
 function flush(){for(let i=0;i<queue.length;i+=2){const c=queue[i],f=queue[i+1];if(c.$gone)continue;try{f(c)}catch(e){fail('script',e)}if(i>20000){fail('queue','does not end');break}}queue.length=0}
-P.frame=()=>{for(let i=all.length-1;i>=0;i--){const c=all[i];if(!c.$gone)c.$run()}flush();let j=0;for(let i=0;i<all.length;i++)if(!all[i].$gone)all[j++]=all[i];all.length=j;P.dirty=true};
+P.frame=()=>{for(let i=all.length-1;i>=0;i--){const c=all[i];if(!c.$gone)c.$run()}flush();let j=0;for(let i=0;i<all.length;i++)if(!all[i].$gone)all[j++]=all[i];all.length=j;P.dirty=true;settle()};
 P.flush=flush;P.clips=all;
 
 // ---- sizes and touching ----
@@ -148,25 +149,30 @@ const tinted=k=>k[0]!==1||k[1]!==1||k[2]!==1||k[4]||k[5]||k[6];
 const cl=v=>v<0?0:v>255?255:v;
 function css(c,k){const a=c[3]/255*k[3]+k[7]/255;return tinted(k)?'rgba('+Math.round(cl(c[0]*k[0]+k[4]))+','+Math.round(cl(c[1]*k[1]+k[5]))+','+Math.round(cl(c[2]*k[2]+k[6]))+','+a+')':'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'}
 const setm=(C,m)=>C.setTransform(m[0],m[1],m[2],m[3],m[4],m[5]);
-const tints=new Map();
-// a copy of a picture in other colours, kept for the next time
-function tint(key,w,h,k,draw){key+=':'+k.slice(0,3)+','+k.slice(4,7);let c=tints.get(key);if(c){tints.delete(key);tints.set(key,c);return c}c=canvas(w,h);const x=c.getContext('2d');draw(x);
- const d=x.getImageData(0,0,c.width,c.height),q=d.data;for(let i=0;i<q.length;i+=4)if(q[i+3]){q[i]=cl(q[i]*k[0]+k[4]);q[i+1]=cl(q[i+1]*k[1]+k[5]);q[i+2]=cl(q[i+2]*k[2]+k[6])}x.putImageData(d,0,0);tints.set(key,c);if(tints.size>60)tints.delete(tints.keys().next().value);return c}
+// The game changes colours in one way only: everything goes some way towards one colour. That colour over the picture does it.
+function towards(k){const m=k[0],u=1-m,a=k[4],b=k[5],c=k[6];if(k[1]!==m||k[2]!==m||u<0||u>1||a<0||b<0||c<0)return null;if(u<.004)return a>254&&b>254&&c>254?'#fff':null;const hi=Math.max(a,b,c)/u;return hi>262?null:'rgba('+Math.min(255,Math.round(a/u))+','+Math.min(255,Math.round(b/u))+','+Math.min(255,Math.round(c/u))+','+u+')'}
+// a picture in other colours, on a borrowed canvas
+function dyed(w,h,k,draw){const c=lend(Math.ceil(w),Math.ceil(h)),x=c.getContext('2d'),t=towards(k);draw(x);if(t){x.globalCompositeOperation='source-atop';x.fillStyle=t;x.fillRect(0,0,c.width,c.height);return c}
+ const d=x.getImageData(0,0,Math.ceil(w),Math.ceil(h)),q=d.data;for(let i=0;i<q.length;i+=4)if(q[i+3]){q[i]=q[i]*k[0]+k[4];q[i+1]=q[i+1]*k[1]+k[5];q[i+2]=q[i+2]*k[2]+k[6]}x.putImageData(d,0,0);return c}
 function off(C,m,x0,y0,x1,y1){const b=rect(null,m,x0,y0,x1,y1);return b[2]<=0||b[3]<=0||b[0]>=C.canvas.width||b[1]>=C.canvas.height}
-function gradientFill(C,f,k){const g=f.t==='lin'?C.createLinearGradient(-819.2,0,819.2,0):C.createRadialGradient(819.2*(f.fo||0),0,0,0,0,819.2);for(const [o,c] of f.st)g.addColorStop(Math.min(1,o),css(c,k));return g}
-// upright rectangles end on whole dots of the screen, so that two side by side leave no line between them
+function gradientFill(C,f,k){if(f.t==='lin'){const g=C.createLinearGradient(-819.2,0,819.2,0);for(const [o,c] of f.st)g.addColorStop(Math.min(1,o),css(c,k));return g}
+ // beyond its edge a round one may start over (2) or turn back (1)
+ const n=f.spread?2:1,g=C.createRadialGradient(819.2*(f.fo||0),0,0,0,0,819.2*n);for(let i=0;i<n;i++){const back=i&&f.spread===1;for(const [o,c] of back?[...f.st].reverse():f.st)g.addColorStop(Math.min(1,(i+(back?1-o:o))/n),css(c,k))}return g}
+// upright rectangles, and frames of upright lines, end on whole dots of the screen: two side by side leave no line between them
 function whole(m,x0,y0,x1,y1){const a=Math.round(m[0]*x0+m[4]),b=Math.round(m[3]*y0+m[5]),c=Math.round(m[0]*x1+m[4]),d=Math.round(m[3]*y1+m[5]);return [Math.min(a,c),Math.min(b,d),Math.abs(c-a)||1,Math.abs(d-b)||1]}
 // a picture inside an outline, side by side as often as it takes
 function tiled(C,path,m,M,w,h,rep,smooth,k,one){C.save();setm(C,m);C.clip(path,'evenodd');setm(C,M);C.imageSmoothingEnabled=smooth;C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));
  if(!rep)one(0,0);else{const i=inv(M);if(i){const b=rect(null,i,0,0,C.canvas.width,C.canvas.height),x1=Math.ceil(b[2]/w),y1=Math.ceil(b[3]/h);for(let y=Math.floor(b[1]/h);y<y1;y++)for(let x=Math.floor(b[0]/w);x<x1;x++)if(!off(C,M,x*w,y*h,x*w+w,y*h+h))one(x*w,y*h)}}C.restore()}
 function layer(C,l,m,k){
  if(l.s){const s=l.s,sc=Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]))||1;setm(C,m);C.lineWidth=Math.max(s.w,1/sc);C.lineCap=s.cap===1?'butt':s.cap===2?'square':'round';C.lineJoin=s.join===1?'bevel':s.join===2?'miter':'round';if(s.lim)C.miterLimit=s.lim;C.strokeStyle=s.c?css(s.c,k):s.f.t==='rgb'?css(s.f.c,k):s.f.st?css(s.f.st[0][1],k):'#000';C.stroke(l.path);return}
- const f=l.f;if(f.t==='rgb'){C.fillStyle=css(f.c,k);if(l.rect&&!m[1]&&!m[2]){const q=l.rect;C.setTransform(1,0,0,1,0,0);C.fillRect(...whole(m,q[0],q[1],q[2],q[3]))}else{setm(C,m);C.fill(l.path,'evenodd')}return}
+ const f=l.f;if(f.t==='rgb'){C.fillStyle=css(f.c,k);if(l.rect&&!m[1]&&!m[2]){const q=l.rect;C.setTransform(1,0,0,1,0,0);C.fillRect(...whole(m,q[0],q[1],q[2],q[3]))}
+  else if(l.up&&!m[1]&&!m[2]){const key=m.join();if(l.at!==key){l.at=key;l.on=P.snapped(l.l,m)}C.setTransform(1,0,0,1,0,0);C.fill(l.on,'evenodd')}else{setm(C,m);C.fill(l.path,'evenodd')}return}
  if(l.im===undefined){l.im=inv(f.m);if(l.im){l.gp=new Path2D();l.gp.addPath(l.path,dom(l.im))}}if(!l.im)return;
- if(f.t==='pic'){const p=pics[f.id];if(!p)return;if(!p.s.ready()){P.missing++;return}
+ if(f.t==='pic'){const p=pics[f.id];if(!p)return P.fail('missing picture',f.id);if(!p.s.ready()){P.missing++;return}
   if(l.src===undefined){l.src=null;if(l.rect&&!f.m[1]&&!f.m[2]){const u0=(l.rect[0]-f.m[4])/f.m[0],u1=(l.rect[2]-f.m[4])/f.m[0],v0=(l.rect[1]-f.m[5])/f.m[3],v1=(l.rect[3]-f.m[5])/f.m[3],a=Math.min(u0,u1),b=Math.max(u0,u1),c=Math.min(v0,v1),d=Math.max(v0,v1);if(a>-1.01&&c>-1.01&&b<p.w+1.01&&d<p.h+1.01){const x=Math.max(0,a),y=Math.max(0,c);l.src=[x,y,Math.min(p.w,b)-x,Math.min(p.h,d)-y]}}}
-  const M=mul(m,f.m);if(l.src){const [u,v,w,h]=l.src;if(off(C,M,u,v,u+w,v+h))return;C.imageSmoothingEnabled=f.smooth;C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));let to;if(p.full&&!M[1]&&!M[2]&&M[0]>0&&M[3]>0){C.setTransform(1,0,0,1,0,0);to=whole(M,u,v,u+w,v+h)}else{setm(C,M);to=[u,v,w,h]}if(tinted(k))C.drawImage(tint('p'+f.id,p.w,p.h,k,x=>x.drawImage(p.s.img,p.x,p.y,p.w,p.h,0,0,p.w,p.h)),u,v,w,h,...to);else C.drawImage(p.s.img,p.x+u,p.y+v,w,h,...to);C.globalAlpha=1;return}
-  const c=tinted(k)?tint('p'+f.id,p.w,p.h,k,x=>x.drawImage(p.s.img,p.x,p.y,p.w,p.h,0,0,p.w,p.h)):null;tiled(C,l.path,m,M,p.w,p.h,f.rep,f.smooth,k,(x,y)=>c?C.drawImage(c,0,0,p.w,p.h,x,y,p.w,p.h):C.drawImage(p.s.img,p.x,p.y,p.w,p.h,x,y,p.w,p.h));return}
+  const M=mul(m,f.m);if(l.src){const [u,v,w,h]=l.src;if(off(C,M,u,v,u+w,v+h))return;C.imageSmoothingEnabled=f.smooth;C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));let to;const flat=p.full&&!M[1]&&!M[2]&&M[0]>0&&M[3]>0;if(flat){C.setTransform(1,0,0,1,0,0);to=whole(M,u,v,u+w,v+h)}else{setm(C,M);to=[u,v,w,h]}
+   if(!tinted(k))C.drawImage(p.s.img,p.x+u,p.y+v,w,h,...to);else{const t=flat&&C.globalAlpha===1&&towards(k);if(t){C.drawImage(p.s.img,p.x+u,p.y+v,w,h,...to);C.fillStyle=t;C.fillRect(...to)}else{const d=dyed(w,h,k,x=>x.drawImage(p.s.img,p.x+u,p.y+v,w,h,0,0,w,h));C.drawImage(d,0,0,w,h,...to);giveBack(d)}}C.globalAlpha=1;return}
+  const c=tinted(k)?dyed(p.w,p.h,k,x=>x.drawImage(p.s.img,p.x,p.y,p.w,p.h,0,0,p.w,p.h)):null;tiled(C,l.path,m,M,p.w,p.h,f.rep,f.smooth,k,(x,y)=>c?C.drawImage(c,0,0,p.w,p.h,x,y,p.w,p.h):C.drawImage(p.s.img,p.x,p.y,p.w,p.h,x,y,p.w,p.h));giveBack(c);return}
  if(f.t==='bmp'){if(!f.b.$dead)tiled(C,l.path,m,mul(m,f.m),f.b.width,f.b.height,f.rep,false,k,(x,y)=>f.b.$draw(C,x,y,f.b.width,f.b.height));return}
  setm(C,mul(m,f.m));C.fillStyle=gradientFill(C,f,k);C.fill(l.gp,'evenodd')}
 function outline(n,m,o){ // everything a mask covers, as one path
@@ -187,37 +193,45 @@ function inside(C,n,m,k){
 // ---- filters, worked out on a copy and kept until what is under them changes ----
 const mix=(h,v)=>(Math.imul(h,31)+(typeof v==='number'?Math.round(v*4096):v?1:0))|0,mixs=(h,s)=>{for(let i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return h};
 function look(n,h){if(!n.$v)return mix(h,7);h=mix(h,n.$id+n.$d*.01);h=mix(h,n.$r);if(n instanceof Field){n.$follow();h=mixs(h,n.$t);for(const v of n.$col)h=mix(h,v)}if(n instanceof Picture)h=mix(h,n.$b.$ver);if(n.$g)h=mix(h,n.$g.v||n.$g.o.length);if(n.$c)for(const c of n.$c){for(const v of c.$m)h=mix(h,v);if(c.$cx)for(const v of c.$cx)h=mix(h,v);if(c.$f)h=mix(h,c.$f.length*3+(c.$f[0]?c.$f[0].x||0:0));h=look(c,h)}return h}
-const steps=(q,v)=>Math.min(3,q);
-function boxes(a,w,h,bw,passes,down){ // running averages with a soft edge, along lines or down columns
- const r=(bw-1)/2;if(r<=0)return a;const R=Math.floor(r),fr=r-R,n=down?h:w,lines=down?w:h,st=down?w:1,ls=down?1:w,tmp=new Float32Array(n);for(let p=0;p<passes;p++)for(let l=0;l<lines;l++){const o=l*ls;for(let i=0;i<n;i++)tmp[i]=a[o+i*st];let s=0;for(let i=-R;i<=R;i++)if(i>=0&&i<n)s+=tmp[i];for(let i=0;i<n;i++){const L=i-R-1,Q=i+R+1;a[o+i*st]=(s+fr*((L>=0?tmp[L]:0)+(Q<n?tmp[Q]:0)))/bw;if(Q<n)s+=tmp[Q];if(L+1>=0)s-=tmp[L+1]}}return a}
-function blurAlpha(q,w,h,f,s,sy){const a=new Float32Array(w*h);for(let i=0,j=3;j<q.length;i++,j+=4)a[i]=q[j];const n=steps(f.q);boxes(a,w,h,Math.max(1,f.x*s),n,false);boxes(a,w,h,Math.max(1,f.y*sy),n,true);return a}
-function useFilter(d,f,s,sy=s){const q=d.data,w=d.width,h=d.height;
- if(f.t==='matrix'){const m=f.m;for(let i=0;i<q.length;i+=4){const r=q[i],g=q[i+1],b=q[i+2],a=q[i+3];q[i]=m[0]*r+m[1]*g+m[2]*b+m[3]*a+m[4];q[i+1]=m[5]*r+m[6]*g+m[7]*b+m[8]*a+m[9];q[i+2]=m[10]*r+m[11]*g+m[12]*b+m[13]*a+m[14];q[i+3]=m[15]*r+m[16]*g+m[17]*b+m[18]*a+m[19]}return}
- if(f.t==='blur'){const n=steps(f.q),ch=[0,1,2,3].map(()=>new Float32Array(w*h));for(let i=0,j=0;j<q.length;i++,j+=4){const a=q[j+3]/255;ch[0][i]=q[j]*a;ch[1][i]=q[j+1]*a;ch[2][i]=q[j+2]*a;ch[3][i]=q[j+3]}for(const c of ch){boxes(c,w,h,Math.max(1,f.x*s),n,false);boxes(c,w,h,Math.max(1,f.y*sy),n,true)}for(let i=0,j=0;j<q.length;i++,j+=4){const a=ch[3][i],u=a>0?255/a:0;q[j]=ch[0][i]*u;q[j+1]=ch[1][i]*u;q[j+2]=ch[2][i]*u;q[j+3]=a}return}
- const a=blurAlpha(q,w,h,f,s,sy),dx=Math.round(Math.cos(f.a)*f.d*s),dy=Math.round(Math.sin(f.a)*f.d*sy),[r,g,b]=f.c,al=f.c[3]/255;
- for(let y=0,i=0,j=0;y<h;y++)for(let x=0;x<w;x++,i++,j+=4){const X=x-dx,Y=y-dy;let v=X>=0&&Y>=0&&X<w&&Y<h?a[Y*w+X]/255:0;const sa=q[j+3]/255;if(f.inner)v=1-v;v=Math.min(1,v*f.s)*al;let oa,cr,cg,cb;
-  if(f.inner){v*=sa;if(f.knock||f.hide){oa=v;cr=r;cg=g;cb=b}else{oa=sa;const t=sa>0?v/sa:0;cr=q[j]*(1-t)+r*t;cg=q[j+1]*(1-t)+g*t;cb=q[j+2]*(1-t)+b*t}}
-  else if(f.knock){oa=v*(1-sa);cr=r;cg=g;cb=b}else if(f.hide){oa=v;cr=r;cg=g;cb=b}else{oa=sa+v*(1-sa);const t=oa>0?sa/oa:0;cr=q[j]*t+r*(1-t);cg=q[j+1]*t+g*(1-t);cb=q[j+2]*t+b*(1-t)}
-  q[j]=cr;q[j+1]=cg;q[j+2]=cb;q[j+3]=oa*255}}
 // canvases for filters are used again and again: a phone gives their memory back late
-const spare=[];
-function lend(w,h){let b=-1;for(let i=0;i<spare.length;i++){const c=spare[i];if(c.width>=w&&c.height>=h&&c.width*c.height<w*h*4+65536&&(b<0||c.width*c.height<spare[b].width*spare[b].height))b=i}const c=b<0?canvas((w+63)&~63,(h+63)&~63):spare.splice(b,1)[0],x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,c.width,c.height);return c}
-function giveBack(c){if(!c)return;if(spare.length<6)spare.push(c);else c.width=c.height=0}
-// a blur without reading a single dot back: the picture is drawn smaller, then three times side by side and three times above
-// each other at a third of its strength, and stretched again
-function soften(c,w,h,f,qx,qy){for(let p=0;p<Math.min(3,f.q);p++)for(const [dx,dy] of [[qx>1?1:0,0],[0,qy>1?1:0]]){if(!dx&&!dy)continue;const t=lend(w,h),x=t.getContext('2d');x.globalCompositeOperation='lighter';x.globalAlpha=1/3;for(let i=-1;i<2;i++)x.drawImage(c,0,0,w,h,i*dx,i*dy,w,h);giveBack(c);c=t}return c}
-function filtered(C,n,m,k){const s=P.fs,bl=n.$f.filter(f=>f.t==='blur'),pure=bl.length===n.$f.length;if(pure&&bl.every(f=>f.x<1.5&&f.y<1.5))return inside(C,n,m,k);
+const spare=[];let idle=0;
+function lend(w,h){let b=-1;for(let i=0;i<spare.length;i++){const c=spare[i];if(c.width>=w&&c.height>=h&&c.width*c.height<w*h*4+65536&&(b<0||c.width*c.height<spare[b].width*spare[b].height))b=i}if(b>=0)idle-=spare[b].width*spare[b].height;const c=b<0?canvas((w+63)&~63,(h+63)&~63):spare.splice(b,1)[0],x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.imageSmoothingEnabled=true;x.clearRect(0,0,c.width,c.height);return c}
+function giveBack(c){if(!c)return;spare.push(c);idle+=c.width*c.height;while(spare.length>16||idle>5e6){const o=spare.shift();idle-=o.width*o.height;o.width=o.height=0}}
+// The canvas does the work itself: reading dots back from the graphics chip would take longer than everything else together.
+// A picture on its way through the filters is {c: canvas, w,h: how much of it is used, sx,sy: screen dots behind each of its dots}.
+const copy=(x,o)=>x.drawImage(o.c,0,0,o.w,o.h,0,0,o.w,o.h);
+// rx and ry times smaller, by halves, because one big step would lose most of the dots
+function smaller(o,rx,ry,keep){let {c,w,h}=o,own=!keep;const sx=o.sx*rx,sy=o.sy*ry;while(rx>1.001||ry>1.001||!own){const a=Math.min(2,rx),b=Math.min(2,ry),W=Math.ceil(w/a),H=Math.ceil(h/b),t=lend(W,H);t.getContext('2d').drawImage(c,0,0,w,h,0,0,w/a,h/b);if(own)giveBack(c);own=true;c=t;w=W;h=H;rx/=a;ry/=b}return {c,w,h,sx,sy}}
+// a blur: three dots wide on the smaller picture, by laying it over itself one dot to either side
+const beside=W=>W<=1?0:Math.min(1/3,(W*W-1)/24);
+function soften(o,f,s){o=smaller(o,Math.max(1,f.x*s/3/o.sx),Math.max(1,f.y*s/3/o.sy));
+ for(let p=0;p<Math.min(3,f.q);p++)for(const [dx,dy,e] of [[1,0,beside(f.x*s/o.sx)],[0,1,beside(f.y*s/o.sy)]]){if(e<.01)continue;const t=lend(o.w,o.h),x=t.getContext('2d');x.globalCompositeOperation='lighter';for(let i=-1;i<2;i++){x.globalAlpha=i?e:1-2*e;x.drawImage(o.c,0,0,o.w,o.h,i*dx,i*dy,o.w,o.h)}giveBack(o.c);o.c=t}return o}
+// a glow or shadow: the outline in white, blurred, made stronger, coloured, and laid behind the picture or on top of it
+function glow(o,f,s){let g=smaller(o,Math.max(1,f.x*s/3/o.sx),Math.max(1,f.y*s/3/o.sy),true);const fill=(c,how)=>{const x=g.c.getContext('2d');x.globalAlpha=1;x.globalCompositeOperation=how;x.fillStyle=c;x.fillRect(0,0,g.c.width,g.c.height)};
+ fill('#fff',f.inner?'source-out':'source-in');g=soften(g,f,s);
+ if(f.s!==1){const t=lend(g.w,g.h),x=t.getContext('2d');x.globalCompositeOperation='lighter';for(let v=f.s;v>.004;v--){x.globalAlpha=Math.min(1,v);copy(x,g)}giveBack(g.c);g.c=t}
+ fill('rgba('+f.c[0]+','+f.c[1]+','+f.c[2]+','+f.c[3]/255+')','source-in');
+ const t=lend(o.w,o.h),x=t.getContext('2d'),lay=()=>{x.setTransform(g.sx/o.sx,0,0,g.sy/o.sy,Math.cos(f.a)*f.d*s/o.sx||0,Math.sin(f.a)*f.d*s/o.sy||0);copy(x,g);x.setTransform(1,0,0,1,0,0)};
+ if(f.inner){copy(x,o);x.globalCompositeOperation=f.knock||f.hide?'source-in':'source-atop';lay()}else{lay();if(f.knock)x.globalCompositeOperation='destination-out';if(f.knock||!f.hide)copy(x,o)}
+ giveBack(o.c);giveBack(g.c);o.c=t;return o}
+// Mixing the colours with each other is the one thing a canvas cannot do by itself. Whole numbers handed over one by one: written
+// any other way, Safari takes four to ten times as long for the same sums.
+function blend(q,n,a0,a1,a2,a4,b0,b1,b2,b4,c0,c1,c2,c4){const M=Math.imul;for(let i=0;i<n;i+=4){const r=q[i],g=q[i+1],b=q[i+2];q[i]=M(a0,r)+M(a1,g)+M(a2,b)+a4>>12;q[i+1]=M(b0,r)+M(b1,g)+M(b2,b)+b4>>12;q[i+2]=M(c0,r)+M(c1,g)+M(c2,b)+c4>>12}}
+function recolour(o,m){const x=o.c.getContext('2d'),d=x.getImageData(0,0,o.w,o.h),k=i=>Math.round(m[i]*4096)|0,e=i=>Math.round(m[i]*4096)+2048|0;blend(d.data,d.data.length|0,k(0),k(1),k(2),e(4),k(5),k(6),k(7),e(9),k(10),k(11),k(12),e(14));x.putImageData(d,0,0);return o}
+const through=(o,l,s)=>{for(const f of l)o=f.t==='blur'?soften(o,f,s):f.t==='matrix'?recolour(o,f.m):glow(o,f,s);return o};
+function filtered(C,n,m,k){const s=P.fs;if(n.$f.every(f=>f.t==='blur'&&f.x<1.5&&f.y<1.5))return inside(C,n,m,k);
  const b=box(n,m);if(!b)return;let ex=2,ey=2;for(const f of n.$f)if(f.t!=='matrix'){ex+=f.x*s*Math.min(3,f.q)/2+Math.abs(f.d||0)*s;ey+=f.y*s*Math.min(3,f.q)/2+Math.abs(f.d||0)*s}
  let x0=Math.floor(b[0]-ex),y0=Math.floor(b[1]-ey),x1=Math.ceil(b[2]+ex),y1=Math.ceil(b[3]+ey);const W=C.canvas.width,Hh=C.canvas.height;if(x1<=0||y1<=0||x0>=W||y0>=Hh)return;
- // only the part near the screen is worked out, and what gets blurred anyway needs fewer dots
+ // only the part near the screen is worked out
  x0=Math.max(x0,-Math.ceil(ex));y0=Math.max(y0,-Math.ceil(ey));x1=Math.min(x1,W+Math.ceil(ex));y1=Math.min(y1,Hh+Math.ceil(ey));
- let qx=1,qy=1;for(const f of bl){if(f.x>=1.5)qx=Math.max(qx,1.5,f.x*s/3);if(f.y>=1.5)qy=Math.max(qy,1.5,f.y*s/3)}const w=Math.max(1,Math.ceil((x1-x0)/qx)),t=Math.max(1,Math.ceil((y1-y0)/qy));
+ // what gets blurred anyway is drawn with fewer dots, but with at least half the game's own; new colours for a whole screen with the game's own
+ let px=1,py=1;for(const f of n.$f)if(f.t==='blur'){px=Math.max(px,f.x*s/3);py=Math.max(py,f.y*s/3)}const q=Math.max(1,2*s);px=Math.min(q,px);py=Math.min(q,py);
+ if(n.$f.some(f=>f.t==='matrix')){const z=Math.min(s,Math.sqrt((x1-x0)*(y1-y0)/4e5));px=Math.max(px,z);py=Math.max(py,z)}
+ const w=Math.max(1,Math.ceil((x1-x0)/px)),t=Math.max(1,Math.ceil((y1-y0)/py));
  let h=look(n,17);for(let i=0;i<4;i++)h=mix(h,m[i]);h=mix(h,Math.round((m[4]-x0)*4));h=mix(h,Math.round((m[5]-y0)*4));for(const f of n.$f){for(const q of f.t==='matrix'?f.m:[f.x,f.y,f.s||0,f.d||0,f.q,...(f.c||[])])h=mix(h,q)}
- let c=n.$cache;if(!c||c.h!==h||c.w!==w||c.t!==t){const was=P.missing;if(c)giveBack(c.c);let p=lend(w,t),D=p.getContext('2d');const v=P.view,a=[1/qx,0,0,1/qy,-x0/qx,-y0/qy];P.view=mul(a,v);inside(D,n,mul(a,m),ONE);P.view=v;
-  if(pure)for(const f of bl)p=soften(p,w,t,f,f.x>=1.5?qx:1,f.y>=1.5?qy:1);
-  else{const d=D.getImageData(0,0,w,t);for(const f of n.$f)useFilter(d,f,s/qx,s/qy);D.setTransform(1,0,0,1,0,0);D.putImageData(d,0,0)}
-  c=n.$cache={h:P.missing>was?NaN:h,w,t,c:p};P.filtered=(P.filtered||0)+1;if(P.watch)P.watch(n,w,t)}
- C.setTransform(qx,0,0,qy,x0,y0);C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));C.imageSmoothingEnabled=true;C.drawImage(tinted(k)?tint('n'+c.h,c.w,c.t,k,x=>x.drawImage(c.c,0,0)):c.c,0,0,w,t,0,0,w,t);C.globalAlpha=1}
+ let c=n.$cache;if(!c||c.key!==h||c.w0!==w||c.t0!==t){const was=P.missing;if(c)giveBack(c.c);const o={c:lend(w,t),w,h:t,sx:px,sy:py},v=P.view,a=[1/px,0,0,1/py,-x0/px,-y0/py];P.view=mul(a,v);P.fs=s/Math.sqrt(px*py);inside(o.c.getContext('2d'),n,mul(a,m),ONE);P.view=v;P.fs=s;
+  c=n.$cache=through(o,n.$f,s);c.key=P.missing>was?NaN:h;c.w0=w;c.t0=t;P.filtered=(P.filtered||0)+1;if(P.watch)P.watch(n,w,t)}
+ C.setTransform(c.sx,0,0,c.sy,x0,y0);C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));C.imageSmoothingEnabled=true;const d=tinted(k)?dyed(c.w,c.h,k,x=>copy(x,c)):null;C.drawImage(d||c.c,0,0,c.w,c.h,0,0,c.w,c.h);giveBack(d);C.globalAlpha=1}
 P.fs=1; // how much larger than the game's own dots everything is drawn; filters grow with it
 P.draw=()=>{const C=P.C;P.missing=0;P.fs=P.view[0];C.setTransform(1,0,0,1,0,0);C.globalAlpha=1;C.fillStyle='#000';C.fillRect(0,0,C.canvas.width,C.canvas.height);paint(C,P.root,P.view,ONE);P.dirty=false;return P.missing};
 Object.assign(P,{box,touches,paint,Clip,Button,Field,Shape,create,timeline,ONE});
@@ -256,7 +270,7 @@ class BitmapData{constructor(w,h,clear,color){this.$w=Math.max(1,num(w)|0);this.
  $draw(C,x,y,w,h){const p=this.$pic;if(p&&!this.$x){if(p.s.ready())C.drawImage(p.s.img,p.x,p.y,p.w,p.h,x,y,w,h);else P.missing++}else C.drawImage(this.$ctx().canvas,x,y,w,h)}
  fillRect(r,c){if(!r||this.$dead)return;this.$ctx();this.$fill(num(c)>>>0,num(r.x)|0,num(r.y)|0,num(r.width)|0,num(r.height)|0);this.$ver=++serial}
  copyPixels(s,r,p,am,ap,merge){if(!(s instanceof BitmapData)||!r||!p||this.$dead||s.$dead)return;const X=this.$ctx(),x=num(r.x)|0,y=num(r.y)|0,w=num(r.width)|0,h=num(r.height)|0,u=num(p.x)|0,v=num(p.y)|0;const q=s.$pic&&!s.$x?s.$pic:null,go=()=>{X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=false;if(this.$clear&&s.$clear&&!merge)X.clearRect(u,v,w,h);if(q)X.drawImage(q.s.img,q.x+x,q.y+y,w,h,u,v,w,h);else X.drawImage(s.$ctx().canvas,x,y,w,h,u,v,w,h);this.$ver=++serial;P.dirty=true};if(q)q.s.then(go);else go()}
- applyFilter(s,r,p,f){if(!(s instanceof BitmapData)||!f||!f.$filter)return;const S=s.$ctx().canvas,d=S.getContext('2d').getImageData(0,0,S.width,S.height);useFilter(d,f.$filter(),1);this.$ctx().putImageData(d,num(p&&p.x)|0,num(p&&p.y)|0);this.$ver=++serial}
+ applyFilter(s,r,p,f){if(!(s instanceof BitmapData)||!f||!f.$filter)return;const S=s.$ctx().canvas,w=S.width,h=S.height,c=lend(w,h);c.getContext('2d').drawImage(S,0,0);const o=through({c,w,h,sx:1,sy:1},[f.$filter()],1),X=this.$ctx();X.setTransform(1,0,0,1,num(p&&p.x)|0,num(p&&p.y)|0);X.clearRect(0,0,w,h);X.transform(o.sx,0,0,o.sy,0,0);X.imageSmoothingEnabled=true;copy(X,o);giveBack(o.c);this.$ver=++serial}
  draw(o,m){const X=this.$ctx(),M=m&&m.$m?m.$m():PLAIN;if(o instanceof BitmapData){setm(X,M);o.$draw(X,0,0,o.width,o.height)}else if(o&&o.$node){const v=P.view,q=P.fs;P.fs=1;P.view=mul(M,inv(o.$world())||PLAIN);inside(X,o,M,ONE);P.view=v;P.fs=q}this.$ver=++serial}
  dispose(){this.$dead=true;if(this.$x){this.$x.canvas.width=this.$x.canvas.height=0;this.$x=null}this.$w=this.$h=-1}}
 function Rectangle(x,y,w,h){this.x=x;this.y=y;this.width=w;this.height=h}
@@ -297,7 +311,10 @@ function pick(n,x,y,m){if(!n.$v||n.$masks||n.$mask&&!touches(n.$mask,x,y))return
  if(!n.$clip)return null;const cuts=[];let ok=true;const order=n.$c.map(c=>{if(cuts.length&&c.$d>cuts[0]){cuts.length=0;ok=true}if(c.$cd){cuts[0]=c.$cd;ok=touchesAt(c,x,y,mul(m,c.$m));return null}return ok?c:null});for(let i=order.length-1;i>=0;i--){const c=order[i];if(c){const r=pick(c,x,y,mul(m,c.$m));if(r)return r}}return null}
 function tell(n,ev,bit){if(!n||n.$gone)return;if(n instanceof Button)n.$do(bit);if(typeof n[ev]==='function')later(n,T=>typeof T[ev]==='function'&&T[ev]())}
 const cast=ev=>{for(let i=all.length-1;i>=0;i--){const c=all[i];if(!c.$gone&&typeof c[ev]==='function')later(c,T=>T[ev]())}for(const o of listeners)if(typeof o[ev]==='function')later(P.root,()=>o[ev]())};
-P.pointer=(type,x,y)=>{P.mx=tw(x);P.my=tw(y);const hit=pick(P.root,P.mx,P.my,P.root.$m);
+// The game looks at the finger once a turn, and on a busy phone a tap can be over sooner: then its end waits for the turn
+let fresh=false,late=null;
+function settle(){fresh=false;if(late){const l=late;late=null;P.pointer('up',l[0],l[1])}}
+P.pointer=(type,x,y)=>{if(type==='up'&&fresh){late=[x,y];return}if(type==='down'){settle();fresh=true}P.mx=tw(x);P.my=tw(y);const hit=pick(P.root,P.mx,P.my,P.root.$m);
  if(type==='move')cast('onMouseMove');if(type==='down')cast('onMouseDown');if(type==='up')cast('onMouseUp');flush();
  if(down){if(hit===down&&over!==down){tell(down,'onDragOver',32);if(down instanceof Button)down.$state(4)}else if(hit!==down&&over===down){tell(down,'onDragOut',16);if(down instanceof Button)down.$state(2)}}
  else if(hit!==over){if(over&&!over.$gone){tell(over,'onRollOut',2);if(over instanceof Button)over.$state(1)}if(hit){tell(hit,'onRollOver',1);if(hit instanceof Button)hit.$state(2)}}
@@ -305,7 +322,7 @@ P.pointer=(type,x,y)=>{P.mx=tw(x);P.my=tw(y);const hit=pick(P.root,P.mx,P.my,P.r
  if(type==='up'&&down){const d=down;down=null;if(!d.$gone){if(hit===d){tell(d,'onRelease',8);if(d instanceof Button)d.$state(2)}else{tell(d,'onReleaseOutside',64);if(d instanceof Button)d.$state(1)}}if(hit&&hit!==d&&!hit.$gone){tell(hit,'onRollOver',1);if(hit instanceof Button)hit.$state(2)}}
  flush();P.dirty=true};
 // a second finger has come: whatever the first one held is let go without counting
-P.drop=()=>{const d=down;down=over=null;if(d&&!d.$gone){tell(d,'onReleaseOutside',64);if(d instanceof Button)d.$state(1)}cast('onMouseUp');flush();P.dirty=true};
+P.drop=()=>{const d=down;down=over=null;fresh=false;late=null;if(d&&!d.$gone){tell(d,'onReleaseOutside',64);if(d instanceof Button)d.$state(1)}cast('onMouseUp');flush();P.dirty=true};
 P.wheel=d=>{for(const o of listeners)if(typeof o.onMouseWheel==='function')later(P.root,()=>o.onMouseWheel(d));flush();P.dirty=true};
 P.key=(c,on)=>{on?keysDown.add(c):keysDown.delete(c)};
 // buttons that answer to a key (the menus' Enter, Space and arrows)
