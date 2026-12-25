@@ -16,10 +16,10 @@ class Song:
         return o
     def part(s,name,prog,banks=(0,),drum=False,**k): p=Part(s,name,prog,banks,drum,k);s.P[name]=p;return p
 class Part:
-    def __init__(p,song,name,prog,banks,drum,k): p.s=song;p.name=name;p.prog=prog;p.banks=banks;p.drum=drum;p.ev=[];p.cc=[];p.k=k;p.i=0
+    def __init__(p,song,name,prog,banks,drum,k): p.s=song;p.name=name;p.prog=prog;p.banks=banks;p.drum=drum;p.ev=[];p.wr=[];p.cc=[];p.k=k;p.i=0
     def n(p,beat,dur,pitch,vel=90,all=0,hum=1):
         """one note at an absolute beat. all: every bank plays (a section); otherwise the banks take turns (different recordings of the same note)"""
-        r=p.s.rng;pitch=m(pitch) if isinstance(pitch,str) else pitch
+        r=p.s.rng;pitch=m(pitch) if isinstance(pitch,str) else pitch;p.wr.append((beat,dur,pitch,vel))   # as written, for the MIDI file
         for j,b in enumerate(p.banks if all else [p.banks[p.i%len(p.banks)]]):
             dt=r.normal(0,.005)*hum+(abs(r.normal(0,.008))*(j>0)+j*.004 if all else 0);v=int(np.clip(vel+r.normal(0,3.2)*hum,1,127));a=max(0,p.s.t(beat)+dt+p.k.get('late',0));e=p.s.t(beat+dur)+r.normal(0,.006)*hum;p.ev.append((a,max(a+.03,e),pitch,v,p.banks.index(b)))
         p.i+=1
@@ -49,7 +49,7 @@ class Part:
         f=mido.MidiFile(ticks_per_beat=960);T=mido.MidiTrack();f.tracks.append(T);T.append(mido.MetaMessage('set_tempo',tempo=500000));q=lambda s:int(round(s*1920));E=[]
         for c,b in enumerate(p.banks):
             ch=9 if p.drum else c if c<9 else c+1
-            if not p.drum: E.append((0,0,mido.Message('control_change',channel=ch,control=0,value=b)))
+            if not p.drum: E.append((0,0,mido.Message('control_change',channel=ch,control=0,value=b+8)))
             E.append((0,1,mido.Message('program_change',channel=ch,program=p.prog)));E.append((0,2,mido.Message('control_change',channel=ch,control=7,value=127)));E.append((0,3,mido.Message('control_change',channel=ch,control=10,value=64)))
             val=lambda v:int(np.clip(127*max(0,v)**.6,0,127))
             for G in sorted(p.cc):   # inside one curve the volume glides, between curves it stays
@@ -72,7 +72,7 @@ class Part:
         if not(os.path.exists(h+'.wav') and os.path.exists(h+'.key') and open(h+'.key').read()==k):
             subprocess.run(['fluidsynth','-ni','-q','-R0','-C0','-g','.5','-o','synth.midi-bank-select=gs','-o','synth.polyphony=512','-O','float','-r',str(SR),'-F',h+'.wav',SF2,h+'.mid'],capture_output=True);open(h+'.key','w').write(k)
         x,_=sf.read(h+'.wav',dtype='float32',always_2d=True);return x
-MT=pln.Meter(SR)
+MT=pln.Meter(SR);LEVEL=json.load(open(HERE+'/levels.json')) if os.path.exists(HERE+'/levels.json') else {}
 def loud(x):
     """how loud the part is while it plays: loudness of its louder stretches (400 ms windows, ear-weighted)"""
     y=x.copy()
@@ -102,6 +102,7 @@ def mix(song,tail=3.0,stems=None,quiet=False):
     dry=np.zeros((n,2));wet=np.zeros((n,2));info={}
     for name,p in song.P.items():
         k=p.k;x=np.zeros((n,2),np.float32);r=R[name][:n];x[:len(r)]=r
+        x*=10**(-LEVEL.get(f'{128 if p.drum else p.banks[0]}:{p.prog}',0)/20)   # the soundfont's own balance is undone here, the mix has its own
         if k.get('eq'): x=eq(*k['eq'])(x.T.astype(np.float32),SR).T
         if k.get('comp'): x=pb.Pedalboard([pb.Compressor(*k['comp'])])(x.T.astype(np.float32),SR).T
         if k.get('drive'): d=k['drive'];x=np.tanh(x*d/np.percentile(np.abs(x),99.9))

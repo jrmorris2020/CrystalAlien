@@ -104,6 +104,11 @@ for n in range(40,60,2):
         y=fin(np.stack([c/np.abs(c).max() for c in ch],1));y=trim(y,GR,most=.42,fade=.12);ZC[tk].append(dict(s=F.sample(f'Chug{tk} {n}',y,GR,n),key=((n-1 if n>40 else 28),n if n<58 else 64),a=.001,r=.05))
 for n in range(52,80,3):
     y=fin(rig(mixd([(di(n,1),0,1)],4.0),AJ,CR,.5));x,lp,q=loop(y,GR,a=1.5,b=3.6,fade=.3);LQ.append((round(q,2),'Lead',n,0));ZL.append(dict(s=F.sample(f'Lead {n}',x,GR,n,0,lp),key=((n-1 if n>52 else 45),n+1 if n<79 else 90),a=.001,r=.12))
+ZG=[];ZM=[]
+for n in (40,43,46,49):
+    y=fin(np.stack([(lambda c:c/np.sqrt((c[SA//4:SA]**2).mean())*.1)(rig(mixd([(di(n,r),0,1)],3.2),A,cb,.5)) for A,cb,r in((A5,CL,1),(AJ,CR,3))],1));x,lp,q=loop(y,GR,a=1.3,b=2.7,fade=.3);ZG.append(dict(s=F.sample(f'Guitar {n}',x,GR,n,0,lp),key=(n-1 if n>40 else 28,n+1),vel=(0,107),a=.001,r=.09))
+for n in (40,43,47,50,54,58):
+    e=np.exp(-np.arange(int(.5*SA))/(SA*.075));y=fin(np.stack([(lambda c:c/np.abs(c).max())(rig(ss.sosfilt(ss.butter(2,1500,'lp',fs=SA,output='sos'),mixd([(di(n,r,'s'),0,1)],.5))*e,A,cb,.62)) for A,cb,r in((A5,CL,1),(AJ,CR,3))],1));y=trim(y,GR,most=.42,fade=.12);ZM.append(dict(s=F.sample(f'Mute {n}',y,GR,n),key=(n-1 if n>40 else 28,n+2 if n<58 else 72),vel=(108,127),a=.001,r=.05))
 F.preset('Power Chords',0,24,[(F.inst('Power Chords',Z),{})]);F.preset('Chugs',0,25,[(F.inst('Chugs 1',ZC[0]),{})]);F.preset('Chugs',1,25,[(F.inst('Chugs 2',ZC[1]),{})]);F.preset('Lead Guitar',0,26,[(F.inst('Lead Guitar',ZL),{})]);print('guitars',round(time.time()-T0),'s',flush=True)
 # ---- bass: clean low end under a driven top ----
 G='karoryfer.growlybass/sustain/';ZB=[[],[]];names=['e2','gb2','a2','c3','eb3','gb3','a3','c4','eb4']
@@ -116,4 +121,40 @@ for tk in(0,1):
 print('bass',round(time.time()-T0),'s',flush=True)
 json.dump(PC,open(CACHE,'w'));print('weakest loops',sorted(LQ)[:12],flush=True)
 exec(open(HERE+'/build_perc.py').read())
+# ---- bank 0 in General MIDI order, so that any ordinary MIDI file finds the right instrument; every playing style on its own lives in banks 8 and up ----
+def zones(name,bank=0): i=next(l[0][0] for n,b,pr,l in F.presets if n==name and b==bank);return F.insts[i][1]
+def part(name,lo,hi,bank=0,**k):
+    """the zones of one instrument between two keys, stretched to fill the range"""
+    Z=[dict(z) for z in zones(name,bank) if z['key'][1]>=lo and z['key'][0]<=hi];m0=min(z['key'][0] for z in Z);m1=max(z['key'][1] for z in Z)
+    for z in Z: a,b=z['key'];z['key']=(lo if a==m0 else max(a,lo),hi if b==m1 else min(b,hi));z.update(k)
+    return Z
+GM=json.load(open(HERE+'/gm_gain.json')) if os.path.exists(HERE+'/gm_gain.json') else {}
+Q=[]
+def gm(prog,name,Z,bank=0): Q.append((name,bank,prog,[(F.inst('GM '+name,Z),{})]))
+at=lambda key,Z: [dict(z,key=(key,key)) for z in Z]
+def hit1(name,k,bank=128): return [z for z in zones(name,bank) if z['key'][0]==k]
+gm(29,'Lead Guitar',part('Lead Guitar',40,96));gm(30,'Distortion Guitar',ZG+ZM+[dict(z,vel=(0,107) if z['key'][0]<=72 else (0,127)) for z in part('Lead Guitar',51,96)]);gm(33,'Bass Guitar',part('Driven Bass',21,60));gm(34,'Bass Guitar Pick',part('Driven Bass',21,60))
+gm(40,'Violins Violas Short',part('Violas Spiccato',40,59)+part('Violins Spiccato',60,96));gm(41,'Violas Short',part('Violas Spiccato',40,90));gm(42,'Celli Short',part('Celli Spiccato',30,84));gm(43,'Basses Short',part('Basses Spiccato',24,66))
+gm(44,'Tremolo Strings',part('Celli Tremolo',28,49)+part('Violas Tremolo',50,61)+part('Violins Tremolo',62,96));S48=part('Basses Sustain',24,39)+part('Celli Sustain',40,55)+part('Violas Sustain',56,62)+part('Violins Sustain',63,96);gm(48,'Strings',S48);gm(49,'Strings 2',S48)
+gm(47,'Timpani',zones('Timpani'));gm(56,'Trumpets',part('Trumpet Sustain',50,90));gm(57,'Trombones Tuba',part('Tuba Sustain',22,35)+part('Trombones Sustain',36,76));gm(58,'Tuba',part('Tuba Sustain',22,64));gm(60,'Horns',part('Horns Sustain',30,84));gm(61,'Brass Short',part('Trombones Staccato',28,54)+part('Horns Staccato',55,63)+part('Trumpet Staccato',64,90))
+gm(92,'Wine Glasses',part('Mars Haze',30,66)+part('Wine Glasses',67,100));gm(98,'Crystal Bell',part('Crystal Bell',24,96));gm(108,'Kalimba',part('Kalimba',30,80)+part('Mbira',81,96) if 0 else part('Kalimba',30,96));gm(110,'Bowed Psaltery',part('Bowed Psaltery',55,100));gm(109,'Didgeridoo',part('Mars Drone',16,33)+part('Didgeridoo',34,60))
+TK=((33,35),(36,36),(41,41),(43,43),(45,45),(47,47),(50,48),(52,38),(53,40),(55,37),(57,39));T=[]
+for i,(k,src) in enumerate(TK):
+    for z in hit1('War Drums',src): T.append(dict(z,key=(k if i else 24,TK[i+1][0]-1 if i<len(TK)-1 else 72),root=k))
+gm(116,'War Drums',T);gm(14,'Hand Chimes',part('Hand Chimes',48,100))
+K=[dict(z) for z in zones('Rig Kit',128)];have={z['key'][0] for z in K}
+for k,nm_,src in((52,'Cymbals and Gongs',55),(58,'Hive Percussion',60),(59,'Cymbals and Gongs',59),(60,'Hive Percussion',46),(61,'Hive Percussion',45),(62,'Hive Percussion',39),(63,'Hive Percussion',36),(64,'Hive Percussion',38),(70,'Hive Percussion',54),(80,'Metal Works',37),(81,'Metal Works',36)):
+    if k not in have: K+=[dict(z,key=(k,k),root=k) for z in hit1(nm_,src)]
+F.presets=[(n,b+8 if b<128 else b,pr,l) for n,b,pr,l in F.presets if not(b==128 and pr==0)]+Q+[('Rig Kit',128,0,[(F.inst('Rig Kit full',K),{})])]
+# levels: the recordings themselves are made quieter or louder until all instruments sit well together (players disagree about a soundfont's own volume setting)
+LV={}
+for nm_,bk,pg,L in F.presets:
+    for i,_ in L:
+        for z in F.insts[i][1]:
+            for s_ in z['s']:
+                if nm_ in FAMILY: LV.setdefault(s_,GM.get(FAMILY[nm_],0))
+for k,q in enumerate(F.samples):
+    if LV.get(k): q['x']=np.round(q['x']*10**(LV[k]/20)).astype('<i2')
+print('without a level:',sorted({q['name'][:9] for k,q in enumerate(F.samples) if k not in LV}))
+json.dump({f'{b-8 if b<128 else b}:{pg}':GM.get(FAMILY[n],0) for n,b,pg,_ in F.presets if n in FAMILY and b>=8},open(HERE+'/levels.json','w'))
 n=F.write(HERE+'/CrystAlien.sf2');json.dump(PC,open(CACHE,'w'));print('SF2',round(n/1e6,1),'MB',len(F.presets),'presets',len(F.samples),'samples',round(time.time()-T0),'s')
