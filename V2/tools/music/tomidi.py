@@ -87,8 +87,8 @@ def merge16(src,dst,title):
             a+=g.time;END=max(END,a)
             if g.is_meta:
                 if g.type not in('track_name','end_of_track'): meta.append((a,0,g))
-            elif not(g.type=='control_change' and g.control==0):      # no bank numbers: some synths take one on channel 10 as "not drums"
-                r={'program_change':1,'control_change':2,'note_off':3,'note_on':4}[g.type];by.setdefault(g.channel,{}).setdefault((a,r,str(g)),g.copy(time=0))
+            elif g.type!='program_change' and not(g.type=='control_change' and g.control in(0,32)):   # no instrument or bank events: the player chooses the instruments
+                r={'control_change':2,'note_off':3,'note_on':4}[g.type];by.setdefault(g.channel,{}).setdefault((a,r,str(g.copy(time=0))),g.copy(time=0))
     for ch,_,name,_ in CH:
         E=[(a,r,g) for (a,r,_),g in by[ch].items()];E.sort(key=lambda x:(x[0],x[1]))
         if ch==0: E=sorted([(0,0,mido.MetaMessage('text',text=title))]+meta+E,key=lambda x:(x[0],x[1]))
