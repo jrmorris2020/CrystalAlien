@@ -1,10 +1,10 @@
 """Writes a song as an ordinary MIDI file: 16 channels that each keep one General MIDI instrument, one named track per part, notes exactly where they were written."""
 import sys,os,json,importlib,subprocess;from band import *
 CH=[   # channel, GM program (from 0), name, part names (pan of the first counts)
- (0,40,'Violins and Violas, short',['Violins Spic','Violas Spic']),(1,42,'Celli, short',['Celli Spic']),(2,43,'Basses, short',['Basses Spic']),
- (3,48,'Strings',['Violins Sus','Violas Sus','Celli Sus','Basses Sus','Celli Theme','Violas Theme','Psaltery']),(4,44,'Tremolo Strings',['Violins Trem','Violas Trem','Celli Trem']),
- (5,60,'Horns',['Horns','Horns Stac','Horn solo']),(6,57,'Trombones and Tuba',['Trombones','Trombones Stac','Tuba']),(7,56,'Trumpets',['Trumpets','Trumpets Stac']),
- (8,30,'Guitars',['Power','Chug','Lead']),(9,0,'Drums',['Kit','Cymbals','Metal','Hive Perc']),(10,34,'Bass Guitar',['Bass']),(11,47,'Timpani',['Timpani','Timp Roll']),
+ (0,40,'Violins and Violas (short)',['Violins Spic','Violas Spic']),(1,42,'Cellos (short)',['Celli Spic']),(2,43,'Basses (short)',['Basses Spic']),
+ (3,48,'Strings (long)',['Violins Sus','Violas Sus','Celli Sus','Basses Sus','Celli Theme','Violas Theme','Psaltery']),(4,44,'Strings (tremolo)',['Violins Trem','Violas Trem','Celli Trem']),
+ (5,60,'French Horns',['Horns','Horns Stac','Horn solo']),(6,57,'Trombones and Tuba',['Trombones','Trombones Stac','Tuba']),(7,56,'Trumpets',['Trumpets','Trumpets Stac']),
+ (8,30,'Guitars',['Power','Chug','Lead']),(9,0,'Percussion',['Kit','Cymbals','Metal','Hive Perc']),(10,34,'Bass Guitar',['Bass']),(11,47,'Timpani',['Timpani','Timp Roll']),
  (12,116,'War Drums',['War','Mars Kit']),(13,108,'Kalimba and Mbira',['Kalimba','Mbira']),(14,109,'Didgeridoo and Drone',['Didge','Drone']),(15,92,'Wine Glasses and Haze',['Glass','Haze','Bell'])]
 DR=dict(Cymbals={49:49,57:57,55:52,56:52,59:59},Metal={36:81,38:81,40:81,41:81,37:80,39:80},**{'Hive Perc':{36:63,39:62,46:60,45:61,38:64,54:70,60:58,61:58,62:58,63:58}})
 SWELL={52:3.72,51:1.33,50:1.18}   # crescendo cymbals: seconds to their peak
@@ -78,6 +78,24 @@ def convert(S,path,vol,meta):
             for a,_,g in E: T.append(g.copy(time=a-t));t=a
             T.append(mido.MetaMessage('end_of_track',time=END-t))
     f.save(path);return f
+def merge16(src,dst,title):
+    """one track per channel, in channel order, so track 10 is the percussion. The first track also carries tempo, time signature and section names; there is no seventeenth"""
+    f=mido.MidiFile(src);o=mido.MidiFile(type=1,ticks_per_beat=f.ticks_per_beat);END=0;meta=[];by={}
+    for t in f.tracks:
+        a=0
+        for g in t:
+            a+=g.time;END=max(END,a)
+            if g.is_meta:
+                if g.type not in('track_name','end_of_track'): meta.append((a,0,g))
+            elif not(g.type=='control_change' and g.control==0):      # no bank numbers: some synths take one on channel 10 as "not drums"
+                r={'program_change':1,'control_change':2,'note_off':3,'note_on':4}[g.type];by.setdefault(g.channel,{}).setdefault((a,r,str(g)),g.copy(time=0))
+    for ch,_,name,_ in CH:
+        E=[(a,r,g) for (a,r,_),g in by[ch].items()];E.sort(key=lambda x:(x[0],x[1]))
+        if ch==0: E=sorted([(0,0,mido.MetaMessage('text',text=title))]+meta+E,key=lambda x:(x[0],x[1]))
+        T=mido.MidiTrack();o.tracks.append(T);T.append(mido.MetaMessage('track_name',name=name,time=0));t=0
+        for a,_,g in E: T.append(g.copy(time=a-t));t=a
+        T.append(mido.MetaMessage('end_of_track',time=END-t))
+    o.save(dst);return o
 def only(path,ch,out):
     """the same file with every other channel silent"""
     f=mido.MidiFile(path)

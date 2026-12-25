@@ -11,4 +11,4 @@ if __name__=='__main__':
     OUT=sys.argv[1];vol={c:100 for c,*_ in CH};L=levels(FL,vol,'gm');need={c:TG[c]-L[c] for c in L};m=max(need.values());vol={c:int(np.clip(round(127*10**((need[c]-m)/40)),24,127)) for c in L};print('General MIDI: needs',{c:round(float(need[c]-m),1) for c in need},'volumes',vol)
     if len(sys.argv)>2:
         Z=levels(SF2,vol,'ca');n2={c:TG[c]-Z[c] for c in Z};m2=max(n2.values());g={(f'128:0' if c==9 else f'0:{p}'):round(float(n2[c]-m2),2) for c,p,*_ in CH};print('CrystAlien.sf2: still off by',g)
-    convert(S,OUT,vol,META);f=mido.MidiFile(OUT);print(OUT,os.path.getsize(OUT),'bytes',len(f.tracks),'tracks',sum(g.type=='note_on' and g.velocity>0 for t in f.tracks for g in t),'notes',round(f.length,1),'s')
+    convert(S,'/tmp/parts.mid',vol,META);f=merge16('/tmp/parts.mid',OUT,S.name);print(OUT,os.path.getsize(OUT),'bytes',len(f.tracks),'tracks',sum(g.type=='note_on' and g.velocity>0 for t in f.tracks for g in t),'notes',round(f.length,1),'s')
