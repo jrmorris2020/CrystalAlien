@@ -1,14 +1,14 @@
 // The browser version in Safari's engine at iPhone size: node browser.js <folder with game.bin, or -> <steps.js ...>
 //   PAGE=/index.html  the real page (it takes fingers); without it a bare page with the player only
 //   PW=/path/to/node_modules/playwright-core  another Playwright. 1.22.2 brings the engine of Safari 15.4
-//   E=chromium  another engine      DPR=3  dots per point
+//   E=chromium  another engine      DPR=3  dots per point      PLAY=/tmp/old  another copy of the play folder, to compare
 // A steps file exports async h => {...}; h has: g (the page), w (wait), ev (run in the page), cc (the game's commands and, in a test
 // copy, the hooks of src/hooks.as), state, until, mission, tap, drag (a mouse), f.tap, f.drag, f.down, f.move, f.up (fingers), shot, cut (server off)
 const fs=require('fs'),path=require('path'),http=require('http'),PW=require(process.env.PW||'playwright');
 const MOB=path.resolve(__dirname,'../../mobile'),SITE=path.resolve(__dirname,'../../../site'),T={'.js':'text/javascript','.html':'text/html','.bin':'application/octet-stream','.webmanifest':'application/manifest+json','.png':'image/png','.jpg':'image/jpeg'};
 const [,,PACK,...ST]=process.argv,PG=process.env.PAGE||'/test.html';
 (async()=>{let dead=false;const s=http.createServer((q,r)=>{if(dead)return q.socket.destroy();let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';
- const f=u==='/test.html'?__dirname+'/page.html':/^\/(game|fine)\.bin$/.test(u)&&PACK!=='-'?path.join(PACK,u):u.startsWith('/site/')?SITE+u.slice(5):path.join(MOB,'play',u);fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'','cache-control':'no-store'});r.end(b)})}).listen(0);
+ const f=u==='/test.html'?__dirname+'/page.html':/^\/(game|fine)\.bin$/.test(u)&&PACK!=='-'?path.join(PACK,u):u.startsWith('/site/')?SITE+u.slice(5):path.join(process.env.PLAY||path.join(MOB,'play'),u);fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'','cache-control':'no-store'});r.end(b)})}).listen(0);
 const E=process.env.E||'webkit',b=await PW[E].launch(),c=await b.newContext({viewport:{width:844,height:390},deviceScaleFactor:+(process.env.DPR||2),hasTouch:true}),g=await c.newPage(),seen=new Set(),note=t=>{if(!seen.has(t)){seen.add(t);console.log('LOG',t.slice(0,400))}};
 g.on('pageerror',e=>note('ERR '+e.message+' '+(e.stack||'').split('\n').slice(0,3).join(' ')));g.on('console',m=>note(m.text()));g.on('crash',()=>console.log('CRASH'));await g.goto('http://localhost:'+s.address().port+PG);
 const w=ms=>g.waitForTimeout(ms),ev=(f,...a)=>g.evaluate(f,...a),k=390/400,ox=(844-866*k)/2,X=x=>ox+x*k,Y=y=>y*k;

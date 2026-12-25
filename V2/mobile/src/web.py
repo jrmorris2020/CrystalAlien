@@ -40,16 +40,38 @@ class Bits:
             if s.u(1): n=s.u(5);s.u(n);s.u(n)
         n=s.u(5);s.u(n);s.u(n);s.al()
 def fills(i):
-    """the pictures a shape is filled with; none of the shapes changes its styles half way"""
+    """the pictures a shape is filled with; some shapes bring in more of them half way"""
     c,p,l=defs[i];r=Bits(p+2);r.rect();v={2:1,22:2,32:3,83:4}[c];o=[]
     if v==4: r.rect();r.b8()
-    n=r.b8()
-    if n==255 and v>1: n=r.b16()
-    for _ in range(n):
+    def fill():
         t=r.b8()
         if t==0: r.p+=32 if v>2 else 24
         elif t in(0x10,0x12,0x13): r.mat();k=r.b8()&15;r.p+=k*(40 if v>2 else 32)+(16 if t==0x13 else 0)
         else: o.append(r.b16());r.mat()
+    def styles():
+        n=r.b8()
+        if n==255 and v>1: n=r.b16()
+        for _ in range(n): fill()
+        n=r.b8()
+        if n==255: n=r.b16()
+        for _ in range(n):
+            r.p+=16
+            if v<4: r.p+=32 if v>2 else 24;continue
+            f=r.b16();r.p+=16 if f>>4&3==2 else 0
+            if f&8: fill()
+            else: r.p+=32
+        r.al();return r.u(4),r.u(4)
+    nf,nl=styles()
+    while True:
+        if r.u(1): # an edge: straight or curved
+            if r.u(1): n=r.u(4)+2;both=r.u(1);r.p+=2*n if both else 1+n
+            else: n=r.u(4)+2;r.p+=4*n
+            continue
+        f=r.u(5)
+        if not f: break
+        if f&1: n=r.u(5);r.p+=2*n
+        r.p+=nf*((f>>1&1)+(f>>2&1))+nl*(f>>3&1)
+        if f&16: nf,nl=styles()
     return [x for x in o if x!=65535]
 def kids(i):
     """(child, frame) of a sprite or button"""
@@ -85,7 +107,7 @@ for fine in(False,True):
     for n,i in sorted(exp.items(),key=lambda t:t[1]):
         if n.endswith('_hd')==fine: walk(i,n,fine,0)
 for i,(c,p,l) in defs.items():
-    if c in PIC and i not in owner: owner[i]=(False,'other') # nothing uses it: left out below
+    assert c not in PIC or i in owner,f'nothing seems to use picture {i}'
 # ---- decoding ----
 def jpeg(x):
     x=x.replace(b'\xff\xd9\xff\xd8',b'',1) if x.startswith(b'\xff\xd9\xff\xd8') else x
@@ -130,8 +152,7 @@ def webp(o,lossy):
     f=io.BytesIO();im=Image.fromarray(o if o[...,3].min()<255 else o[...,:3])
     im.save(f,'WEBP',**(dict(quality=88,alpha_quality=100,method=5) if lossy else dict(lossless=True,quality=70,method=4)));return f.getvalue()
 used=collections.OrderedDict(((False,[]),(True,[])))
-for i,(fine,key) in owner.items():
-    if key!='other': used[fine].append((key,i))
+for i,(fine,key) in owner.items(): used[fine].append((key,i))
 def blob(js,parts):
     h=json.dumps(js,separators=(',',':')).encode();h+=b' '*(-len(h)%4);return b'CAC1'+struct.pack('<I',len(h))+h+b''.join(parts)
 sizes={};extra={}
