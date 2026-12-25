@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CrystAlien Conflict</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CrystAlien">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{position:fixed;inset:0;touch-action:none}
+#game{position:absolute;display:block;touch-action:none}
+#cover,#turn{position:fixed;inset:0;background:#000 url(../../site/bg.jpg) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font:600 15px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000;text-align:center}
+#cover img{width:210px;display:block}
+#bar{width:210px;height:12px;margin-bottom:20px;border:2px solid #000;border-radius:7px;background:#333;box-shadow:0 0 0 1px #bbb inset;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(#ffb04a,#ee7800 60%,#b85a00)}
+#go,#note{display:none}
+#note{margin:0;padding:0 24px;min-height:21px}
+#cover.ready #go,#cover.ready #note{display:block}
+#cover.ready #bar{display:none}
+#foot{height:calc(5vh + env(safe-area-inset-bottom))}
+#turn{display:none;z-index:9;justify-content:center}
+#turn img{width:240px}
+#wait{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#wait #bar2{width:210px;height:12px;border:2px solid #000;border-radius:7px;background:#333;box-shadow:0 0 0 1px #bbb inset;overflow:hidden}
+#bar2 i{display:block;height:100%;width:0;background:linear-gradient(#ffb04a,#ee7800 60%,#b85a00)}
+@media (orientation:portrait) and (max-width:600px){#turn{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="wait"><div id="bar2"><i></i></div></div>
+<div id="cover"><div id="bar"><i></i></div><img id="go" src="../../site/tap.png" alt="Tap to start"><p id="note"></p><div id="foot"></div></div>
+<div id="turn"><img src="../../site/turn.png" alt="Turn your phone sideways"></div>
+<script src="player.js"></script>
+<script src="script.js"></script>
+<script src="stage.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

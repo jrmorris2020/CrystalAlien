@@ -1,13 +1,14 @@
 # CrystAlien Conflict
 
 - **Play on PC:** https://jrmorris2020.github.io/CrystalAlien/pc/
+- **Play on iPhone in Safari:** https://jrmorris2020.github.io/CrystalAlien/mobile/play/
 - **Get for iPhone (FlashArch):** https://jrmorris2020.github.io/CrystalAlien/mobile/ (the earlier version stays at [/mobile/v1/](https://jrmorris2020.github.io/CrystalAlien/mobile/v1/))
 
 | Folder | What it is |
 |---|---|
 | `V1/pc/` | PC version, live now: web page, game and its own source in `V1/pc/src` |
 | `V1/mobile/` | The first iPhone version: `CrystAlien.swf` for FlashArch and its own source in `V1/mobile/src` |
-| `V2/mobile/` | iPhone version, live now: skirmish with new units for both sides, see its README |
+| `V2/mobile/` | iPhone version, live now, for Safari and for FlashArch: skirmish with new units for both sides, see its README |
 | `V2/` | The big overhaul, one step at a time. The PC side has not started |
 | `original/` | The untouched 2008 offline edition. Both V1 games are built from it. `hd.zip` holds its pictures upscaled to twice the size |
 | `design/` | Notes that steer future work, such as the multiplayer rules |
@@ -49,7 +50,7 @@ Ruffle draws the whole picture again every frame, and every clip with a filter i
 
 ## Releasing
 1. Agree which version gets the update: PC, mobile or both.
-2. Edit that folder's `src`, then build it: `FFDEC=/path/to/ffdec-cli.jar python3 V1/pc/src/build.py` (or `V2/mobile/src/build.py`). Needs Java, JPEXS 22, and Python with numpy, Pillow and opencv.
+2. Edit that folder's `src`, then build it: `FFDEC=/path/to/ffdec-cli.jar python3 V1/pc/src/build.py` (or `V2/mobile/src/build.py`, then `V2/mobile/src/web.py`). Needs Java, JPEXS 22, and Python with numpy, Pillow and opencv.
 3. Check that the game loads and a mission starts.
 4. Commit to `main`, push, then run `tools/publish.sh`.
 

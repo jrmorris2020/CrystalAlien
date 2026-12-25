@@ -1,6 +1,10 @@
 # V2 for the phone
 
-`CrystAlien.swf` is played in FlashArch on the iPhone. It starts from V1's phone version and shares no code with V1 or with the PC version.
+One game, two ways to play it on a phone:
+- **In Safari:** `play/`, live at https://jrmorris2020.github.io/CrystalAlien/mobile/play/
+- **In FlashArch:** `CrystAlien.swf`, to download from https://jrmorris2020.github.io/CrystalAlien/mobile/
+
+It starts from V1's phone version and shares no code with V1 or with the PC version.
 
 ## What is new
 **Skirmish only.** Both sides get the same numbers; story missions keep the original's units, prices and strengths.
@@ -37,4 +41,22 @@ As in V1 (see the table in the main README), and:
 | `cc.as` | Sliders and the keys on the map |
 | `new/`, `newart.py` | The new pictures, and what puts them into the game |
 
-Build it with `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py`. With a file name behind it, it builds a test copy with the hooks from `hooks.as`.
+Build it with `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py`, then run `python3 V2/mobile/src/web.py`, which packs the same file for the browser. `build.py` with a file name behind it builds a test copy with the hooks from `hooks.as`.
+
+## The browser version
+`play/` has no Flash emulator in it. It is a small player of its own, 90 KB of script written for this one game. It reads the game's file, turns its scripts into JavaScript when they are first needed and draws on a canvas. So every change to the game reaches both ways to play, and nothing of the original's source is published.
+
+| File | What it holds |
+|---|---|
+| `player.js` | Reads the packed game: pictures, shapes, fonts, texts |
+| `script.js` | Turns the compiled scripts into JavaScript |
+| `stage.js` | Clips and timelines, drawing, filters, sound, the built-in classes the scripts use, touches |
+| `main.js`, `index.html` | The page: loading, fingers, sleep and waking, saving |
+| `sw.js` | Keeps the game on the phone, so that it starts without a connection |
+| `game.bin`, `fine.bin` | Made by `src/web.py`: the game, and the upscaled pictures, which load when they are first switched on |
+
+- **Fingers:** as in FlashArch, and two fingers move the map and pinch to zoom.
+- **Same rules:** four skirmishes of 9,000 turns and 30 of the 31 missions gave exactly the same result as the simulator, which matches the game in Ruffle. The other mission, Commander, sets some things up by chance.
+- **Work per turn** is about a twentieth of what Ruffle needs.
+- **Safari 15** is the oldest engine it is tested with. Newer JavaScript, such as lookbehind in regular expressions, stops the whole page there.
+- Saved games live in the browser. Safari clears them after a week without a visit, a game on the home screen keeps them.

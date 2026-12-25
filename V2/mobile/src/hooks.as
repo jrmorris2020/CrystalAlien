@@ -231,6 +231,15 @@ function ccHook(c, a, b, d, e, f)
       while(tq.length > 0){ to = to[tq.shift()]; }
       return ccHookTree(to,b,"");
    }
+   if(c == "goto")
+   {
+      // stops a clip, given by its path below panel, at a frame: to compare pictures of two players
+      var gq = a.split(".");
+      var go = panel;
+      while(gq.length > 0){ go = go[gq.shift()]; }
+      go.gotoAndStop(b);
+      return go._currentframe;
+   }
    if(c == "hd"){ CC.hd = a; cfArtSet(a); return 1; }
    if(c == "hurt")
    {
