@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes original/hd.zip: the game's pictures at twice their size, for the UPSCALED setting of both versions.
+"""Makes original/hd.zip: the game's pictures at twice their size, for the UPSCALED setting of both V1 games.
 Runs once; the builds only read the result. Takes about an hour on two processor cores.
 Usage: python3 tools/upscale.py RealESRGAN_x4plus.pth [folder for finished pictures]
 Needs torch, numpy, opencv and Pillow. The weights are the official ones of Real-ESRGAN (github.com/xinntao/Real-ESRGAN, v0.1.0)."""
@@ -7,7 +7,7 @@ import sys,os,io,json,zlib,struct,zipfile,importlib.util
 import numpy as np,cv2,torch,torch.nn as nn,torch.nn.functional as F
 from PIL import Image
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));KEEP=sys.argv[2] if len(sys.argv)>2 else '/tmp/hd'
-sp=importlib.util.spec_from_file_location('art',ROOT+'/mobile/src/art.py');A=importlib.util.module_from_spec(sp);sp.loader.exec_module(A)
+sp=importlib.util.spec_from_file_location('art',ROOT+'/V1/mobile/src/art.py');A=importlib.util.module_from_spec(sp);sp.loader.exec_module(A)
 # what is shown, with the quality to store it at. Shadows are left out: the builds only smooth those
 WHAT={**{n:78 for n in('unit','building','tile','bait','terrain','baseplate','hud','mugshots','explosion','superweapon','weapon','pulse','indicator','cursor','panel','scorePopup')},'movie':70,'kingIntro':70}
 d=open(ROOT+'/original/game.swf','rb').read();b=zlib.decompress(d[8:]) if d[:3]==b'CWS' else d[8:];k=(5+4*(b[0]>>3)+7)//8+4;L=[]

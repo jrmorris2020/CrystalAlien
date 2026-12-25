@@ -11,7 +11,7 @@ Rollback needs three things: the same orders must always give the same result, t
 6. **Rules never read the view.** Camera, zoom, selection and sound options cannot change an outcome.
 7. **Either side can be a person.** New code asks "which side?", not "is this the player?".
 
-## In place so far (both versions, `src/match.as` and `src/brain.as`)
+## In place so far (both V1 games, `src/match.as` and `src/brain.as`)
 - One order list. Touch, mouse and keyboard, and the computer commander all send plain orders to `ccOrder`. They run together at a fixed point in the turn (`ccTurn`), and a match can be recorded by setting `ccRec` to an empty list.
 - One seeded random source, `ccRnd`, used everywhere the rules need chance. Smoke, sparks and sounds keep Flash's own.
 - Units and buildings have ids (`ccId`), and orders name units by id.

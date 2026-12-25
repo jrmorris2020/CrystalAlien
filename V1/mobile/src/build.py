@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Rebuild pc/game.swf from original/game.swf: apply script edits, widen art to 712x400 (16:9), expose original art for reuse.
+"""Rebuild V1/mobile/CrystAlien.swf from original/game.swf: apply script edits, widen art to 866x400, expose original art for reuse.
 Usage: FFDEC=/path/to/ffdec-cli.jar python3 build.py [test.swf]   (a file name builds a test copy with cheat hooks)"""
 import zlib,struct,subprocess,os,re,shutil,sys
-W=712;OX=56;VX=150;VW=W-VX;K=W/600
+W=866;OX=133;HX=46;S=1.2;VX=46+int(150*S);VW=W-VX;K=W/600
 HERE=os.path.dirname(os.path.abspath(__file__));TEST=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else None
-os.chdir(HERE);ROOT=os.path.dirname(os.path.dirname(HERE));ORIG=ROOT+'/original/game.swf'
+os.chdir(HERE);ROOT=os.path.dirname(os.path.dirname(os.path.dirname(HERE)));ORIG=ROOT+'/original/game.swf'
 JAR=os.environ.get('FFDEC','ffdec/ffdec-cli.jar')  # JPEXS ffdec-cli.jar
 # the original scripts are decompiled locally on the first build and never committed
 if not os.path.isdir('out/game'): subprocess.run(['java','-Xmx3g','-jar',JAR,'-config','autoDeobfuscate=1','-format','script:as','-export','script','out/game',ORIG],check=True)
 import importlib.util
 spec=importlib.util.spec_from_file_location('edits',HERE+'/edits.py');ed=importlib.util.module_from_spec(spec);spec.loader.exec_module(ed)
 shutil.rmtree('imp',ignore_errors=True);ed.run('out/game/scripts/frame_201','imp/scripts/frame_201',HERE+'/cc.as')
-OUT=TEST or ROOT+'/pc/game.swf'
-ed.pack('imp/scripts/frame_201',ROOT+'/original/dialogue.xml')
+SOLO=True;OUT=TEST or ROOT+'/V1/mobile/CrystAlien.swf'
+ed.solo('imp/scripts/frame_201',HERE+'/solo.as',ROOT+'/original/dialogue.xml')
 os.makedirs('imp/scripts/DefineSprite_973_smoke/frame_1');shutil.copy(HERE+'/smoke.as','imp/scripts/DefineSprite_973_smoke/frame_1/DoAction.as')
 # the menu's own clip starts the briefing films: from the set of pictures in use
 f_='DefineSprite_4961_panel/frame_70';t=re.sub(r'^var §.*\n','',open(f'out/game/scripts/{f_}/DoAction.as').read(),flags=re.M);k='movieholder.attachMovie("movie",';assert t.count(k)==1
@@ -82,12 +82,12 @@ def shift(dx,dy=0): return lambda a,t:(a,[t[0]+dx,t[1]+dy])
 # (sprite, depth, original char or None): matrix edit
 ART=60001
 R={(921,85):wide,(4961,85):wide,(4961,86):wide,(4940,1):wide,(4940,2):wide,(4940,25):wide,(4940,29):wide,(4940,12):None,
- (4940,38):shift(-OX),(4940,55):shift(OX),(4954,2):wide,(4827,1):wide,(4827,2):None,(4827,4):wide,
- (4566,1):wide,(4566,2):wide,(4974,1):wide,(4974,2):wide,(4569,1):lambda a,t:([a[0]*K,a[1]],[0,0])}
-BAR=lambda a,t:([a[0]*1.386,a[1]],[t[0]-115,t[1]])
+ (4940,38):shift(HX-OX),(4940,55):shift(OX-HX),(4954,2):wide,(4827,1):wide,(4827,2):None,(4827,4):wide,
+ (4566,1):wide,(4566,2):wide,(4974,1):wide,(4974,2):wide,(4569,1):lambda a,t:([a[0]*K/S,a[1]/S],[-HX/S,0]),(4569,18):lambda a,t:([a[0],a[1]*.645],[130,323.3])}
+BAR=lambda a,t:([a[0]*1.5,a[1]],[t[0]-150,t[1]])
 R[(4885,1)]=BAR
-SWAP={(4569,26):60001}
-TEXTPOS=VX+VW/2-375
+SWAP={(4569,26):60001,(4911,1):60003,(4935,1):60003}
+TEXTPOS=(VX+VW/2-HX)/S-375
 # ---- the title and pop-ups: filters that had to be worked out again every frame ----
 def cxlen(p,k):
     x=Bits(p[k:k+40]);a=x.u(1);m=x.u(1);n=x.u(4);x.p+=n*4*(a+m);return (x.p+7)//8
@@ -160,7 +160,7 @@ def fix(sid,q):
             if f&2:ch=struct.unpack('<H',p[k:k+2])[0];k+=2
             fn=R.get((sid,dep));sw=SWAP.get((sid,dep))
             if sid==4569 and ch==4536: fn=shift(TEXTPOS)
-            if sid==4569 and ch==4528: fn=shift(TEXTPOS)
+            if sid==4569 and ch==4528: fn=shift(TEXTPOS,-58)
             if sid==4944 and dep==3:btn_text=p
             np=p
             if sw and ch: np=np[:k-2]+struct.pack('<H',sw)+np[k:]
@@ -246,9 +246,11 @@ def newtags():
     N=[]
     A=lambda i,name,body,fr=1:(N.append(sprite(i,body,fr)),EX.append((i,name)))
     EX=[]
-    k=VW/449
-    # sidebar art untouched; the map frame is stretched over the wider view
-    N.append(crop(60002,4511,[(0,0,150.5,400,1,1,0,0),(150,0,VW,400,k,1,150-151*k,0)]));A(60001,'cc_hudart',place(1,60002)+SF)
+    k=VW/S/449;ky=1/S;hx=HX/S
+    # sidebar art untouched; map frame stretched over the wider view; silver edge mirrored outwards under the notch
+    # cut out as plain rectangles: masks would cost four extra drawing steps every frame
+    N.append(crop(60002,4511,[(0,0,150.5,325,1,1,0,0),(0,325,150.5,8.6,1,1,0,400/S-400),(150,0,VW/S,400*ky,k,ky,150-151*k,0),(-hx,0,hx,400*ky,60,ky,-106,0)]));A(60001,'cc_hudart',place(1,60002)+SF)
+    N.append(crop(61005,4886,[(0,0,600,400,1,1,0,0),(-HX,0,HX,400,30,1,-136,0)]));A(60003,'cc_side',place(1,61005)+SF)
     A(60004,'cc_panel',place(1,4964)+SF)
     A(60005,'cc_bg',place(1,4952,(K,1))+SF)
     A(60006,'cc_dim',place(1,4537 if 0 else 174,(K,1))+SF)
@@ -283,7 +285,7 @@ fixed=[(t,fix(struct.unpack('<H',q[:2])[0],q) if t==39 and struct.unpack('<H',q[
 def idof(t,q): return struct.unpack('<H',q[:2])[0] if t in(2,6,7,10,11,14,20,21,22,32,33,34,35,36,37,39,46,48,75,83,84) else None
 NT=newtags();parts=list(tags(NT,0))
 buf=b''
-early={4512:[60002,60001]}
+early={4512:[60002,60001],4888:[61005,60003]}
 emitted=set();body=b'';SHINE=shine()
 P={struct.unpack('<H',q[:2])[0]:(t,q) for t,q in parts if t in(39,37,32)}
 lastdef=max(i for i,(t,q,_) in enumerate(fixed) if idof(t,q))
@@ -300,38 +302,7 @@ for i,(t,q,raw) in enumerate(fixed):
             body+=tag(tt,qq)
 # ---- the pictures: empty borders cut away, and a second set at twice the size for the UPSCALED option ----
 spec=importlib.util.spec_from_file_location('art',HERE+'/art.py');art=importlib.util.module_from_spec(spec);spec.loader.exec_module(art)
-def outlines(L):
-    """Light texts stand out from the ground by a dark glow. Without a graphics chip the page has Ruffle draw on a plain canvas,
-    which knows no glows. There (_root.soft) each of these texts gets dark copies of itself all around. Elsewhere the clips made here stay empty."""
-    I=lambda q,k=0:struct.unpack('<H',q[k:k+2])[0]
-    text={I(q):q for t,q in L if t==37};num=next(i for t,q in L if t==56 for i,n in exports(q) if n=='cc_t_num');free=61100;made={};out=[]
-    var=b'_root.soft\0';ask=b'\x96'+struct.pack('<H',len(var)+1)+b'\0'+var+b'\x1c\x12\x9d\2\0\5\0\x81\2\0\1\0\7\0'
-    def twin(i,q,dark):
-        """the same text field once more, following the variable of the clip around it"""
-        k=art.rect(q,2);f,g=q[k],q[k+1];k+=2;k+=4*(g>>7|f&1);c=k;assert f&4 and not g&128
-        k+=4+2*(f>>1&1)+9*(g>>5&1);e=q.index(b'\0',k);rest=q[e+1:]
-        if dark: rest=re.sub(rb'color="#[0-9a-fA-F]{6}"',b'color="#000000"',rest)
-        return tag(37,struct.pack('<H',i)+q[2:c]+(b'\0\0\0\xff' if dark else q[c:c+4])+q[c+4:k]+b'_parent.'+q[k:e]+b'\0'+rest)
-    glows=lambda tt,x: tt==70 and x['g']&1 and x['z'][:6]==b'\1\2\0\0\0\xff' and I(x['z'],14)>=512
-    # the glow can also sit on a clip that holds the text, as with the squad numbers and the clip that scripts give one
-    inside={x['c'] for t,q in L if t==39 for tt,p in art.inner(q) if tt==70 for x in [art.parts(tt,p)] if glows(tt,x)}|{num}
-    for t,q in L:
-        if t==39:
-            P=[(tt,p,art.parts(tt,p) if tt in(26,70) else None) for tt,p in art.inner(q)];used={x['d'] for *_,x in P if x};o=q[:4];pre=b'';own=I(q) in inside;new=0
-            for tt,p,x in P:
-                o+=tag(tt,p)
-                if not(x and x['c'] in text and (own or glows(tt,x))): continue
-                if sum(1 for ts,ps in art.inner(q) if ts in(26,70) and art.parts(ts,ps)['d']==x['d'] or ts in(5,28) and I(ps,2*(ts==5))==x['d'])>1: continue   # comes and goes
-                below=x['d']>1 and x['d']-1 not in used;d=x['d']-1 if below else next(n for n in range(x['d']+1,999) if n not in used);used.add(d)
-                if (x['c'],below) not in made:
-                    i=made[x['c'],below]=free;c=text[x['c']];copies=[twin(i+1,c,1)]+([] if below else [twin(i+2,c,0)]);free+=3
-                    pre+=b''.join(copies)+sprite(i,tag(12,ask)+SF+b''.join(place(n+1,i+1,(1,1),(a,b)) for n,(a,b) in enumerate(AROUND))+(b'' if below else place(99,i+2))+SF,2)
-                new=1;o+=tag(26,b'\6'+struct.pack('<HH',d,made[x['c'],below])+(x['m'] or wrm((1,1),None,(0,0))))
-            if new: out+=list(tags(pre,0))+[(39,o)];continue
-        out.append((t,q))
-    print('dark copies for',len(made),'texts');return out
-AROUND=[(-1.1,-1.1),(1.1,-1.1),(-1.1,1.1),(1.1,1.1)]
-L=outlines(list(tags(body,0)));art.under(L);OFF=art.trim(L)
+L=list(tags(body,0));art.under(L);OFF=art.trim(L)
 def finesheets(Z,B):
     """the ground sheets again, from the larger tiles"""
     ident={n:i for t,q in tags(b,ho+4) if t==56 for i,n in exports(q)}
@@ -339,7 +310,7 @@ def finesheets(Z,B):
     rock,ore=big('tile'),big('bait');import cv2
     small=picture(960);return [('cc_tiles_hd',grid(rock+ore,10),88),('cc_snow_hd',grid([snow(c) for c in rock]+ore,10),88),('cc_scorch_hd',cv2.resize(small,(small.shape[1]*2,small.shape[0]*2),interpolation=cv2.INTER_CUBIC),88)]
 CLONES=['unit','building','baseplate','explosion','superweapon','weapon','movie']
-WRAPS=['hud','panel','mugshots','scorePopup','cursor','indicator','pulse','terrain','cc_hudart','cc_panel','cc_bg','cc_btn','cc_good','cc_evil','cc_chev']
+WRAPS=['hud','panel','mugshots','scorePopup','cursor','indicator','pulse','terrain','cc_hudart','cc_panel','cc_bg','cc_btn','cc_good','cc_evil','cc_chev','cc_side']
 N,EX2,HB,HZ=art.finer(L,ROOT+'/original/hd.zip',CLONES,WRAPS,20000,OFF);nid=N and max(struct.unpack('<H',q[:2])[0] for _,q in N)+1
 for nm,o,q_ in finesheets(HZ,HB): t_,d_=art.jpeg(o,q_);N.append((t_,struct.pack('<H',nid)+d_));EX2.append((nid,nm));nid+=1
 t_=35 if HB[966][4] else 21;N.append((t_,struct.pack('<H',nid)+HZ.read('966.jpg')));EX2.append((nid,'cc_scorch2_hd'));nid+=1
