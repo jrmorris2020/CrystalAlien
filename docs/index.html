@@ -6,6 +6,6 @@
 <body><a href="pc/"><img src="site/pc.png" alt="Play on PC"></a><a href="mobile/"><img src="site/iphone.png" alt="Get for iPhone"></a>
 <script>
 // clear the offline copy left by the earlier phone web app, which would otherwise keep showing
-if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});
+if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){if(!/\/mobile\//.test(x.scope))x.unregister()})});
 if(window.caches)caches.keys().then(function(k){k.forEach(function(x){if(x.indexOf('cac-')===0)caches.delete(x)})});
 </script></body></html>
