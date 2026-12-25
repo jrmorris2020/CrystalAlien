@@ -1,0 +1,643 @@
+import re,os
+SC=1.2;VX=46+int(150*SC);W=866
+def tok(s): return s.replace('@VX@',str(VX)).replace('@S@',str(SC))
+def run(S,D,cc):
+    os.makedirs(D,exist_ok=True)
+    def load(n): return re.sub(r'^var §.*\n','',open(f'{S}/DoAction{n}.as').read(),flags=re.M)
+    F={n:load(n) for n in ['','_3','_4','_5','_9','_10','_11','_12','_13','_14','_15','_16','_17','_18','_19','_22','_23','_24','_25','_26','_27','_28']}
+    def r(n,a,b,c=1):
+        k=F[n].count(a);assert k==c or c==0 and k,(n,a[:70],k);F[n]=F[n].replace(a,b)
+    def cut(n,a,z,b):
+        i=F[n].index(a);j=F[n].index(z,i);F[n]=F[n][:i]+b+F[n][j:]
+    F['']='ccNoTracker = true;\n'
+    # 4 radar: portal follows zoom, attack alerts, jump helper
+    r('_4','   this.addBlip = function','''   this.ccPortal = function()
+   {
+      this.MCportal._width = this.parent.viewWidth / this.parent.tileSize * this.tileSize;
+      this.MCportal._height = this.parent.viewHeight * 2 / this.parent.tileSize * this.tileSize;
+   };
+   this.ccJump = function(lx, ly)
+   {
+      var L = this.parent.parent;
+      if(!this.active)
+      {
+         if(L.ccAl && L.count - L.ccAl.t < 230){ L.camera.focus = {posX:L.ccAl.x,posY:L.ccAl.y}; return true; }
+         return false;
+      }
+      var hr = L.parent.hud.MC.radar;
+      L.camera.posX = limit((lx - hr._x - this.marginX) / this.width,0,1) * this.parent.width;
+      L.camera.posY = limit((ly - hr._y - this.marginY) / this.height,0,1) * this.parent.height * 2;
+      return true;
+   };
+   this.addBlip = function''')
+    # 11 arena: wider view, zoom and pan
+    r('_11','this.viewWidth = 450;',f'this.viewWidth = {W-VX};')
+    r('_11','this.arenaMC._x = 150;',f'this.arenaMC._x = {VX};')
+    r('_11','   this.posX = 0;\n','''   this.ccZ = 1;
+   this.ccSync = function(mx, my)
+   {
+      var c = this.parent.camera;
+      c.focus = false;
+      c.dx = c.dy = 0;
+      c.posX = limit(- mx + this.viewWidth2,this.viewWidth2,this.width - this.viewWidth2);
+      c.posY = limit((- my + this.viewHeight2) * 2,this.viewHeight,this.height * 2 - this.viewHeight);
+      this.posX = this.MC._x = Math.round(- c.posX + this.viewWidth2);
+      this.posY = this.MC._y = Math.round(- c.posY / 2 + this.viewHeight2);
+   };
+   this.ccPan = function(dx, dy, s, cx, cy)
+   {
+      var mx = this.MC._x + dx / this.ccZ;
+      var my = this.MC._y + dy / this.ccZ;
+      if(s != 1)
+      {
+         var lx = cx - %d;
+         var z = limit(this.ccZ * s,max(0.6,max(%d / this.width,400 / this.height)),1.6);
+         mx += lx / z - lx / this.ccZ;
+         my += cy / z - cy / this.ccZ;
+         this.ccZoom(z);
+      }
+      this.ccSync(mx,my);
+   };
+   this.ccZoom = function(z)
+   {
+      this.ccZ = z;
+      this.arenaMC._xscale = this.arenaMC._yscale = z * 100;
+      this.viewWidth = %d / z;
+      this.viewHeight = 400 / z;
+      this.viewWidth2 = this.viewWidth / 2;
+      this.viewHeight2 = this.viewHeight / 2;
+      this.mask._width = this.viewWidth;
+      this.mask._height = this.viewHeight;
+      this.radar.ccPortal();
+   };
+   this.posX = 0;
+'''%(VX,W-VX,W-VX))
+    r('_12','this.maxOnScreen = 6;','this.maxOnScreen = 3.75;')
+    r('_15','this.health -= weapon.dmg;','this.health -= ccDmg(this,weapon.dmg);')
+    # 15 a building put down in plain view leaves the view where it is; the original jumped there every time
+    r('_15','      this.parent.camera.focus = this;\n','      var ax = this.posX + this.parent.arena.MC._x;\n      var ay = this.posY / 2 + this.parent.arena.MC._y;\n      if(!(this.parent.count > 5 && ax > 90 && ax < this.parent.arena.viewWidth - 90 && ay > 50 && ay < this.parent.arena.viewHeight - 20))\n      {\n         this.parent.camera.focus = this;\n      }\n')
+    r('_19','this.health -= weapon.dmg;','this.health -= ccDmg(this,weapon.dmg);')
+    # 12 construction: tap instead of hover, queue, drag to place, swipe to scroll
+    r('_12','   this.doPrereq = false;\n   this.mask','   this.qB = new Array();\n   this.qU = new Array();\n   this.doPrereq = false;\n   this.mask')
+    r('_12','      this.construct(this.constructingBuilding);\n','''      if(!this.constructingBuilding && !this.buildingSite)
+      {
+         this.ccNext(this.qB);
+      }
+      if(!this.constructingUnit)
+      {
+         this.ccNext(this.qU);
+      }
+      this.construct(this.constructingBuilding);
+''')
+    cut('_12','   this.doMouse = function(x, y)','   this.cancel = function(item, refund)','''   this.ccPending = function(o)
+   {
+      var q = o.isBuilding ? this.qB : this.qU;
+      var n = o == this.constructingBuilding || o == this.constructingUnit ? 1 : 0;
+      for(var i in q)
+      {
+         if(q[i] == o)
+         {
+            n++;
+         }
+      }
+      return n;
+   };
+   this.ccNext = function(q)
+   {
+      while(q.length)
+      {
+         var o = q.shift();
+         o.checkMax(o.total);
+         if(o.active && !o.disabled)
+         {
+            this.ccStart(o);
+            return undefined;
+         }
+      }
+   };
+   this.ccStart = function(o)
+   {
+      if(!this.parent.cash)
+      {
+         this.parent.parent.sfx.play("INT_nofunds");
+         return undefined;
+      }
+      o.inProgress = true;
+      if(o.isBuilding)
+      {
+         this.constructingBuilding = o;
+      }
+      else
+      {
+         this.constructingUnit = o;
+      }
+      this.parent.parent.sfx.play("INT_construction");
+   };
+   // a tap on a build icon: finished things are used, anything else becomes an order
+   this.ccPress = function(o)
+   {
+      if(this.parent.control.advancedCursorState == "superweapon")
+      {
+         return undefined;
+      }
+      if(o == this.constructingBuilding && o.progress == o.constructionTime)
+      {
+         this.parent.parent.sfx.play("INT_cursor_select");
+         this.parent.parent.hud.showMessage(dialogue("int_construction_hint"));
+         return undefined;
+      }
+      if(o == this.constructingUnit && o.progress == o.constructionTime && o.superweapon)
+      {
+         this.parent.control.resetSelected();
+         this.parent.control.advancedCursorState = "superweapon";
+         this.parent.parent.sfx.play("INT_cursor_select");
+         return undefined;
+      }
+      ccOrder(this.parent,this.parent.parent.team,"build",{n:o.type,q:CC.queue ? 1 : 0});
+   };
+   this.ccDoBuild = function(o, q)
+   {
+      if(o.inProgress && !q)
+      {
+         this.cancel(o);
+         return undefined;
+      }
+      o.checkMax(o.total);
+      if(!o.active || o.disabled)
+      {
+         this.parent.parent.sfx.play("INT_invalid");
+         return undefined;
+      }
+      var busy = o.isBuilding ? this.constructingBuilding : this.constructingUnit;
+      if(!busy)
+      {
+         this.ccStart(o);
+         return undefined;
+      }
+      if(q && !o.superweapon && o.total + this.ccPending(o) < o.max)
+      {
+         (o.isBuilding ? this.qB : this.qU).push(o);
+         this.parent.parent.sfx.play("INT_cursor_select");
+         return undefined;
+      }
+      this.parent.parent.sfx.play("INT_invalid");
+   };
+   this.ccUnqueue = function(o)
+   {
+      ccOrder(this.parent,this.parent.parent.team,"unbuild",{n:o.type});
+   };
+   // the charged superweapon is only used up when it is fired
+   this.ccSpendStrike = function()
+   {
+      var o = this.constructingUnit;
+      if(!o || !o.superweapon || o.progress != o.constructionTime)
+      {
+         return false;
+      }
+      o.MC.progress._visible = false;
+      o.inProgress = false;
+      o.progress = 0;
+      this.constructingUnit = false;
+      return true;
+   };
+   this.ccDoUnbuild = function(o)
+   {
+      var q = o.isBuilding ? this.qB : this.qU;
+      var i = q.length - 1;
+      while(i >= 0)
+      {
+         if(q[i] == o)
+         {
+            q.splice(i,1);
+            this.parent.parent.sfx.play("INT_invalid");
+            return undefined;
+         }
+         i--;
+      }
+      if(o == this.constructingBuilding || o == this.constructingUnit)
+      {
+         this.cancel(o,true);
+      }
+   };
+   this.ccLift = function()
+   {
+      var o = this.constructingBuilding;
+      if(!o || o.progress != o.constructionTime)
+      {
+         return false;
+      }
+      this.parent.control.resetSelected();
+      this.buildingSite = new BuildingSite(this,o.type);
+      this.cancel(o);
+      return true;
+   };
+   this.ccReturn = function(type)
+   {
+      var o = this.shortcuts[type];
+      delete this.buildingSite;
+      o.progress = o.constructionTime;
+      o.inProgress = false;
+      this.constructingBuilding = o;
+   };
+   this.ccArrow = function(col, dir)
+   {
+      var up = this.MC._parent[col + "_up"];
+      var dn = this.MC._parent[col + "_down"];
+      if(!(dir > 0 ? up : dn)._visible)
+      {
+         return undefined;
+      }
+      if(col == "buildings")
+      {
+         this.scrollBuildingsDir = dir;
+      }
+      else
+      {
+         this.scrollUnitsDir = dir;
+      }
+      this.parent.parent.sfx.play("INT_scrollv");
+   };
+''')
+    r('_12','this.parent.units.push(new Unit(this.parent,item.type,null,null,0.125 * random(8),this.parent.parent.team));','''var nu = new Unit(this.parent,item.type,null,null,0.125 * random(8),this.parent.parent.team);
+               this.parent.units.push(nu);
+               this.parent.ccMade++;
+               var rp = this.parent.ccRally[nu.team][nu.stats.home.type];
+               if(rp && !nu.stats.miner && !nu.stats.boomerang)
+               {
+                  nu.nav.voyage(rp.x,rp.y,true);
+               }''')
+    # 13 placement: a missed drop keeps the finished building ready; a good one becomes an order
+    # 13 a building in hand: checked by the same rule as the order, its tiles kept from turn to turn
+    F['_13']=open(os.path.dirname(cc)+'/site.as').read().replace('@SNAP@','190')
+    # 15/19 alerts and tallies
+    r('_15','      if(weapon.dmg)\n      {\n','      if(weapon.dmg)\n      {\n         this.parent.ccAlert(this);\n')
+    r('_15','            this.parent.parent.sfx.play("INT_damage_" + (random(3) + 1));\n','            this.parent.parent.sfx.play("INT_damage_" + (random(3) + 1));\n            if(this.friend && this.stats.isHQ && this.active && this.parent.active)\n            {\n               ccSnd("CC_redalert",false);\n            }\n')
+    r('_22','            this.parent.hud.showMessage(dialogue("int_power_off"));\n            this.parent.sfx.play("INT_warning");\n','            this.parent.hud.showMessage(dialogue("int_power_off"));\n            ccSnd("CC_power","INT_warning");\n')
+    r('_22','      this.parent.sfx.play("INT_optionsadd");\n','      ccSnd("CC_victory","INT_optionsadd");\n')
+    r('_19','      if(weapon.dmg)\n      {\n','      if(weapon.dmg)\n      {\n         this.parent.ccAlert(this);\n')
+    r('_15','      this.active = false;\n      this.MC.removeMovieClip();\n','      this.active = false;\n      if(!sold)\n      {\n         this.parent.ccTally(this);\n      }\n      this.MC.removeMovieClip();\n')
+    r('_19','      if(!accomplished)\n      {\n','      if(!accomplished)\n      {\n         this.parent.ccTally(this);\n')
+    # 22 level
+    r('_22','      this.camera = new Camera(this);\n','      this.ccLost = 0;\n      this.ccKills = 0;\n      this.ccMined = 0;\n      this.ccMade = 0;\n      this.ccDiff = CC.diff;\n      this.ccPain = CC.diff;\n      this.ccAl = false;\n      this.camera = new Camera(this);\n')
+    r('_22','   this.outtro = function()','''   this.ccTally = function(o)
+   {
+      if(!this.active || o.stats.pickup)
+      {
+         return undefined;
+      }
+      if(o.friend)
+      {
+         this.ccLost++;
+      }
+      else
+      {
+         this.ccKills++;
+      }
+   };
+   this.ccAlert = function(o)
+   {
+      if(!o.friend || !this.active || this.arena.onDisplay(o) || this.ccAl && this.count - this.ccAl.t < 160)
+      {
+         return undefined;
+      }
+      this.ccAl = {x:o.posX,y:o.posY,t:this.count + 1};
+      ccSnd("CC_klaxon","INT_warning");
+      this.arena.radar.flash.gotoAndPlay("flash");
+   };
+   this.outtro = function()''')
+    i=F['_22'].index('         Mouse.show();\n         var _loc4_');j=F['_22'].index('   this.win = function()')
+    body=F['_22'][i:j]
+    F['_22']=F['_22'][:i]+'''         if(this.victory)
+         {
+            if(this.ccSkirmish){ ccSkDebrief(this.parent); }
+            else { ccDebrief(this.parent); }
+         }
+         else if(this.ccSkirmish)
+         {
+            ccSkDebrief(this.parent);
+         }
+         else
+         {
+            this.ccNext();
+         }
+      }
+   };
+   this.ccNext = function()
+   {
+      if(true)
+      {
+'''+body+F['_22'][j:]
+    r('_22','      this.setup();\n','      this.setup();\n      for(var cu in this.units)\n      {\n         if(this.units[cu].friend)\n         {\n            this.ccMade++;\n         }\n      }\n      if(this.level < 41)\n      {\n         cmStart(this);\n      }\n')
+    r('_22','         this.cash += cash * 5;\n','         this.cash += cash * 5;\n         this.ccMined += cash;\n')
+    # 23 control
+    cut('_23','      if(Key.isDown(27) || MOUSEDOWN','      this.UP = Key','''      if(Key.isDown(27))
+      {
+         ccPause();
+         return undefined;
+      }
+''')
+    cut('_23','      this.posX = Math.round(limit(_xmouse','      if(MOUSESCROLL > 0)','      this.ccPos();\n      this.ccEdges();\n')
+    cut('_23','      if(this.dblClickCount)\n      {\n         this.dblClickCount--;','      if(this.FIRE || ASnative','''      this.activeTarget = false;
+      if(this.advancedCursorState)
+      {
+         this.cursorState = this.advancedCursorState;
+      }
+      else if(this.parent.construction.buildingSite)
+      {
+         this.cursorState = "standard";
+      }
+      else if(TOUCHING && ccG.m == "map" && !this.isDragging)
+      {
+         this.doCursor();
+      }
+      if(this.isDragging)
+      {
+         this.doDrag();
+      }
+      this.doSquads();
+      this.ccRallyDraw();
+''')
+    cut('_23','      if(_xmouse < SCREENX - this.parent.arena.viewWidth)\n      {\n         this.cursorState = "standard";\n      }\n      this.updateCursor','      this.updateCursor','')
+    r('_23','      this.cursorMC._x = _xmouse;\n      this.cursorMC._y = _ymouse;\n','''      this.cursorMC._visible = this.advancedCursorState != false;
+      this.cursorMC._x = (PX - 46) / @S@;
+      this.cursorMC._y = PY / @S@;
+''')
+    cut('_23','   this.doConfirmedPress = function()','   this.doDblClick = function()',open(os.path.dirname(cc)+'/control.as').read())
+    cut('_23','      if(this.cursorState == "superweapon")\n      {\n         this.parent.cash +=','      this.cursorState = "standard";\n      for(var _loc2_ in this.selected)','')
+    # 24 hud
+    r('_24','   this.MC.gotoAndStop(this.parent.team);\n','   this.MC.gotoAndStop(this.parent.team);\n   this.MC._x = 46;\n   this.MC._xscale = %g;\n   this.MC._yscale = %g;\n   this.MC.popup._x = %g;\n   this.MC.popup._xscale = %g;\n   this.MC.popup._yscale = %g;\n'%(SC*100,SC*100,87/SC,100/SC,100/SC)+'')
+    for f in ['pressRestart','pressQuit','pressResume']: r('_24',f'   this.{f} = function()\n   {{\n',f'   this.{f} = function()\n   {{\n      ccClose();\n')
+    # 27 panel: centre, keep keyboard closed, game speed
+    r('_27','   this.MC.parent = this;\n','   this.MC.parent = this;\n   this.MC._x = 133;\n')
+    cut('_27','            if(String(Selection.getFocus())','            this.MC.splash.side_good.start_button.gotoAndStop("active");','')
+    r('_27','      this.game.handle();\n','''      ccAcc += ccSpeeds[CC.speed];
+      while(ccAcc >= 1)
+      {
+         ccAcc--;
+         this.game.handle();
+      }
+''')
+    r('_27','      this.MC.gotoAndStop(this.state);\n','      this.MC.gotoAndStop(this.state);\n      if(this.state == "movie" && !this.MC.ccb)\n      {\n         var bk = this.MC.attachMovie("cc_dim","ccb",-16384);\n         bk._x = -133;\n      }\n      this.MC.ccb._visible = this.state == "movie";\n')
+    r('_27','            this.level = _loc3_ - 1;\n','            this.level = _loc3_ - 1;\n            ccUnlock(Number(_loc3_));\n            ccSave();\n')
+    # 28 boot
+    r('_28','SCREENX = 600;',f'SCREENX = {W};');r('_28','SCREENX2 = 300;',f'SCREENX2 = {W//2};')
+    r('_28','initDialogue();\n','ccInit();\ninitDialogue();\n')
+    r('_28','   panel.handle();\n','   panel.handle();\n   ccFrame();\n')
+    core(F,r)
+    extras(F,r)
+    sound(F,r)
+    here=os.path.dirname(cc)
+    fast(F,r,cut,here,'(TOUCHING || CCLINGER) && this.MC.hitTest(PX,PY,true)','{x:PX,y:PY}')
+    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','extras.as','brain.as','missions.as','skirmish.as'))+open(cc).read()+F['_28']
+    for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(tok(s))
+def sound(F,r):
+    """Music and effects each on a clip of their own, so that each has its own volume."""
+    r('_25','   this.sound = new Sound(this.MC);\n','   this.sound = new Sound(this.MC);\n   this.MCm = this.parent.MC.attachMovie("soundFX","soundMusic",5);\n   this.soundM = new Sound(this.MCm);\n   this.ccOff = false;\n   this.ccVol = function()\n   {\n      this.sound.setVolume(this.ccOff ? 0 : ccVolume("sfx"));\n      this.soundM.setVolume(this.ccOff ? 0 : ccVolume("mus"));\n   };\n   this.ccVol();\n')
+    r('_25','      this.MC.gotoAndPlay(what);\n','      if(what.substr(0,5) == "music")\n      {\n         this.MCm.gotoAndPlay(what);\n      }\n      else\n      {\n         this.MC.gotoAndPlay(ccXSound(what));\n      }\n')
+    r('_25','      this.sound.setVolume(Number(!onOrOff) * 100);\n','      this.ccOff = onOrOff ? true : false;\n      this.ccVol();\n')
+    # the films' own effects follow the effects slider; their music comes from the music clip (build.py)
+    r('_27','         this.MC.movieholder.attachMovie(','         new Sound(this.MC.movieholder).setVolume(ccVolume("sfx"));\n         this.MC.movieholder.attachMovie(')
+    r('_24','   this.MC._x = 46;\n','   this.MC._x = 46;\n   ccKeysNew(this);\n')
+def extras(F,r):
+    """The skirmish extras: every hook asks ccSkOn first, so the story missions run as before. See extras.as."""
+    r('_22','   this.level = level;\n','   this.level = level;\n   ccSkOn = level > 40;\n')
+    # numbers of units and buildings
+    r('_17','   this.constructionTime = this.cost;\n','   if(ccSkOn)\n   {\n      ccXUnit(this);\n   }\n   this.constructionTime = this.cost;\n')
+    r('_14','   if(this.parent.friend)\n   {\n      if(this.parent.parent.parent.parent.cheatFirepower','   if(ccSkOn)\n   {\n      ccXBuild(this);\n   }\n   if(this.parent.friend)\n   {\n      if(this.parent.parent.parent.parent.cheatFirepower')
+    # the build menu: the scout right after the first soldiers
+    r('_12','new Array("A","B","C",','new Array("A","S","B","C",')
+    r('_12','      this.shortcuts.BL_evil.active = false;\n','      this.shortcuts.BL_evil.active = false;\n      if(ccSkOn)\n      {\n         ccXMenu(this);\n      }\n')
+    # a Switch Fighter lands when it rests, not in the middle of a fight, where every laser could reach it
+    r('_18','         if(this.still > 20 && ','         if(this.still > 20 && !(ccSkOn && this.parent.weaponCharge && this.stats.transformer) && ')
+    # crates: anyone on the ground may take one, and the money goes to his side
+    r('_18','      if(this.parent.friend && !this.parent.stats.flying)\n','      if((this.parent.friend || ccSkOn) && !this.parent.stats.flying)\n')
+    r('_18','               if(this.parent.friend)\n               {\n                  this.checkCollect();\n','               if(this.parent.friend || ccSkOn)\n               {\n                  this.checkCollect();\n')
+    r('_19','         this.parent.cash += _loc3_;\n','         if(ccSkOn)\n         {\n            ccXGift(collectee,_loc3_);\n         }\n         else\n         {\n            this.parent.cash += _loc3_;\n         }\n')
+    # the driller pays by the crystals under it and leaves bare ground bare
+    r('_15','this.parent.cashUp(this.stats.revenue,this);','this.parent.cashUp(ccXRevenue(this),this);')
+    r('_15','            this.parent.arena.baits[_loc3_][_loc2_] = 10;\n','            if(!ccSkOn || this.parent.arena.baits[_loc3_][_loc2_])\n            {\n               this.parent.arena.baits[_loc3_][_loc2_] = 10;\n            }\n')
+def core(F,r):
+    """Rules shared by every mode: repeatable random numbers, ids, one order list, the computer commander."""
+    # repeatable random numbers wherever the rules use them; looks and sounds keep Flash's own
+    r('_12','0.125 * random(8)','0.125 * ccRnd(8)')
+    r('_15','this.count = random(1000);','this.count = ccRnd(1000);')
+    r('_15','0.125 * random(8)','0.125 * ccRnd(8)')
+    F['_16']=F['_16'].replace('random(','ccRnd(')
+    F['_17']=F['_17'].replace('random(','ccRnd(')
+    r('_18','Math.random()','ccRndF()',2)
+    F['_18']=F['_18'].replace('(random(3) + 1)','(RANDOM3 + 1)').replace('random(','ccRnd(').replace('RANDOM3','random(3)')
+    r('_19','angle = random(16) * 0.0625;','angle = ccRnd(16) * 0.0625;')
+    r('_19','this.count = random(1000);','this.count = ccRnd(1000);')
+    r('_19','- random(20);','- ccRnd(20);')
+    r('_22','this.buildings[random(this.buildings.length)]','this.buildings[ccRnd(this.buildings.length)]')
+    r('_22','this.blink = 10 + random(4);','this.blink = 10 + ccRnd(4);')
+    r('_22','+ random(this.stats.maxWeaponCharge);','+ ccRnd(this.stats.maxWeaponCharge);')
+    # ids and owners
+    r('_19','   this.stats = new UnitStats(this);\n','   this.ccId = ++this.parent.ccIds;\n   this.parent.ccAll[this.ccId] = this;\n   this.ccC = this.parent.ccB[this.team].yard ? true : false;\n   this.stats = new UnitStats(this);\n')
+    r('_15','   this.stats = new BuildingStats(this);\n','   this.ccId = ++this.parent.ccIds;\n   this.parent.ccAll[this.ccId] = this;\n   this.stats = new BuildingStats(this);\n')
+    r('_19','      this.active = false;\n      this.MC.removeMovieClip();\n','      this.active = false;\n      delete this.parent.ccAll[this.ccId];\n      this.MC.removeMovieClip();\n')
+    r('_15','      this.active = false;\n','      this.active = false;\n      delete this.parent.ccAll[this.ccId];\n')
+    # what each side has explored
+    r('_19','         this.parent.arena.shroud.reveal(x,y,this.stats.spread);\n      }\n','         this.parent.arena.shroud.reveal(x,y,this.stats.spread);\n      }\n      if(this.parent.ccEye[this.team].seen)\n      {\n         cbSee(this.parent.ccEye[this.team],x,y,this.stats.spread);\n      }\n')
+    r('_15','            if(reveal)\n            {\n','            if(this.parent.ccEye[this.team].seen)\n            {\n               cbSee(this.parent.ccEye[this.team],_loc3_,_loc2_,this.stats.spread);\n            }\n            if(reveal)\n            {\n')
+    # commanded units wait for orders instead of wandering
+    r('_16','   this.handle = function()\n   {\n','   this.handle = function()\n   {\n      if(this.parent.ccC)\n      {\n         return undefined;\n      }\n')
+    r('_22','         if(target && this.hal && !(target.isBuilding && target.stats.weapon))','         if(target && this.hal && !this.ccC && !(target.isBuilding && target.stats.weapon))')
+    r('_22','               if(_loc3_.stats.threat >= _loc4_)\n','               var _loc7_ = this.ccC ? cbThreat(this,_loc3_) : _loc3_.stats.threat;\n               if(_loc7_ >= _loc4_)\n')
+    r('_22','                  if(!(this.friend && !_loc3_.stats.weapon))','                  if(!(this.friend && !this.ccC && !_loc3_.stats.weapon))')
+    r('_22','                        target = _loc3_;\n                        _loc4_ = target.stats.threat;\n','                        target = _loc3_;\n                        _loc4_ = _loc7_;\n')
+    r('_22','                     if(_loc2_.stats.threat >= _loc4_)\n','                     var _loc8_ = this.ccC ? cbThreat(this,_loc2_) : _loc2_.stats.threat;\n                     if(_loc8_ >= _loc4_)\n')
+    r('_22','                           target = _loc2_;\n                           _loc4_ = target.stats.threat;\n','                           target = _loc2_;\n                           _loc4_ = _loc8_;\n')
+    r('_19','         this.parent.ccAlert(this);\n','         this.parent.ccAlert(this);\n         this.ccHurtT = this.parent.count;\n')
+    # the turn: orders and commanders run once the person's input has been read
+    r('_22','      this.uniqid = 1;\n','      this.uniqid = 1;\n      ccMatchInit(this);\n')
+    r('_22','      this.control.handle();\n','      this.control.handle();\n      ccTurn(this);\n')
+    r('_22','      this.powerChargeOppo = 0;\n','      this.powerChargeOppo = this.ccEven ? 50 : 0;\n')
+    r('_22','         this.cashOppo += cash * 5;\n','         this.cashOppo += cash * 5 * (this.ccBonus ? this.ccBonus : 1);\n')
+    # skirmish levels: their own setup, no intro film, a mission's map
+    r('_22','   this.outcome = this.stats.outcome;\n','   this.outcome = this.stats.outcome;\n   if(this.level > 40)\n   {\n      this.setup = ccSkSetup;\n      this.outcome = ccSkOutcome;\n   }\n')
+    r('_22','   if(!BUILDMODE)\n   {\n      var _loc26_ = this.parent.parent;\n','   if(!BUILDMODE && this.level < 41)\n   {\n      var _loc26_ = this.parent.parent;\n')
+    r('_22','   else\n   {\n      this.init();\n   }\n','   else\n   {\n      this.parent.level = this;\n      this.init();\n   }\n')
+    # skirmish: the superweapon follows the setup screen, for both sides
+    r('_12','         if(this.parent.level != 10 && this.parent.level != 20)\n','         if(this.parent.level != 10 && this.parent.level != 20 && this.parent.level < 41)\n')
+    r('_12','      if(this.buildingSite && !this.shortcuts[this.buildingSite.type].active)\n','      if(this.parent.ccSkirmish && !this.parent.ccSuper)\n      {\n         this.shortcuts.UK_good.active = false;\n         this.shortcuts.UK_evil.active = false;\n      }\n      if(this.buildingSite && !this.shortcuts[this.buildingSite.type].active)\n')
+    # skirmish: both sides repair by order and pay the same, and keep the same unit limits
+    r('_15','            if(this.repairing || !this.friend && (','            if(this.repairing || !this.friend && !this.parent.ccSkirmish && (')
+    r('_15','               if(this.friend && this.parent.cash >= _loc2_ ||','               if(this.parent.ccSkirmish && this.stats.isHQ)\n               {\n                  _loc2_ = 5;\n               }\n               if(this.friend && this.parent.cash >= _loc2_ ||')
+    r('_15','            if(this.parent.construction.shortcuts[_loc2_].total < this.parent.construction.shortcuts[_loc2_].max)\n','            if(ccRoom(this.parent,_loc2_,this.team))\n')
+    # an engineer cannot take a headquarters in skirmish: it has to be destroyed
+    r('_18','            if(this.target.team != this.parent.team)\n            {\n','            if(this.target.team != this.parent.team && this.parent.parent.ccSkirmish && this.target.stats.isHQ)\n            {\n               this.parent.target = false;\n               return true;\n            }\n            if(this.target.team != this.parent.team)\n            {\n')
+    r('_23','               if(this.activeTarget.isBuilding)\n               {\n                  for(_loc2_ in this.selected)','               if(this.activeTarget.isBuilding && !(this.parent.ccSkirmish && this.activeTarget.stats.isHQ))\n               {\n                  for(_loc2_ in this.selected)')
+    # the map data moves into a function, so the setup screen can draw a map before a match starts
+    i=F['_26'].index('   this.data = {');j=F['_26'].index('};\n',i)+3
+    lit=F['_26'][i+len('   this.data = '):j]
+    F['_26']='ccDat = false;\nfunction ccGameData()\n{\n   if(!ccDat)\n   {\n      ccDat = '+lit+'   }\n   return ccDat;\n}\n'+F['_26'][:i]+'   this.data = ccGameData();\n'+F['_26'][j:]
+    k=re.search(r'function ascii2num\(char\)\n\{\n   var _loc3_ = (new Array\(.*?\));\n',F['_3'],re.S).group(1)
+    F['_3']+='function ccAscii()\n{\n   return '+k+';\n}\n'
+
+NB=[(0,-1,10),(1,-1,14),(1,0,10),(1,1,14),(0,1,10),(-1,1,14),(-1,0,10),(-1,-1,14)]
+def neighbours():
+    """The eight steps of the route finder, written out so a route costs no function calls."""
+    o=[]
+    for dx,dy,inc in NB:
+        c={0:'0',1:'1',-1:'2'};X={0:'x',1:'x1',-1:'x2'}[dx];Y={0:'y',1:'y1',-1:'y2'}[dy];cx,cy=c[dx],c[dy]
+        edge=' && '.join(e for e in ({1:'x < cols',-1:'x > 1'}.get(dx),{1:'y < rows',-1:'y > 1'}.get(dy)) if e)
+        o.append(f'''         if({edge})
+         {{
+            k = g + {inc};
+            q = t{cx}[{Y}];
+            if((!q || k < q.g) && (fly || !m{cx}[{Y}]))
+            {{
+               w = {{x:{X},y:{Y},g:k,h:a{cx} + b{cy},p:n}};
+               t{cx}[{Y}] = w;
+               f = k + a{cx} + b{cy};
+               if(Q[f]){{ E[f].n = w; }}
+               else {{ Q[f] = w; }}
+               E[f] = w;
+               if(f < fm){{ fm = f; }}
+               open++;
+            }}
+         }}''')
+    return '\n'.join(o)
+def fast(F,r,cut,here,hover,at):
+    """The parts that made every frame expensive, replaced. See fast.as, route.as, fog.as and swaps.as."""
+    S={};name=None
+    for l in open(f'{here}/swaps.as'):
+        if l.startswith('//@ '): name=l[4:].strip();S[name]=''
+        else: S[name]+=l
+    # 3 the map's letters are looked up in a table instead of a list built anew for each
+    i=F['_3'].index('function ascii2num(char)\n{\n')+len('function ascii2num(char)\n{\n');j=F['_3'].index('\n}\n',i)
+    F['_3']=F['_3'][:i]+'   return cfCode(char);'+F['_3'][j:]
+    # 4 radar: a ready-made picture, and blips drawn as one shape
+    cut('_4','   var _loc6_ = new flash.geom.Matrix();\n','   this.handle = function()\n','   this.MC.attachBitmap(this.tileBitmap,0,true,false);\n   cfRadarPic(this);\n')
+    cut('_4','   this.handle = function()\n','   this.ccPortal = function()\n','   this.handle = function()\n   {\n      cfRadarRun(this);\n   };\n')
+    # 5 lasers without a filter
+    cut('_5','      MC.lineStyle(3,_loc2_,100);\n','      this.dx = this.dy = 0;\n','      if(cfNear(this.parent.arena,this.posX,this.posY / 2,60) || cfNear(this.parent.arena,this.targetX,this.targetY / 2,60))\n      {\n         cfBeam(MC,this.posX,this.posY / 2,this.targetX,this.targetY / 2,_loc2_);\n      }\n')
+    r('_5','   this.MC.swapDepths(this.parent.arena.getZ(this));\n','   this.MC.swapDepths(this.parent.arena.getZ(this.posX,this.posY + 100));\n')
+    r('_5','      this.MC.swapDepths(this.parent.arena.getZ(this.posX,this.posY + 100));\n      this.MC._alpha','      if(this.type != "laser")\n      {\n         this.MC.swapDepths(this.parent.arena.getZ(this.posX,this.posY + 100));\n      }\n      this.MC._alpha')
+    # 6 and 7 route finder and fog
+    F['_6']=open(f'{here}/route.as').read().replace('@NEIGHBOURS@',neighbours())
+    F['_7']=open(f'{here}/fog.as').read()
+    # 10 and 11 the ground
+    i=F['_10'].index('   var _loc2_ = this.parent.tileMC.getNextHighestDepth();\n')
+    F['_10']=F['_10'][:i]+'   this.ccF = 1;\n   this.parent.ccG.add(this);\n}\n'
+    r('_11','   this.scorchMC = this.MC.createEmptyMovieClip("scorch",-2);\n   this.scorchMC.cacheAsBitmap = true;\n','   this.ccX = 0;\n   this.ccY = 0;\n')
+    cut('_11','   this.handle = function()\n','   this.getZ = function(x, y)\n',S['arena.handle'])
+    cut('_11','   this.layoutTiles = function()\n','   this.closestAvailable = function(pos)\n',S['arena.tiles'])
+    cut('_11','   this.doSnow = function()\n','   this.layoutTiles();\n}',S['arena.snow'])
+    r('_11','      this.posY = this.MC._y = Math.round(- c.posY / 2 + this.viewHeight2);\n','      this.posY = this.MC._y = Math.round(- c.posY / 2 + this.viewHeight2);\n      this.ccX = this.posX;\n      this.ccY = this.posY;\n      this.ccG.look();\n')
+    # 12 build icons: only those on offer, and only what changed
+    r('_12','   this.qU = new Array();\n   this.doPrereq','   this.qU = new Array();\n   this.ccAct = new Array();\n   this.doPrereq')
+    cut('_12','      this.overOption = false;\n','   this.scroll = function()\n',S['construction.icons'].replace('@HOVER@',hover).replace('@AT@',at))
+    r('_12','      this.buildings = 0;\n      this.units = 0;\n','      this.buildings = 0;\n      this.units = 0;\n      this.ccAct = new Array();\n')
+    r('_12','            this[_loc4_]++;\n','            this[_loc4_]++;\n            this.ccAct.push(_loc3_);\n            _loc3_.ccA = 100;\n            _loc3_.ccGl = false;\n')
+    # 13 the building being placed reads the map of taken tiles
+    # 15 and 19 buildings and units
+    cut('_15','   this.draw = function()\n','   this.checkForHit = function(',S['building.draw'])
+    cut('_19','   this.draw = function()\n','   this.checkForHit = function(',S['unit.draw'])
+    for n in ('_15','_19'): r(n,'      this.parent.arena.radar.addBlip(this);\n','')
+    # 15, 19, 22, 5, 27 the pictures come from the original or the finer set; units and buildings can change clothes on the spot
+    cut('_19','   this.MCsprite = this.MC.attachMovie("unit","unit",1);\n','   this.handle = function()',S['unit.dress'])
+    cut('_15','   this.MCbaseplate = this.MC.attachMovie("baseplate","baseplate",1);\n','   this.MC._x = this.posX;\n',S['building.dress'])
+    r('_15','   this.color = new Color(this.MCsprite.building);\n','')
+    for n,x in (('_22','explosion'),('_22','superweapon'),('_5','weapon'),('_27','movie')): r(n,f'attachMovie("{x}",',f'attachMovie(cfFine("{x}"),')
+    # 22 the turn's bookkeeping, burn marks, and giving pictures back at the end of a level
+    cut('_22','   this.cleanup = function()\n','      var _loc12_ = this.powerLow;\n',S['level.cleanup'])
+    cut('_22','      var _loc3_ = this.arena.scorchMC.attachMovie("scorch"','      if(pulse)\n','      this.arena.ccG.scorch(x,y / 2,false);\n')
+    cut('_22','      _loc13_ = this.arena.scorchMC.attachMovie("superweapon_scorch"','      this.camera.shake += 200;\n','      this.arena.ccG.scorch(x,y / 2,true);\n')
+    r('_22','      this.parent.sfx.play("INT_windscape_stop");\n','      this.parent.sfx.play("INT_windscape_stop");\n      this.arena.ccG.free();\n      this.arena.shroud.free();\n')
+    # 23 lines kept from turn to turn
+    r('_23','      this.drawMC = this.parent.arena.tileMC.createEmptyMovieClip("draw",9999998);\n','      cfLines(this);\n')
+    r('_23','this.parent.arena.shroud.active && this.parent.arena.shroud.MC["shroud_" + this.tilePos.x + "_" + this.tilePos.y]._currentframe == 1','this.parent.arena.shroud.dark(this.tilePos.x,this.tilePos.y)')
+    # 23 the nearest unit under the pointer, not the first in the list; and boxes that touch are enough
+    cut('_23','      for(var _loc2_ in this.parent.units)\n      {\n         if(this.parent.units[_loc2_].checkForHit(this.posX,this.posY))\n','      if(!this.activeTarget)\n','      var _loc2_ = cfHit(this.parent,this.posX,this.posY);\n      if(_loc2_)\n      {\n         this.activeTarget = _loc2_;\n         if(_loc2_.friend)\n         {\n            this.cursorState = "select";\n         }\n      }\n')
+    cut('_23','   this.doDragRelease = function()\n','   this.updateSelected = function()\n','   this.doDragRelease = function()\n   {\n      this.isDragging = false;\n      this.dragMC._visible = false;\n      cfBox(this,Key.isDown(16));\n   };\n')
+    # 9 scrolling can be slower than full speed: the flags are shares of it now
+    for a,b in (('dy -','UP'),('dx +','RIGHT'),('dy +','DOWN'),('dx -','LEFT')): r('_9',f'         if(this.parent.control.{b})\n         {{\n            this.{a}= this.accelerate;\n',f'         if(this.parent.control.{b})\n         {{\n            this.{a}= this.accelerate * this.parent.control.{b};\n')
+    # 24 the sidebar's texts and power bars
+    cut('_24','   this.draw = function()\n','   this.doCash = function()\n',S['hud.draw'])
+    cut('_24','   this.doPower = function()\n','   this.flash = function()\n',S['hud.power'])
+    # 22 an explosion out of sight leaves its mark and shakes the ground, but is not drawn
+    i=F['_22'].index('      var _loc2_ = this.arena.MC.attachMovie(cfFine("explosion")');j=F['_22'].index('      this.camera.shake += 5;\n',i);w=F['_22'][i:j];w=w.replace('      this.arena.ccG.scorch(x,y / 2,false);\n','')
+    F['_22']=F['_22'][:i]+'      this.arena.ccG.scorch(x,y / 2,false);\n      if(cfNear(this.arena,x,y / 2,120))\n      {\n'+''.join('   '+l+'\n' for l in w.splitlines())+'      }\n'+F['_22'][j:]
+    # 27 picture quality is set when it changes, not every frame
+    r('_27','_quality = "low";','cfQuality("low");');r('_27','_quality = "high";','cfQuality("high");')
+
+# names and lines of the skirmish extras
+WORDS={'US_good_title': 'Pathfinder Scout',
+ 'US_evil_title': 'Skitter Scout',
+ 'UR_evil_title': 'Crystal Ravager',
+ 'BL_evil_title': 'Crystal Leech',
+ 'cc_new_US': 'FAST AND SHARP-EYED. FINDS SUPPLY CRATES',
+ 'cc_new_UR': 'ITS LASERS CUT DOWN FOOT SOLDIERS',
+ 'cc_new_BL': 'PUT IT ON CRYSTALS FOR A STEADY INCOME',
+ 'cc_new_UP': 'FLIES AND FIGHTS OUT OF REACH OF LASERS',
+ 'cc_crate': 'SUPPLIES COLLECTED: $500',
+ 'cc_dry': 'IT NEEDS CRYSTALS UNDER IT', 'cc_road': 'IT WOULD BLOCK THE WAY'}
+XML={
+ 'deselect':'TAP WITH TWO FINGERS TO DESELECT','buildingsite_deselect':'LET GO TO BUILD',
+ 'construction_hint':'tap the icon, wait for it to build, then drag it into your base','construction_complete':'DRAG TO DEPLOY',
+ 'gameComplete2':'YOUR SCORE HAS BEEN SAVED','gameComplete3':'YOUR SCORE HAS BEEN SAVED',
+ 'gameComplete4':'SCORES CANNOT BE SAVED WITH CHEATS ENABLED.  TURN CHEATS OFF IN OPTIONS',
+ 'level1_ind1':'tap the miner','level1_ind6':'you can deselect the miner by tapping with two fingers','level1_ind7':'you can move around the map by dragging with two fingers, and pinch to zoom',
+ 'level4_ind4':'use the radar to dominate mars &lt;BR&gt;(tap the radar to jump there)',
+ 'level9_ind4':None,'level11_ind2':'Tap the Drone','level11_ind5':'you can move around the map by dragging with two fingers, and pinch to zoom','level13_ind4':'tap the extracter'}
+def xml(src,dst):
+    t=open(src,'rb').read().decode('utf-16')
+    for k,v in XML.items():
+        p=re.compile(rf'(<int_{k}>)(.*?)(</int_{k}>)',re.S);assert p.search(t),k
+        if v is None: t=p.sub(lambda m:m[1]+re.sub('click on','tap',m[2],flags=re.I)+m[3],t)
+        else: t=p.sub(lambda m:m[1]+v+m[3],t)
+    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'+''.join(f'  <int_{k}>{v}</int_{k}>\r\n' for k,v in WORDS.items())+''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))+'</root>');assert 'int_cc_sell' in t
+    left=[x for x in re.findall(r'<int_(\w+)>([^<]*)<',t) if re.search(r'click|mouse|cursor|press',x[1],re.I)]
+    print('mouse wording left:',left)
+    open(dst,'wb').write(t.encode('utf-16'))
+
+def solo(D,src,xmlsrc):
+    """One self-contained SWF: text packed inside, one-finger controls."""
+    global XML
+    keep=dict(XML)
+    XML.update({'deselect':'TAP DESELECT OR HOLD THE MAP','level1_ind6':'to deselect the miner, tap the deselect button in the lower right corner',
+      'level1_ind7':'you can move around the map by dragging. to select a group, hold, then drag','level11_ind5':'you can move around the map by dragging. to select a group, hold, then drag'})
+    xml(xmlsrc,'/tmp/solo.xml');XML.clear();XML.update(keep)
+    t=open('/tmp/solo.xml','rb').read().decode('utf-16');t=t[t.index('<root'):] if '<root' in t else re.sub(r'^\s*<\?xml.*?\?>','',t)
+    t=re.sub(r'>\s+<','><',t).replace('\r','').replace('\n',' ').replace('\t',' ')
+    q=lambda x:x.replace('\\','\\\\').replace('"','\\"')
+    parts=[t[i:i+4000] for i in range(0,len(t),4000)]
+    open(f'{D}/DoAction.as','w').write('ccNoTracker = true;\nccXML = "";\n'+''.join(f'ccXML += "{q(p)}";\n' for p in parts))
+    p=f'{D}/DoAction_28.as';s=open(p).read()
+    def r(a,b):
+        nonlocal s
+        assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
+    r('ccInit();\ninitDialogue();\n','ccInit();\nccLoad();\n')
+    r('   MOUSEDOWN = true;\n','   MOUSEDOWN = true;\n   ccSoloDown();\n')
+    r('   MOUSEDOWN = false;\n};','   MOUSEDOWN = false;\n   ccSoloUp();\n};\nonMouseMove = function()\n{\n   ccSoloMove();\n};')
+    r('   ccFrame();\n','   ccFrame();\n   ccSoloFrame();\n')
+    r('   else if(k == "speed"){','   else if(k == "zoom"){ CC.zoom = ((CC.zoom ? CC.zoom : 0) + 1) % 3; var ar = panel.game.level.arena; ar.ccPan(0,0,ccZooms[CC.zoom] / ar.ccZ,546,200); }\n   else if(k == "speed"){')
+    r('   if(k == "queue"){ return','   if(k == "zoom"){ return "ZOOM: " + ccZoomNames[CC.zoom ? CC.zoom : 0]; }\n   if(k == "queue"){ return')
+    s=tok(open(src).read())+'''
+function ccLoad()
+{
+   this.dialogueStore = {length:0};
+   var x = new XML();
+   x.ignoreWhite = true;
+   x.parseXML(ccXML);
+   var c = x.firstChild.childNodes;
+   for(var i in c)
+   {
+      this.dialogueStore[String(c[i].nodeName)] = String(c[i].firstChild.nodeValue);
+      this.dialogueStore.length++;
+   }
+   ccIv = setInterval(ccGo,60);
+}
+function ccGo()
+{
+   clearInterval(ccIv);
+   _root.panel = new Panel();
+   _root.nextFrame();
+}
+'''+s
+    open(p,'w').write(s)
+    p=f'{D}/DoAction_22.as';s=open(p).read()
+    k='      this.setup();\n';assert s.count(k)==1
+    s=s.replace(k,k+'      if(CC.zoom)\n      {\n         this.arena.ccPan(0,0,ccZooms[CC.zoom],546,200);\n      }\n');open(p,'w').write(s)

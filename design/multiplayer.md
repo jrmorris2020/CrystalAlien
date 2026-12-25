@@ -18,6 +18,11 @@ Rollback needs three things: the same orders must always give the same result, t
 - The commander keeps only numbers, text and ids between turns, and works out everything else afresh. Skirmish has the same costs, build speeds, repairs, limits and tech tree for both sides. Lunatic's extras are three match settings: income, build speed and damage.
 - Proof that it repeats: the real game and a separate simulator, given the same seed, matched exactly for thousands of turns with two commanders fighting.
 
+## Added by V2 for the phone (`V2/mobile/src`)
+- What each side has explored is kept for people too (`L.ccEye[side].seen`), because the driller rule asks for it.
+- Shared fields for both sides, crates and the turn of the next crate are plain numbers (`L.ccD`, `L.ccXM`, `L.ccXT`).
+- No rule depends on the order of `for ... in` any more: the players do not agree on it.
+
 ## Still to do before multiplayer
 - Move the original unit, building, path and weapon state out of the clips.
 - Mission set-up still draws a few random numbers from Flash (missions 28 and 33). Skirmish does not.

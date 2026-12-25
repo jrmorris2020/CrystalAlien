@@ -1,0 +1,5 @@
+out/
+imp/
+tmp.swf
+__pycache__/
+dev.swf

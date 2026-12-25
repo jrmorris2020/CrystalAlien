@@ -1,19 +1,20 @@
 # CrystAlien Conflict
 
 - **Play on PC:** https://jrmorris2020.github.io/CrystalAlien/pc/
-- **Get for iPhone (FlashArch):** https://jrmorris2020.github.io/CrystalAlien/mobile/
+- **Get for iPhone (FlashArch):** https://jrmorris2020.github.io/CrystalAlien/mobile/ (the earlier version stays at [/mobile/v1/](https://jrmorris2020.github.io/CrystalAlien/mobile/v1/))
 
 | Folder | What it is |
 |---|---|
 | `V1/pc/` | PC version, live now: web page, game and its own source in `V1/pc/src` |
-| `V1/mobile/` | iPhone version, live now: `CrystAlien.swf` for FlashArch and its own source in `V1/mobile/src` |
-| `V2/` | The big overhaul, in planning. It has its own `pc` and `mobile` folders |
+| `V1/mobile/` | The first iPhone version: `CrystAlien.swf` for FlashArch and its own source in `V1/mobile/src` |
+| `V2/mobile/` | iPhone version, live now: skirmish with new units for both sides, see its README |
+| `V2/` | The big overhaul, one step at a time. The PC side has not started |
 | `original/` | The untouched 2008 offline edition. Both V1 games are built from it. `hd.zip` holds its pictures upscaled to twice the size |
 | `design/` | Notes that steer future work, such as the multiplayer rules |
 | `site/`, `index.html`, `sw.js` | Art and front page for the website |
-| `tools/` | `publish.sh` puts V1 on the live website, at the addresses above. `upscale.py` made `hd.zip` |
+| `tools/` | `publish.sh` puts V1's PC version and V2's iPhone version on the live website, at the addresses above. `upscale.py` made `hd.zip` |
 
-In V1, `pc` and `mobile` share no code. A change to one never reaches the other unless it is made there too.
+`pc` and `mobile` share no code, in V1 as in V2. A change to one never reaches the other unless it is made there too.
 
 ## What V1 adds to the original
 - **Skirmish:** one base each against a computer commander, four maps, either side, four skills, superweapons on or off.
@@ -46,9 +47,9 @@ Ruffle draws the whole picture again every frame, and every clip with a filter i
 - Scripts touch a clip only when a value changes, and avoid `shift()` and `sortOn()` on long lists.
 - PC only: in a browser that draws without a graphics chip, `V1/pc/index.html` has Ruffle use its plain canvas, 3 to 15 times faster there. It does the same if the title stays below fourteen pictures a second. The plain canvas knows no glows, so `outlines()` in `V1/pc/src/build.py` gives light texts dark copies for that case. `?draw=plain` and `?draw=chip` after the address force either way.
 
-## Releasing V1
+## Releasing
 1. Agree which version gets the update: PC, mobile or both.
-2. Edit that folder's `src`, then build it: `FFDEC=/path/to/ffdec-cli.jar python3 V1/pc/src/build.py` (or `V1/mobile/src/build.py`). Needs Java, JPEXS 22, and Python with numpy, Pillow and opencv.
+2. Edit that folder's `src`, then build it: `FFDEC=/path/to/ffdec-cli.jar python3 V1/pc/src/build.py` (or `V2/mobile/src/build.py`). Needs Java, JPEXS 22, and Python with numpy, Pillow and opencv.
 3. Check that the game loads and a mission starts.
 4. Commit to `main`, push, then run `tools/publish.sh`.
 

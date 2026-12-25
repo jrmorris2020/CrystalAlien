@@ -1,8 +1,14 @@
 # V2
 
-The big overhaul, in planning. Nothing here is playable yet.
+The big overhaul, one step at a time. V1 stays as it is.
 
-- `pc/` will hold the PC version, `mobile/` the iPhone version.
-- `samples/` holds the proposals: six new units and buildings, one vehicle at all five graphics settings, and the first song.
-- `tools/` holds what makes the new art and music.
-- V1 stays as it is, and the live website keeps serving it until V2 is approved.
+| Folder | State |
+|---|---|
+| `mobile/` | **Live.** Skirmish has new units for both sides and a new balance; bigger buttons, volume sliders. See `mobile/README.md` |
+| `pc/` | Not started |
+| `samples/` | Proposals: six units and buildings, one vehicle at five graphics settings, the first song |
+| `tools/` | What makes the new art and music |
+| `balance-notes.md` | Measurements behind the numbers |
+| `HANDOFF.md` | Read this first in a new chat |
+
+As in V1, `pc` and `mobile` share no code.
