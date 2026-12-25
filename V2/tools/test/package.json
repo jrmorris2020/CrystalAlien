@@ -1,0 +1,1 @@
+{"private":true,"description":"Test tools for the phone version of CrystAlien Conflict","dependencies":{"acorn":"^8","astring":"^1","playwright":"*"}}

@@ -28,4 +28,4 @@ Rollback needs three things: the same orders must always give the same result, t
 - Mission set-up still draws a few random numbers from Flash (missions 28 and 33). Skirmish does not.
 - `friend` in the original code means "the person on this device". Skirmish rules already ask by side, the rest needs the same.
 - Add save, restore and a per-turn checksum, then test by replaying recorded matches.
-- Choose a network layer. FlashArch may not allow one, so mobile could need a different player.
+- Choose a network layer. FlashArch may not allow one. The phone's browser version (`V2/mobile/play`) can have one, and on a computer it plays a turn in 0.2 to 1 ms, so replaying several turns within one picture is within reach.

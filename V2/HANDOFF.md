@@ -2,17 +2,20 @@
 
 *CrystAlien Conflict* is LEGO's 2008 Flash strategy game (Mars Mission). This repository turns it into a PC game for the browser and an iPhone game. The owner plays and decides; Claude builds, tests and publishes.
 
-## Where it stands
+## Where it stands (25 December 2026)
 | Version | Source | Live address |
 |---|---|---|
 | PC | `V1/pc/src` | https://jrmorris2020.github.io/CrystalAlien/pc/ |
+| Phone, in Safari | `V2/mobile/src` and `V2/mobile/play` | https://jrmorris2020.github.io/CrystalAlien/mobile/play/ |
 | Phone, a file for FlashArch | `V2/mobile/src` | https://jrmorris2020.github.io/CrystalAlien/mobile/ |
 | Phone, first version | `V1/mobile/src`, frozen | https://jrmorris2020.github.io/CrystalAlien/mobile/v1/ |
 
-`V2/pc` has not started. The phone is an iPhone 12 on iOS 15.6.1.
+Both phone versions are the same game: one build, packed twice. `V2/pc` has not started. The phone is an iPhone 12 on iOS 15.6.1.
+
+**Not proven yet:** neither FlashArch nor a real iPhone can be tested from here. The browser version ran in the engine of Safari 15.4 on a computer. Before it, the game ran in Ruffle, and Safari on the owner's phone threw that page out after a minute. So ask how the new one does on the phone: does it stay open through a long match, does it lag, does it get hot?
 
 ## What the owner has asked for
-- PC and mobile stay independent. Nothing goes from one to the other by itself.
+- PC and mobile stay independent. Nothing goes from one to the other by itself. The plan is one chat for each.
 - Before an update, ask which version it is for. After the yes: check that the game loads the way that device opens it, then push it live.
 - Push to GitHub instead of handing files over in the chat.
 - Changes are small and true to the original. New art, screens and sounds must not clash with the rest of the game.
@@ -22,10 +25,12 @@
 - One step at a time: "Let's not be too hasty."
 
 ## Ideas that are parked, not decided
-A very heavy vehicle, walls, upgrades, more skirmish maps, cheat codes, a miner on foot, multiplayer (PC in the browser first), a campaign with a computer that builds, new music with a skip button, five graphics settings, a fast-forward for testing. `V2/samples` shows some of them.
+A very heavy vehicle, walls, upgrades, more skirmish maps, cheat codes, a miner on foot, multiplayer (PC in the browser first), a campaign with a computer that builds, new music with a skip button, five graphics settings, a fast-forward for testing. `V2/samples` shows some of them. PC and phone may differ, for example in how many units a side can have.
 
 ## Working on it
-- The original's scripts are taken out of `original/game.swf` on the first build. They stay in `out/` and `imp/`, which git ignores. Never commit them.
-- Build: `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py`. Needs Java, JPEXS 22, and Python with numpy, Pillow and opencv.
-- Publish: commit to `main`, push, run `tools/publish.sh`. The website is the `docs/` folder of the `ios-port` branch; never edit it by hand.
+- The original's scripts are taken out of `original/game.swf` on the first build. They stay in `out/` and `imp/`, which git ignores. Never commit or publish them.
+- **Build the phone version:** `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py`, then `python3 V2/mobile/src/web.py`, which packs the same file for the browser. Run `web.py` again after any change in `play/` too: it stamps the version that tells phones to fetch the new files. Needs Java, JPEXS 22, and Python with numpy, Pillow and opencv.
+- **Build the PC version:** the same with `V1/pc/src/build.py`. It has no `web.py`; it runs in Ruffle.
+- **Test:** `V2/tools/test/README.md`. It has a simulator that plays whole matches in seconds, and a way to drive the page with fingers.
+- **Publish:** commit to `main`, push, run `tools/publish.sh`. The website is the `docs/` folder of the `ios-port` branch; never edit it by hand.
 - `V2/mobile/README.md` lists what is new and where it is, `V2/balance-notes.md` the measurements.

@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><body style="margin:0;background:#222;overflow:hidden"><canvas id=c style="display:block;position:absolute"></canvas>
+<script src="player.js"></script><script src="script.js"></script><script src="stage.js"></script>
+<script>
+const P=Player,c=document.getElementById('c');let K=1;function size(){const d=window.devicePixelRatio||1,W=innerWidth,H=innerHeight,k=Math.min(W/866,H/400);c.width=Math.round(866*k*d);c.height=Math.round(400*k*d);c.style.width=c.width/d+'px';c.style.height=c.height/d+'px';c.style.left=(W-c.width/d)/2+'px';c.style.top=(H-c.height/d)/2+'px';P.C=c.getContext('2d',{alpha:false});P.view=[c.width/866,0,0,c.height/400,0,0]}
+window.ready=(async()=>{const b=await(await fetch(new URLSearchParams(location.search).get('pack')||'game.bin')).arrayBuffer();const t=performance.now();P.boot(b);size();P.audio();P.t0=performance.now()-t;P.frame();P.root.gotoAndPlay(P.root._totalframes);P.flush();return 1})();
+let last=0,acc=0;window.run=true;function loop(t){requestAnimationFrame(loop);if(!window.run||!P.C)return;const d=Math.min(200,t-last);last=t;acc+=d;const step=1000/23;let n=0;while(acc>=step){acc-=step;if(!window.wait&&n++<3)P.frame()}if(P.dirty)window.wait=P.draw()>0}
+ready.then(()=>requestAnimationFrame(loop));
+const xy=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*866/r.width,(e.clientY-r.top)*400/r.height]};c.onpointerdown=e=>{P.pointer('move',...xy(e));P.pointer('down',...xy(e))};c.onpointermove=e=>P.pointer('move',...xy(e));c.onpointerup=e=>P.pointer('up',...xy(e));
+window.cc=(...a)=>String(P.calls.cc?P.calls.cc(...a):'none');
+</script>
