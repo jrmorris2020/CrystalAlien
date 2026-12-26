@@ -20,8 +20,11 @@ It starts from V1's phone version and shares no code with V1 or with the PC vers
 - **Supply crates** come down near the middle of the map, the first after 80 seconds, one more every 80 seconds, two at most. Any ground unit of either side picks one up: $500. They are gold dots on the radar.
 - **ClawTanks** are quicker (speed 7, was 5) and frailer (625 health, was 800).
 - **Cheaper or better, because nobody bought them:** Trike $450 (was $600), Explorer speed 6 (was 5), turret $1,200 with 900 health (was $1,500 with 600).
-- **Headquarters** have 9,000 health (was 6,000). Two maps have new starting places.
-- **The computer** uses all of it by the same rules, and picks one of four ways to play each match.
+- **Headquarters** have 9,000 health (was 6,000). An engineer gives one back 1,500 of them, not everything.
+- **Own ground:** a building has to stand clearly nearer to its own headquarters than to the enemy's, at most 0.8 times as many steps away over the ground. Turrets stay further back, 0.6 times, so that their reach ends about half way. Only drillers may go a little past half way, up to 1.25 times. Further out the squares turn red: "Too close to the enemy". Without this rule a row of turrets walks up to any base, or shuts the enemy off from the crystals in the middle.
+- **Miners** unload at the headquarters. One that finds its road closed tries for a quarter of a minute before it unloads where it stands.
+- **Starting places** give two equal commanders about the same chance on every map.
+- **The computer** uses all of it by the same rules. On Hard and Lunatic it picks one of four ways to play that suit the map: soldiers first where the bases are close, vehicles first where they are far apart. It attacks after about two minutes if it sees no defence. It keeps its units and miners out of the reach of turrets until it is strong enough for them, opens a road closed by turrets with the superweapon, puts everything into turrets and fighters when its base is overrun, and leaves single scouts to a few units. `V2/balance-notes.md` has the tricks it was tested against.
 
 **Everywhere.**
 - Pause sits in the top right corner. The deselect key shows in the lower right corner only while something is selected. Sell, repair and pause are half as big again.
@@ -36,8 +39,9 @@ As in V1 (see the table in the main README), and:
 | File | What it holds |
 |---|---|
 | `extras.as` | Everything skirmish adds: numbers, what unlocks what, drillers, crates, sounds |
+| `match.as` | Orders, and where a building may stand (`ccCanPlace`, `ccBeyond`) |
 | `skirmish.as` | Maps, starting places, first attack |
-| `brain.as` | The computer commander, now with scouts, drillers and four ways to play (`cbPlansX`, `cbTaste`) |
+| `brain.as` | The computer commander, with scouts, drillers and its ways to play (`cbPlansX`, `cbTaste`; `ccMaps` in `skirmish.as` says which suit a map). What each skill does is in `cbLv` |
 | `cc.as` | Sliders and the keys on the map |
 | `new/`, `newart.py` | The new pictures, and what puts them into the game |
 

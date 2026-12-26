@@ -86,11 +86,12 @@ function BuildingSite(parent, type)
       var y0 = this.tilePos.y + f[1];
       this.MC._x = (x0 - 1) * ts;
       this.MC._y = (y0 - 1) * ts / 2;
-      // red: the tiles in the way, or all of them when it is too far from the base
+      // red: the tiles in the way, or all of them when it is too far from the base or too close to the enemy's
       var L = this.parent.parent;
       var U = cfUsed(L);
       var bad = new Array();
-      this.far = !this.valid && ccFar(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
+      this.foe = !this.valid && ccBeyond(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
+      this.far = this.foe || !this.valid && ccFar(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
       i = 0;
       while(i < n && !this.valid)
       {
@@ -113,7 +114,7 @@ function BuildingSite(parent, type)
       if(!this.valid)
       {
          L.parent.sfx.play("INT_invalid");
-         L.parent.hud.showMessage(dialogue(this.far ? "int_cc_far" : this.stats.refinery ? "int_cc_crystals" : "int_cc_room"));
+         L.parent.hud.showMessage(dialogue(this.foe ? "int_cc_foe" : this.far ? "int_cc_far" : this.stats.refinery ? "int_cc_crystals" : "int_cc_room"));
          return undefined;
       }
       ccOrder(L,L.parent.team,"place",{n:this.type,x:this.tilePos.x,y:this.tilePos.y});

@@ -4,7 +4,7 @@ if(process.argv[2]==='w'){const {Sim}=require('./sim.js');
  const play=j=>{const s=new Sim({level:41+j.m,team:j.side||'good',diff:1,seed:j.seed,dir:j.dir,before:`ccNextSeed=${j.seed*7717+101};ccSk.both=true;ccSk.map=${j.m};ccSk.sup=true;ccSk.lv=${j.lv};ccSk.lv2=${j.lv2||j.lv};${j.ch||''}`});const L=s.level;const K={},M={},N={},T0={},X={crate:0,cg:0,ce:0,mine:0,dig:0};
  s.run('(function(rec){var _W=Weapon;Weapon=function(p,sh,ty,x,y,tx,ty2,tg){_W.apply(this,arguments);rec(sh,tg)}})')((sh,tg)=>{if(!tg||!tg.stats)return;const k=sh.type.slice(0,2),v=25/tg.stats.maxHealth*tg.stats.cost;K[k]=(K[k]||0)+v});
  const cu=L.cashUp;L.cashUp=function(c,o){if(o.isBuilding)X.dig+=c*5;else X.mine+=c*5;return cu.apply(this,arguments)};
- s.run('(function(rec){var g=ccXGift;ccXGift=function(u,n){rec(u,n);return g(u,n)}})')((u,n)=>{X.crate++;X[u.team==='good'?'cg':'ce']++});
+ s.run('(function(rec){if(typeof ccXGift==="undefined")return;var g=ccXGift;ccXGift=function(u,n){rec(u,n);return g(u,n)}})')((u,n)=>{X.crate++;X[u.team==='good'?'cg':'ce']++});
  const seen=new Set();let t=0,peak=0,sum=0,n=0;const lead=[];while(t<23*60*(j.min||40)&&s.tick(23)){t+=23;let a=0;const v={good:0,evil:0};for(const l of [L.units,L.buildings])for(const u of l)if(u.active&&!u.stats.pickup){if(l===L.units)a++;v[u.team]+=u.stats.cost*(u.isUnit?u.health/u.stats.maxHealth:.5);if(!seen.has(u.ccId)){seen.add(u.ccId);const k=u.type.slice(0,2);if(u.isUnit)M[k]=(M[k]||0)+u.stats.cost;N[k]=(N[k]||0)+1;if(T0[k]===undefined)T0[k]=t/23/60}}peak=Math.max(peak,a);sum+=a;n++;lead.push(v.good-v.evil);if(!L.active)break}
  const hq=q=>L.buildings.some(x=>x.active&&x.type==='BA_'+q);const win=!hq('good')&&hq('evil')?'evil':hq('good')&&!hq('evil')?'good':'none';
  const half=lead[Math.floor(lead.length/2)]||0;

@@ -392,7 +392,8 @@ def core(F,r):
     r('_22','                        target = _loc3_;\n                        _loc4_ = target.stats.threat;\n','                        target = _loc3_;\n                        _loc4_ = _loc7_;\n')
     r('_22','                     if(_loc2_.stats.threat >= _loc4_)\n','                     var _loc8_ = this.ccC ? cbThreat(this,_loc2_) : _loc2_.stats.threat;\n                     if(_loc8_ >= _loc4_)\n')
     r('_22','                           target = _loc2_;\n                           _loc4_ = target.stats.threat;\n','                           target = _loc2_;\n                           _loc4_ = _loc8_;\n')
-    r('_19','         this.parent.ccAlert(this);\n','         this.parent.ccAlert(this);\n         this.ccHurtT = this.parent.count;\n')
+    r('_19','         this.parent.ccAlert(this);\n','         this.parent.ccAlert(this);\n         this.ccHurtT = this.parent.count;\n         cbFelt(this,weapon.shooter);\n')
+    r('_15','         this.parent.ccAlert(this);\n','         this.parent.ccAlert(this);\n         cbFelt(this,weapon.shooter);\n')
     # the turn: orders and commanders run once the person's input has been read
     r('_22','      this.uniqid = 1;\n','      this.uniqid = 1;\n      ccMatchInit(this);\n')
     r('_22','      this.control.handle();\n','      this.control.handle();\n      ccTurn(this);\n')
@@ -409,6 +410,9 @@ def core(F,r):
     r('_15','            if(this.repairing || !this.friend && (','            if(this.repairing || !this.friend && !this.parent.ccSkirmish && (')
     r('_15','               if(this.friend && this.parent.cash >= _loc2_ ||','               if(this.parent.ccSkirmish && this.stats.isHQ)\n               {\n                  _loc2_ = 5;\n               }\n               if(this.friend && this.parent.cash >= _loc2_ ||')
     r('_15','            if(this.parent.construction.shortcuts[_loc2_].total < this.parent.construction.shortcuts[_loc2_].max)\n','            if(ccRoom(this.parent,_loc2_,this.team))\n')
+    # a miner in skirmish unloads at its headquarters, not wherever its way home is closed
+    r('_18','         if(this.stats.miner && this.headingHome || ','         if(this.parent.parent.ccSkirmish && this.stats.miner && this.headingHome && ccAway(this.stats.home,this.parent))\n         {\n            this.hesitate = 20;\n            this.returnHome();\n            return undefined;\n         }\n         if(this.stats.miner && this.headingHome || ')
+    r('_19','      this.target.health = this.target.stats.maxHealth;\n      this.target.MCsprite.unit.smoke.removeMovieClip();\n      this.target.MCsprite.building.smoke.removeMovieClip();\n      this.target.healthPerc = 100;\n','      ccMended(this.parent,this.target);\n')
     # an engineer cannot take a headquarters in skirmish: it has to be destroyed
     r('_18','            if(this.target.team != this.parent.team)\n            {\n','            if(this.target.team != this.parent.team && this.parent.parent.ccSkirmish && this.target.stats.isHQ)\n            {\n               this.parent.target = false;\n               return true;\n            }\n            if(this.target.team != this.parent.team)\n            {\n')
     r('_23','               if(this.activeTarget.isBuilding)\n               {\n                  for(_loc2_ in this.selected)','               if(this.activeTarget.isBuilding && !(this.parent.ccSkirmish && this.activeTarget.stats.isHQ))\n               {\n                  for(_loc2_ in this.selected)')
@@ -523,7 +527,7 @@ def xml(src,dst):
         p=re.compile(rf'(<int_{k}>)(.*?)(</int_{k}>)',re.S);assert p.search(t),k
         t=p.sub(lambda m:m[1]+v+m[3],t)
     new=''.join(f'  <int_{k}_c>{v}</int_{k}_c>\r\n' for k,v in OLD.items())+'  <int_deselect_b>CLICK THE GROUND TO DESELECT</int_deselect_b>\r\n'
-    new+='  <int_cc_sell>CLICK A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>CLICK A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>CLICK THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'
+    new+='  <int_cc_sell>CLICK A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>CLICK A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>CLICK THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_foe>TOO CLOSE TO THE ENEMY</int_cc_foe>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'
     new+=''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))
     assert t.count('</root>')==1;t=t.replace('</root>',new+'</root>')
     open(dst,'wb').write(t.encode('utf-16'))

@@ -1,10 +1,12 @@
 // ---- skirmish: one base each, same rules, last headquarters standing ----
 // starting places chosen so that two equal commanders each win about half of their matches
+// ways: what the computer picks from on Hard and Lunatic (cbPlans) where not all four do: the bases of the third map are too close
+// for four miners before the first ClawTank
 ccMaps = [
-   {m:10,good:[6,21],evil:[25,6],grow:0.02,see:7},
-   {m:7,good:[5,26],evil:[19,9],grow:0.07,see:9},
-   {m:3,good:[4,5],evil:[18,10],grow:0.1,see:7},
-   {m:5,good:[2,7],evil:[19,3],grow:0.1,see:9}
+   {m:10,good:[6,21],evil:[26,5],grow:0.02,see:7},
+   {m:7,good:[5,26],evil:[18,8],grow:0.07,see:9},
+   {m:3,good:[5,6],evil:[18,9],grow:0.1,see:7,ways:[0,2,3]},
+   {m:5,good:[2,8],evil:[19,3],grow:0.1,see:9}
 ];
 // a headquarters four times as tough as in the missions, so one lucky strike does not end a match
 ccSkHQ = 4;
@@ -46,6 +48,7 @@ function ccSkSetup()
       if(this.ccB[a[i]] && this.ccB[a[i]].lv < 3){ cbFog(this,this.ccB[a[i]]); }
       i++;
    }
+   this.ccD = new Object();
    i = 0;
    while(i < 2)
    {
@@ -54,6 +57,9 @@ function ccSkSetup()
       h.health = h.stats.maxHealth;
       this.buildings.push(h);
       this.units.push(new Unit(this,"UD_" + a[i],null,null,0.5));
+      // steps on foot from each headquarters to every tile
+      this.ccD[a[i]] = cbFieldNew(this,h.stats.dockPos.x,h.stats.dockPos.y);
+      cbFieldRun(this,this.ccD[a[i]],5000);
       ccSkSurvey(this,a[i],h.stats.dockPos,M.see);
       i++;
    }
@@ -89,10 +95,8 @@ function ccSkSurvey(L, side, p, r)
       x++;
    }
    if(B){ return undefined; }
-   var F = cbFieldNew(L,p.x,p.y);
-   cbFieldRun(L,F,5000);
    var u = L.units[L.units.length - 1];
-   var o = cbOre(L,{dh:F},u,{miners:new Array()});
+   var o = cbOre(L,{dh:L.ccD[side]},u,{miners:new Array()});
    if(o){ ccOrder(L,side,"move",{u:[u.ccId],x:(o.x - 0.5) * 96,y:(o.y - 0.5) * 96}); }
 }
 // both headquarters are marked on the map picture before a match, so each side knows where the other starts
@@ -104,10 +108,8 @@ function ccSkBrain(L, B)
    B.hy = h.stats.dockPos.y;
    B.ex = e.stats.dockPos.x;
    B.ey = e.stats.dockPos.y;
-   B.dh = cbFieldNew(L,B.hx,B.hy);
-   B.df = cbFieldNew(L,B.ex,B.ey);
-   cbFieldRun(L,B.dh,5000);
-   cbFieldRun(L,B.df,5000);
+   B.dh = L.ccD[B.s];
+   B.df = L.ccD[B.f];
    cbFront(L,B,9);
 }
 // only a destroyed headquarters ends a match; Building.destroy calls win or lose

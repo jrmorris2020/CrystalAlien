@@ -11,10 +11,23 @@ Build a test copy first; it has the hooks from `V2/mobile/src/hooks.as`:
 |---|---|
 | `sim.js` | Plays the game's own rules without drawing, a hundred times faster than real time |
 | `mix.js "name" "ccXU.UF.cost=1100" 10` | How matches between two equal commanders go, with a change to the numbers: length, winners, what gets built, what does the damage |
-| `ladder.js 5` | Does a higher skill still beat a lower one? |
+| `ladder.js 5` | Does a higher skill still beat a lower one? A folder behind the number tests other rules |
 | `missions.js /tmp/before /tmp/sim 2500 missions` | Are the story missions still the same, turn by turn? Make `/tmp/before` with `gen.py` from the older sources |
 | `browser.js /tmp/t match.js` | Does the browser version give the same match as the simulator? |
 | `browser.js /tmp/t shown.js` | Is everything in the battle also on the screen, and nothing else? |
 | `browser.js` with your own steps | Drive the page with fingers and take pictures, see the top of the file |
+
+## Looking for cheap ways to win
+`tricks/` lets a simulated person play against the computer: a commander at Hard with its building order, building places, army and engineers replaced. It works for both versions. Make the rules first, for example `python3 V2/tools/test/gen.py V1/pc/src /tmp/pc` or `gen.py V2/mobile/src /tmp/phone`.
+
+| Tool | What it answers |
+|---|---|
+| `tricks/tricks.js` | The tricks found so far, with a line about each |
+| `tricks/panel.js /tmp/phone 2 2,3 all` | How often does each trick beat Hard and Lunatic? Two matches for every map and side. Names instead of `all` play only those |
+| `tricks/search.js /tmp/phone 10 0,1,2,3 2,3 found.json` | Are there new ones? Ten minutes for each map: orders, places and habits change at random, and what wins stays. `panel.js` also takes the file it writes |
+| `tricks/plans.js` | Better plans for the computer, against the same tricks |
+| `tricks/story.js` | What happens in one match, minute by minute |
+
+A way that wins three matches in four of 24 fresh ones, or wins quickly at little cost, needs an answer. Two equal commanders are at one in two.
 
 The phone has iOS 15.6. Playwright 1.22.2 brings the engine of Safari 15.4 (`PW=` in `browser.js`). On Ubuntu 24.04 that engine needs focal's `libicu66`, `libwebp6`, `libffi7`, `libpcre3` and jammy's `libsoup2.4-1` in its `minibrowser-wpe/sys/lib`, and its own `libglib`, `libgobject`, `libgio` and `libgmodule` moved out of the way.

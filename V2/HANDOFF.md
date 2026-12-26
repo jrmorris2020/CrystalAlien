@@ -2,7 +2,7 @@
 
 *CrystAlien Conflict* is LEGO's 2008 Flash strategy game (Mars Mission). This repository turns it into a PC game for the browser and an iPhone game. The owner plays and decides; Claude builds, tests and publishes.
 
-## Where it stands (25 December 2026)
+## Where it stands (26 December 2026)
 | Version | Source | Live address |
 |---|---|---|
 | PC | `V1/pc/src` | https://jrmorris2020.github.io/CrystalAlien/pc/ |
@@ -11,6 +11,8 @@
 | Phone, first version | `V1/mobile/src`, frozen | https://jrmorris2020.github.io/CrystalAlien/mobile/v1/ |
 
 Both phone versions are the same game: one build, packed twice. `V2/pc` has not started. The phone is an iPhone 12 on iOS 15.6.1.
+
+**Newest change, both versions:** cheap ways to win a skirmish, above all turrets walked up to the enemy or round the crystals in the middle, no longer work. New building borders, starting places and a smarter computer; `V2/balance-notes.md` says what was found and how. The rules live twice, in `V1/pc/src` and in `V2/mobile/src`, because the versions share no code.
 
 **Not proven yet:** neither FlashArch nor a real iPhone can be tested from here. The browser version ran in the engine of Safari 15.4 on a computer. Before it, the game ran in Ruffle, and Safari on the owner's phone threw that page out after a minute. So ask how the new one does on the phone: does it stay open through a long match, does it lag, does it get hot?
 
@@ -22,6 +24,7 @@ Both phone versions are the same game: one build, packed twice. `V2/pc` has not 
 - Keep rollback multiplayer possible: `design/multiplayer.md` has the rules for new code.
 - Phone: no clutter on the screen, no voice lines, no saved unit groups, no saving in the middle of a mission. New sounds are off until switched on. It must not run hotter or slower than before.
 - Story missions play as they always did, except that Hard has a smarter computer and Lunatic also cheats.
+- Skirmish is to be a real challenge, without cheap ways to win. Vehicles that block tiles are to stay interesting: walls of them are a strategy, not a fault.
 - One step at a time: "Let's not be too hasty."
 
 ## Ideas that are parked, not decided
@@ -32,5 +35,6 @@ A very heavy vehicle, walls, upgrades, more skirmish maps, cheat codes, a miner 
 - **Build the phone version:** `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py`, then `python3 V2/mobile/src/web.py`, which packs the same file for the browser. Run `web.py` again after any change in `play/` too: it stamps the version that tells phones to fetch the new files. Needs Java, JPEXS 22, and Python with numpy, Pillow and opencv.
 - **Build the PC version:** the same with `V1/pc/src/build.py`. It has no `web.py`; it runs in Ruffle.
 - **Test:** `V2/tools/test/README.md`. It has a simulator that plays whole matches in seconds, and a way to drive the page with fingers.
+- **After a change to units, prices, building rules or the computer:** play the known tricks against it, `tricks/panel.js` in `V2/tools/test`. Nothing should win three matches in four against Hard.
 - **Publish:** commit to `main`, push, run `tools/publish.sh`. The website is the `docs/` folder of the `ios-port` branch; never edit it by hand.
 - `V2/mobile/README.md` lists what is new and where it is, `V2/balance-notes.md` the measurements.

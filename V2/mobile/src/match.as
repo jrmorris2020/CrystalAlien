@@ -295,6 +295,7 @@ function ccCanPlace(L, side, type, x, y)
    var st = L.construction.shortcuts[type];
    var x0 = x + f[0];
    var y0 = y + f[1];
+   if(ccBeyond(L,side,type,x,y)){ return false; }
    if(ccSkOn && st.refinery){ return ccXOre(L,side,x0,y0) >= ccXOres && ccXOpen(L,x0,y0); }
    var i = x0;
    var j;
@@ -316,6 +317,55 @@ function ccCanPlace(L, side, type, x, y)
       i++;
    }
    return !ccFar(L,side,type,x,y);
+}
+// skirmish: the middle of the map belongs to nobody. A building stands clearly nearer to its own headquarters than to the
+// enemy's, counted in steps over the ground, so nobody can creep up to a base or build round it. Turrets stay further back:
+// their reach ends about half way, or one side could shut the other off from the crystals in the middle. What stands on
+// crystals may go a little past half way
+ccOurs = 0.8;
+ccOursGun = 0.6;
+ccOursOre = 1.25;
+function ccBeyond(L, side, type, x, y)
+{
+   if(!L.ccD){ return false; }
+   var f = ccFoot[type.substr(0,2)];
+   var A = L.ccD[side].d;
+   var B = L.ccD[side == "good" ? "evil" : "good"].d;
+   var st = L.construction.shortcuts[type];
+   var n = st.refinery ? ccOursOre : st.weapon ? ccOursGun : ccOurs;
+   var i = x + f[0];
+   while(i < x + f[0] + f[2])
+   {
+      var j = y + f[1];
+      while(j < y + f[1] + f[3])
+      {
+         if(A[i][j] && B[i][j] && A[i][j] > B[i][j] * n){ return true; }
+         j++;
+      }
+      i++;
+   }
+   return false;
+}
+// a miner whose way home ended further out than miners waiting their turn at the headquarters stand: it tries again for a
+// quarter of a minute before it unloads there, so closing its road does not bring the headquarters to the crystals
+function ccAway(h, u)
+{
+   var x = u.tilePos.x - h.stats.dockPos.x;
+   var y = u.tilePos.y - h.stats.dockPos.y;
+   u.ccTry = x * x + y * y > 20 ? (u.ccTry ? u.ccTry : 0) + 1 : 0;
+   if(u.ccTry > 16){ u.ccTry = 0; }
+   return u.ccTry > 0;
+}
+// an engineer makes anything whole again. A skirmish headquarters stands several times as much as one in a mission: it gets
+// back what that one has
+function ccMended(L, b)
+{
+   var m = b.stats.maxHealth;
+   b.health = L.ccSkirmish && b.stats.isHQ ? min(m,b.health + m / ccSkHQ) : m;
+   b.healthPerc = Math.ceil(b.health / m * 100);
+   if(b.healthPerc <= 25){ return undefined; }
+   b.MCsprite.unit.smoke.removeMovieClip();
+   b.MCsprite.building.smoke.removeMovieClip();
 }
 // buildings that make or use power stand near another one of their side
 function ccFar(L, side, type, x, y)

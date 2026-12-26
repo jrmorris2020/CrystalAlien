@@ -1,24 +1,75 @@
 # Balance notes for V2
 
-Measured on 25 December 2026 in a simulator that plays by the game's own rules; the real file and the simulator gave the same result turn by turn in eight long matches. "Matches" are computer against computer with equal commanders. "Fights" are equal money on open ground.
+Measured on 25 and 26 December 2026 in a simulator that plays by the game's own rules; the real file and the simulator gave the same result turn by turn in eight long matches. "Matches" are computer against computer with equal commanders. "Fights" are equal money on open ground.
+
+# Cheap ways to win, and what answers them
+
+26 December 2026, PC and phone. It began with a clip from the owner: turrets round the crystals in the middle, each one a step nearer to the enemy, while the computer sends its units into them one by one.
+
+**How it was searched.** A simulated person plays skirmish against the computer. It is the computer's own commander at Hard with its building order, building places, army and engineers replaced, see `tools/test/tricks`. It played 34 ways made up by hand, and more than 4,000 that it invented itself, keeping what won. The numbers in the table are from 32 matches each: every map, both sides, Hard and Lunatic. For comparison, the same commander without a trick wins four to five matches in ten against Hard and one or two in ten against Lunatic.
+
+| The person | Phone, before | Phone, now | PC, before | PC, now |
+|---|---|---|---|---|
+| walks turrets up to the enemy | 52% | 3% | 55% | 0% |
+| the same on maps 2 and 3 alone | 100% | 3% | 100% | 0% |
+| walks turrets up, with engineers behind them | 58% | 5% | 44% | 5% |
+| puts turrets round the crystals in the middle | 44% | 6% | 22% | 17% |
+| puts turrets on the crystals the enemy lives from | 48% | 3% | 36% | 9% |
+| puts all its money into growth first and attacks late | 56% | 8% | 70% | 28% |
+| keeps one scout (PC: two Trikes) dancing round the enemy base | 41% | 6% | 50% | 19% |
+| sends engineers into the enemy base as early as possible | 22% | 0% | 28% | 6% |
+| closes all roads with buildings and gets rich behind them | 19% | 0% | 6% | 2% |
+| sends cheap soldiers at once, no ClawTanks | 0% | 16% | 0% | 5% |
+| all of them together | 21% | 4% | 18% | 6% |
+
+The best ways that were left at the end win 25 to 63% of fresh matches on the phone, depending on the map, and 14 to 39% on PC. They are ordinary mixed armies. On Easy and Normal nobody needs a trick: playing straight wins nearly every match.
+
+**What was wrong**
+- Nothing outranges a turret, and a building could stand anywhere near another building of its side. So a base could walk.
+- The computer did not know that a turret is dangerous. It sent units past them one at a time, dug crystals under them and gave each new unit to the same fire.
+- One $300 scout in its base called the whole army home, for as long as it lived.
+- It attacked late, after four to five and a half minutes, so until then a fast economy or a fast attack was safe.
+- One $500 engineer gave a headquarters back all of its health.
+- Miners whose road home was closed unloaded where they stood, and earned more that way.
+
+**Rules, skirmish only, the same for both sides**
+- **Own ground** (`ccBeyond` in `match.as`): a building stands where it has at most 0.8 times as many steps to its own headquarters as to the enemy's. Drillers may go up to 1.25 times as far. Turrets have to stay within 0.6. With 0.8 for turrets as well, the aliens could cover 21 of the 25 crystals of map 4 from their own ground. The computer had nothing left to dig, and the three best ways found won 28 of 30 matches like that; with 0.6 they won 5 of 30. The squares turn red and the game says "Too close to the enemy".
+- An engineer gives a headquarters 1,500 health back.
+- A miner whose road is closed tries again for 14 seconds before it unloads where it stands.
+- New starting places where two equal commanders did not have about the same chance. Now the first place wins 38 to 58% on the phone's maps and 48 to 61% on the PC's.
+
+**The computer** (`brain.as`, what each skill does is in `cbLv`)
+- It knows the reach of every turret it has seen or been hit by. Units wait outside it, miners dig elsewhere, flyers go round it. It takes a turret down with everybody at once or leaves it alone.
+- Turrets along the road count in the odds of an attack. When they shut the road, it saves for the superweapon and opens it.
+- It attacks after about two minutes if it sees no defence.
+- When a bigger army stands near its base, or overruns it, defence comes before growth: turrets and fighters on the phone, fighters alone on PC, where a turret costs more and stands less (`cbAnswer`).
+- One or two intruders get a few units, not the army. Engineers and transports near its buildings are shot first.
+- Its way to play depends on the map. On the phone it starts with soldiers where the bases are close and with vehicles where they are far apart. On PC it leaves the slowest start out on the third map, whose bases are closest, and puts its factory in front there.
+- Easy plays as before. Normal learned what is about turrets, single intruders and an overrun base, but not the early attack.
+
+**Tried and dropped:** miners that keep to their own half (the middle then belongs to the other side), a waiting place that is always nearer to home (it turned map 4 into 17:83), more than 15% extra income for Lunatic (hardly any difference).
+
+**Looked at and left alone:** walls of buildings or parked vehicles, engineers by transport, armies of flyers only, superweapon after superweapon, hunting miners, storming the headquarters past everything else. None of them wins often enough to be cheap, and walls make good strategies.
+
+**What this cannot show:** the simulated person gives orders as fast as a computer and as cleverly as one. A trick that needs a person's eye may still be there. A clip is the best way to report it.
 
 # The phone version as it is now
 
-| | V1 (80 matches) | V2 (260 matches) |
-|---|---|---|
-| Damage done by ClawTanks | 80% | 51% |
-| Unit money spent on ClawTanks | 60% | 35% |
-| Length of a match, median | 8.4 min | 8.3 to 9.1 min |
-| Matches that never ended | 2 | 0 |
-| Astronauts win on maps 1 to 4 | | 36, 33, 37 and 32 of 65 |
-| Units on the map, average / most | 17 / 38 | 17 / 51 |
+Two equal computers at Hard. The numbers of the units are those of 25 December; the building rules, the starting places and the computer are from the 26th.
 
-- **Skill still counts:** over two runs Normal beat Easy in 52 of 64 matches, Hard beat Normal in 55 of 64, Lunatic beat Hard in 44 of 64.
+| | V1 (80 matches) | V2, 25 December (260) | V2 now (100) |
+|---|---|---|---|
+| Damage done by ClawTanks | 80% | 51% | 40% |
+| Unit money spent on ClawTanks | 60% | 35% | 33% |
+| Length of a match, median | 8.4 min | 8.3 to 9.1 min | 7.4 min |
+| Matches that never ended | 2 | 0 | 0 |
+| Units on the map, average / most | 17 / 38 | 17 / 51 | 18 / 65 |
+
+- **Skill still counts:** Normal beat Easy in 26 of 32 matches, Hard beat Normal in 25 of 32, Lunatic beat Hard in 24 of 32.
+- **When things first appear, in minutes:** scout 0.8, Reaper 1.6, ClawTank 2.1, turret 2.3, Switch Fighter 7.4, driller 9.3. The computer buys its driller later than before, because an early one loses the match. In the three ways to play that put crystals first it comes earlier.
+- **Money per side and minute:** miners about $3,700, drillers and crates about $150 each.
 - **What beats what, $7,200 a side:** Reapers beat infantry and Trikes. ClawTanks beat Reapers, Explorers and Switch Fighters. Infantry beats ClawTanks two times in three. Trikes beat infantry and draw with ClawTanks. Explorers and Switch Fighters beat everything that has only lasers.
-- **One side with, the other without (40 matches each, 50% means no difference):** Reaper 45%, Astro Fighter 45%, Trike 50%, driller 53%, scout 58%, Switch Fighter 63%, turrets 40%, ClawTank 93%. So nothing new is a must, and the ClawTank is still the backbone.
-- **Rushing** the enemy base in the first minutes wins 0 to 5 of 16 matches.
-- **When things first appear, in minutes:** scout 0.6, Reaper 1.8, turret 1.9, ClawTank 2.3, driller 4, Switch Fighter 5.5.
-- **Money per side and minute:** miners about $3,900, drillers about $800, crates about $160.
+- **One side with, the other without (25 December, 40 matches each, 50% means no difference):** Reaper 45%, Astro Fighter 45%, Trike 50%, driller 53%, scout 58%, Switch Fighter 63%, turrets 40%, ClawTank 93%. So nothing new is a must, and the ClawTank is still the backbone.
 
 ## Correction
 Earlier notes gave income five times too low, because the game multiplies what a miner or driller brings by five. A miner really brings $1,100 to $1,400 a minute and has paid for itself after about one minute, not five or six. A driller on full crystals brings $2,300 a minute and pays for itself in 80 seconds, not six and a half minutes. That is why drillers now cost $3,000, come late, stop at two and earn by the crystals under them.

@@ -2,20 +2,23 @@
 // It sees only what its own side has explored, pays for everything, and acts only through ccOrder, like a person.
 // Its memory is numbers, text and ids, so a match can be saved and replayed. Lunatic's extras are match settings.
 cbLv = [
-   {eco:46,fix:0.5,mil:46,air:120,bGap:230,uGap:210,mine:2,wave0:8200,waveGap:3600,wave:1800,grow:900,raid:0,keep:0.25,aim:0,near:0.8,flee:0,back:0,odds:0,counter:0,spread:0,tow:1,plans:[4,5]},
-   {eco:23,fix:0.75,mil:23,air:80,bGap:70,uGap:85,mine:3,wave0:6600,waveGap:2300,wave:3600,grow:1500,raid:4200,keep:0.2,aim:0,near:0.8,flee:0,back:0.3,odds:0,counter:0.5,spread:0,tow:2,plans:[4,5]},
-   {eco:9,fix:0.93,mil:8,air:24,bGap:0,uGap:0,dance:1,mine:4,wave0:6400,waveGap:1000,wave:3600,grow:1800,raid:4000,keep:0.12,aim:1,near:0.8,dI:20,dR:8,dN:0.55,dK:0.5,wD:12,wH:12,wK:6,wS:0,flee:1,back:0.5,odds:1.15,counter:1,spread:1,tow:3,plans:[0,1,2,3]},
-   {eco:9,fix:0.93,mil:8,air:24,bGap:0,uGap:0,dance:1,mine:4,wave0:5400,waveGap:700,wave:3600,grow:1800,raid:3600,keep:0.1,aim:1,near:0.8,dI:20,dR:8,dN:0.55,dK:0.5,wD:12,wH:12,wK:6,wS:0,flee:1,back:0.5,odds:1.15,counter:1,spread:1,tow:3,plans:[0,1,2,3]},
+   {eco:46,fix:0.5,mil:46,air:120,bGap:230,uGap:210,mine:2,wave0:8200,waveGap:3600,wave:1800,grow:900,raid:0,keep:0.25,aim:0,near:0.8,flee:0,back:0,odds:0,counter:0,spread:0,tow:1,hold:0,siege:0,early:0,plans:[4,5]},
+   {eco:23,fix:0.75,mil:23,air:80,bGap:70,uGap:85,mine:3,wave0:6600,waveGap:2300,wave:3600,grow:1500,raid:4200,keep:0.2,aim:0,near:0.8,flee:0,back:0.3,odds:0,counter:0.5,spread:0,tow:2,hold:0.45,siege:1.6,early:0,plans:[4,5]},
+   {eco:9,fix:0.93,mil:8,air:24,bGap:0,uGap:0,dance:1,mine:4,wave0:6400,waveGap:1000,wave:3600,grow:1800,raid:4000,keep:0.12,aim:1,near:0.8,dI:20,dR:8,dN:0.55,dK:0.5,wD:12,wH:12,wK:6,wS:0,flee:1,back:0.5,odds:1.15,counter:1,spread:1,tow:3,hold:0.75,siege:1.5,early:2200,fear:1,watch:13,few:900,plans:[0,1,2,3]},
+   {eco:9,fix:0.93,mil:8,air:24,bGap:0,uGap:0,dance:1,mine:4,wave0:5400,waveGap:700,wave:3600,grow:1800,raid:3600,keep:0.1,aim:1,near:0.8,dI:20,dR:8,dN:0.55,dK:0.5,wD:12,wH:12,wK:6,wS:0,flee:1,back:0.5,odds:1.15,counter:1,spread:1,tow:3,hold:0.75,siege:1.5,early:1800,fear:1,watch:13,few:900,plans:[0,1,2,3]},
    // the same two again for the story missions, where the army is given
    {eco:9,fix:0.93,mil:8,air:24,bGap:0,uGap:0,dance:0,mine:4,wave0:3700,waveGap:1000,wave:3600,grow:1800,raid:3300,keep:0.12,aim:1,near:0.8,dI:20,dR:8,dN:0.55,dK:0.5,wD:12,wH:12,wK:6,wS:0,flee:1,back:0.5,odds:1.15,counter:1,spread:1,tow:3,plans:[0,1,2,3]},
    {eco:9,fix:0.93,mil:8,air:24,bGap:0,uGap:0,dance:1,mine:4,wave0:3000,waveGap:700,wave:3600,grow:1800,raid:2700,keep:0.1,aim:1,near:0.8,dI:20,dR:8,dN:0.55,dK:0.5,wD:12,wH:12,wK:6,wS:0,flee:1,back:0.5,odds:1.15,counter:1,spread:1,tow:3,plans:[0,1,2,3]}
 ];
-// what to own, in order; the first thing missing comes next, so losses are rebuilt in the same order
+// what to own, in order; the first thing missing comes next, so losses are rebuilt in the same order. ClawTanks first, miners
+// first, infantry and wings; they come out of thousands of matches against every trick that was found (V2/tools/test/tricks).
+// Things that cannot be had yet are in them on purpose: the look ahead stops at the fourth missing thing, so they keep the
+// money together for what comes before them
 cbPlans = [
-   ["BB1","UD2","BC1","UD3","BE1","BF1","UF2","UD4","UF4","BB2","UA5","UF5","UE3","BD1","UG2","BB3","BG1","UC2","BD2","BH1","BB4","BD4"],
-   ["BB1","UD2","BC1","UD3","BE1","UD4","BF1","UF5","BB2","UA5","UE3","BD1","UG2","BB3","BG1","UC2","BD2","BH1","BB4","BD4"],
-   ["BB1","UD2","BC1","BE1","BF1","UF1","UD3","UF3","UD4","UF5","BB2","UA5","UE3","BD1","UG2","BB3","BG1","UC2","BD2","BH1","BB4","BD4"],
-   ["BB1","UD2","BC1","UD3","BE1","BF1","UF2","UD4","UF4","BB2","UF5","UG3","UA5","BB3","BG1","UC3","BD1","UE2","BD2","BH1","BB4","BD4"],
+   ["BB1","UF4","BC1","UD3","UC1","BE1","UF5","BF1","--","UG2","UE1","UF2","UD4","BG1","UA2","UA5","BB3","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BB4","BD4","UC2","BH1"],
+   ["BB1","UF4","BC1","UD4","UC1","BE1","UF5","BF1","--","UG2","UE1","BG1","UA5","BB3","UE5","BD1","BB2","UC3","BD2","BB3","BB4","BD4","UC2","BH1"],
+   ["BB1","UF4","BC1","UD3","UC1","BE1","UA3","UF5","BF1","--","UA5","UG2","UE1","UD4","BG1","UC3","BB3","UE5","BD1","BB2","UC3","BD2","BB3","BB4","BD4","UC2","BH1"],
+   ["BB1","UF4","BC1","UD3","UC1","BE1","UF5","BF1","UG2","--","UG4","UD4","BG1","UC3","UE1","UA5","BB3","UC5","UE5","BD1","BB2","UC3","BD2","BB3","BB4","BD4","UC2","BH1"],
    // the slower, tower-minded builds of the lower levels
    ["BB1","UD2","BC1","UD3","BE1","UE2","UD4","BB2","BD1","BF1","UF1","BG1","BD2","BB3","UG2","BH1","BD4","BB4","BD6","BB5"],
    ["BB1","UD2","BC1","UD3","BF1","UG1","UD4","BB2","BD1","BE1","UG3","UF1","BG1","BD2","BB3","BH1","BD4","BB4","BD6","BB5"]
@@ -61,11 +64,13 @@ function cbDiscs()
 cbDiscs();
 function cbBrainNew(L, side, lv, full)
 {
-   var B = {s:side,f:side == "good" ? "evil" : "good",lv:lv,n:ccRnd(40),yard:false,seen:false,todo:new Array(),g:new Array(),gn:1,last:0,waves:0,raidT:0,plan:0,bT:0,uT:0,spot:false,at:-9999,ax:0,ay:0,strikeT:0,hx:1,hy:1,ex:1,ey:1,fx:1,fy:1,df:false,dh:false,job:false};
+   var B = {s:side,f:side == "good" ? "evil" : "good",lv:lv,n:ccRnd(40),yard:false,seen:false,todo:new Array(),g:new Array(),gn:1,last:0,waves:0,raidT:0,plan:0,bT:0,uT:0,spot:false,at:-9999,top:new Object(),hot:-9999,shutT:-9999,war:0,fear:0,fail:0,warX:1,warY:1,ax:0,ay:0,strikeT:0,hx:1,hy:1,ex:1,ey:1,fx:1,fy:1,df:false,dh:false,job:false};
    if(full)
    {
       B.yard = ccYardNew();
-      var pl = cbLv[lv].plans;
+      // the two higher levels leave out what does not suit the map
+      var w = lv > 1 && L.ccSkirmish ? ccMaps[L.level - 41].ways : false;
+      var pl = w ? w : cbLv[lv].plans;
       B.plan = pl[ccRnd(pl.length)];
    }
    L.ccB[side] = B;
@@ -182,7 +187,7 @@ function cbDescend(F, x, y, n)
    return p;
 }
 // where the garrison waits: on the way to the enemy, on open ground, clear of the crystals and the loading area
-function cbFront(L, B, far)
+function cbFront(L, B, far, G)
 {
    var a = L.arena;
    var best = -9999;
@@ -192,7 +197,7 @@ function cbFront(L, B, far)
    {
       p = cbDescend(B.df,p.x,p.y,1);
       n++;
-      if(n >= 4)
+      if(n >= (G ? 1 : 4))
       {
          var k = 0;
          while(k < 25)
@@ -213,6 +218,7 @@ function cbFront(L, B, far)
                }
                var h = max(Math.abs(x - B.hx),Math.abs(y - B.hy));
                if(h < 3){ s -= (3 - h) * 6; }
+               if(G){ s -= 40 * cbHot(G,(x - 0.5) * 96,(y - 0.5) * 96,390); }
                if(s > best)
                {
                   best = s;
@@ -224,6 +230,69 @@ function cbFront(L, B, far)
          }
       }
    }
+}
+// a person sees where a shot comes from: whoever is hit by a turret out of sight knows of it from then on
+function cbFelt(o, g)
+{
+   var B = o.parent.ccB[o.team];
+   if(B.seen && g.isBuilding && g.team != o.team){ cbSee(B,g.stats.topLeftX,g.stats.topLeftY,1); }
+}
+// ---- enemy turrets: what they reach is theirs, until there is enough to break them ----
+// those this side knows of
+function cbGuns(L, B)
+{
+   var o = new Array();
+   var i = 0;
+   while(i < L.buildings.length)
+   {
+      var b = L.buildings[i];
+      if(b.active && b.team == B.f && b.stats.weapon && cbSees(L,B,b)){ o.push(b); }
+      i++;
+   }
+   return o;
+}
+// those that reach the road to that place: they have to be fought on the way there
+function cbRoad(L, B, guns, e)
+{
+   var o = new Array();
+   var gx = e.isBuilding ? Math.ceil(e.stats.dockX / 96) : e.tilePos.x;
+   var gy = e.isBuilding ? Math.ceil(e.stats.dockY / 96) : e.tilePos.y;
+   var p = {x:B.hx,y:B.hy};
+   var n = guns.length ? 0 : 99;
+   while(n < 40)
+   {
+      p = cbDescend(B.df,p.x,p.y,2);
+      n++;
+      var i = 0;
+      while(i < guns.length)
+      {
+         var dx = guns[i].posX - (p.x - 0.5) * 96;
+         var dy = guns[i].posY - (p.y - 0.5) * 96;
+         if(dx * dx + dy * dy < 108900)
+         {
+            var j = o.length - 1;
+            while(j >= 0 && o[j] != guns[i]){ j--; }
+            if(j < 0){ o.push(guns[i]); }
+         }
+         i++;
+      }
+      if(B.df.d[p.x][p.y] <= 4 || Math.abs(p.x - gx) < 4 && Math.abs(p.y - gy) < 4){ n = 99; }
+   }
+   return o;
+}
+// how many of them reach this spot
+function cbHot(G, x, y, r)
+{
+   var n = 0;
+   var i = 0;
+   while(i < G.length)
+   {
+      var dx = G[i].posX - x;
+      var dy = G[i].posY - y;
+      if(dx * dx + dy * dy < r * r){ n++; }
+      i++;
+   }
+   return n;
 }
 // ---- numbers about units ----
 function cbDps(o)
@@ -241,10 +310,13 @@ function cbThreat(u, e)
    var P = cbLv[u.parent.ccB[u.team].lv];
    if(!P.aim){ return s.threat; }
    if(s.weapon){ return 20 + P.wD * cbDps(e) + P.wH * (1 - e.health / s.maxHealth) + (e.health <= 50 ? P.wK : 0) - P.wS * e.health / 1000; }
+   if((s.repair || s.carrier) && u.parent.count - e.ccNear < 60){ return 70; }
    if(s.repair){ return 26; }
    if(e.ccId == u.ccAim){ return 12; }
    return s.threat;
 }
+// turrets are worth more than that: they shoot first, from further away than most, and are repaired in the middle of the fight
+cbFort = 1;
 function cbStrength(l, foes)
 {
    // firepower that can reach this enemy times staying power
@@ -260,6 +332,7 @@ function cbStrength(l, foes)
    var fr = all ? air / all : 0;
    var d = 0;
    var h = 0;
+   var t = 0;
    i = 0;
    while(i < l.length)
    {
@@ -267,10 +340,14 @@ function cbStrength(l, foes)
       if(l[i].stats.weapon == "laser"){ x *= 1 - fr; }
       if(l[i].stats.boomerang){ x = 2; }
       d += x;
-      if(x){ h += l[i].health; }
+      if(x)
+      {
+         h += l[i].health;
+         if(l[i].isBuilding && l[i].parent.ccSkirmish){ t += l[i].health; }
+      }
       i++;
    }
-   return d * h;
+   return t ? d * h * (1 + cbFort * t / h) : d * h;
 }
 // ---- one turn ----
 function cbBrainRun(L, B)
@@ -376,9 +453,26 @@ function cbEco(L, B, P)
             ccOrder(L,B.s,"place",{n:y.b,x:B.spot.x,y:B.spot.y});
             B.bT = L.count + P.bGap;
          }
+         else if(!(B.spot.s > -9999))
+         {
+            // no room anywhere: after a few looks it goes back, so that the yard is free for something else
+            B.fail++;
+            if(B.fail > 3)
+            {
+               ccOrder(L,B.s,"unbuild",{n:y.b});
+               B.fail = 0;
+               B.bT = L.count + 700;
+            }
+         }
          B.spot = false;
       }
       if(!B.spot && y.bDone){ B.spot = cbSpotNew(L,B,y.b); }
+   }
+   if(B.war > L.count && cash < cbPoor && !y.bDone && (y.b.substr(0,2) == "BH" || y.b.substr(0,2) == "BG"))
+   {
+      // not now: the money is needed for the defence
+      ccOrder(L,B.s,"unbuild",{n:y.b});
+      B.spot = false;
    }
    var want = cbWant(L,B,P,C,spare);
    B.want = want.b + "," + want.u;
@@ -418,6 +512,11 @@ function cbMend(L, B, P)
       i++;
    }
 }
+// with this much money there is no need to choose between guns and growth
+cbPoor = 4000;
+// so many turrets are built in answer to an army that is only bigger, and to one that overruns the base. None: at $1,500 for
+// 600 health they lose against ClawTanks for the same money, so every dollar goes into fighters
+cbAnswer = [0,0];
 function cbWant(L, B, P, C, spare)
 {
    var W = {b:"",u:"",first:false};
@@ -425,27 +524,68 @@ function cbWant(L, B, P, C, spare)
    var plan = cbPlans[B.plan];
    var i = 0;
    var look = 0;
+   // "--" in a plan: nothing that is not on the list is bought before all in front of it stands, unless the base is attacked
+   var q = plan.length;
+   while(q > 0 && plan[q] != "--"){ q--; }
+   var save = false;
+   var poor = ccCash(L,B.s) < cbPoor;
+   var war = poor && B.war > L.count;
+   // three turrets are answer enough to an army that is only bigger; after that it is growth that catches up with it
+   var fear = war || poor && B.fear > L.count && !(cbAnswer[0] && C.BD >= cbAnswer[0]);
+   var fresh = false;
    while(i < plan.length && look < 4)
    {
       var k = plan[i].substr(0,2);
+      // "!!": what stands in front of it comes first, all of it
+      if(k == "!!" && look){ break; }
       var n = Number(plan[i].substr(2));
       if(k == "UD"){ n = min(n,P.mine); }
       var have = C[k] ? C[k] : 0;
       if(y.b.substr(0,2) == k || y.u.substr(0,2) == k){ have++; }
-      if(have < n)
+      var top = B.top[k] ? B.top[k] : 0;
+      if(have > top)
+      {
+         top = have;
+         B.top[k] = have;
+      }
+      // the base is being overrun: only guns, fighters and what they need
+      if(fear && (k == "BG" || k == "BH") || war && k == "UD" && have > 1){ n = 0; }
+      if(have < n && P.hold && k.charAt(0) == "U" && k != "UD" && top >= n)
+      {
+         // fighters that were there and fell are bought again, but nothing waits for them
+         if(!W.u.length && ccMay(L,B.s,k + "_" + B.s)){ W.u = k; }
+      }
+      else if(have < n)
       {
          look++;
+         if(i < q){ save = L.count < 9000 && !(L.count - B.hot < 300) && !fear; }
          if(k.charAt(0) == "B")
          {
             if(!W.b.length && ccMay(L,B.s,k + "_" + B.s))
             {
                W.b = k;
-               W.first = !W.u.length;
+               W.first = P.hold ? !fresh && !(L.count - B.hot < 300) : !W.u.length;
             }
          }
-         else if(!W.u.length && ccMay(L,B.s,k + "_" + B.s)){ W.u = k; }
+         else if(!fresh && ccMay(L,B.s,k + "_" + B.s))
+         {
+            fresh = true;
+            if(!W.u.length){ W.u = k; }
+         }
       }
       i++;
+   }
+   if(fear && !W.b.length && (C.BD ? C.BD : 0) < cbAnswer[war ? 1 : 0] && ccMay(L,B.s,"BD_" + B.s)){ W.b = "BD"; }
+   // turrets shut the road: the superweapon opens it, before anything else is bought
+   var ram = L.count - B.shutT < 900;
+   if(ram && !fear && L.ccSuper && C.BB && !C.BH && y.b.substr(0,2) != "BG" && y.b.substr(0,2) != "BH")
+   {
+      k = C.BG ? "BH" : "BG";
+      if(ccMay(L,B.s,k + "_" + B.s))
+      {
+         W.b = k;
+         W.first = true;
+      }
    }
    // never let the lights go out
    if(W.b.length && W.b != "BB")
@@ -454,8 +594,13 @@ function cbWant(L, B, P, C, spare)
       if(spare + st.power < 60 && (C.BB ? C.BB : 0) < 8){ W.b = "BB"; }
    }
    if(spare < 50 && C.BB && C.BB < 8 && y.b.substr(0,2) != "BB"){ W.b = "BB"; }
-   if(!W.u.length){ W.u = cbNextUnit(L,B,P,C); }
-   if(L.ccSuper && C.BH && B.lv > 0 && !C.UKwait && L.count - B.strikeT > (B.lv > 2 ? 1400 : B.lv > 1 ? 2100 : 3600) && ccCash(L,B.s) > 4200 && y.u.substr(0,2) != "UK"){ W.u = "UK"; }
+   // behind, or without anything on the list to buy: the most useful fighter that can be had right now
+   if(!W.u.length && !save || fear && C.UD > 1)
+   {
+      var nu = cbNextUnit(L,B,P,C);
+      if(nu.length){ W.u = nu; }
+   }
+   if(L.ccSuper && C.BH && B.lv > 0 && !C.UKwait && L.count - B.strikeT > (B.lv > 2 ? 1400 : B.lv > 1 ? 2100 : 3600) && ccCash(L,B.s) > (ram ? 1100 : 4200) && y.u.substr(0,2) != "UK"){ W.u = "UK"; }
    return W;
 }
 // the next fighting unit: the most useful one the side can still add
@@ -503,6 +648,7 @@ function cbNextUnit(L, B, P, C)
 function cbMiners(L, B, P, C)
 {
    var i = 0;
+   C.guns = P.hold ? cbGuns(L,B) : new Array();
    while(i < C.miners.length)
    {
       var u = C.miners[i];
@@ -511,6 +657,13 @@ function cbMiners(L, B, P, C)
       if(danger && !n.headingHome && u.cargo > 20)
       {
          ccOrder(L,B.s,"home",{u:[u.ccId]});
+      }
+      else if(C.guns.length && !n.headingHome && !(u.ccWaitT > L.count) && (cbHot(C.guns,u.posX,u.posY,340) || u.ccDX && cbHot(C.guns,(u.ccDX - 0.5) * 96,(u.ccDY - 0.5) * 96,340)))
+      {
+         // the crystals there belong to a turret now
+         p = cbOre(L,B,u,C);
+         if(p && !cbHot(C.guns,(p.x - 0.5) * 96,(p.y - 0.5) * 96,340)){ cbGo(B,u,p.x,p.y); }
+         u.ccWaitT = L.count + 90;
       }
       else if((n.stuck > 8 || !n.npath && !(n.path.length > 1) && !n.progress && !(n.headingHome && n.lastFed)) && !(u.ccWaitT > L.count))
       {
@@ -546,6 +699,7 @@ function cbOre(L, B, u, C)
             k++;
          }
          if(L.arena.tiles[x][y]){ v -= 12; }
+         if(C.guns.length && cbHot(C.guns,(x - 0.5) * 96,(y - 0.5) * 96,340)){ v -= 500; }
          k = 0;
          while(k < C.miners.length)
          {
@@ -564,6 +718,8 @@ function cbOre(L, B, u, C)
    return best;
 }
 // ---- where to put a building ----
+// so many steps from one headquarters to the other are a short road
+cbShort = 15;
 function cbSpotNew(L, B, type)
 {
    var S = {n:type,i:0,x:0,y:0,s:-9999,done:false,ax:B.hx,ay:B.hy,r:9};
@@ -604,6 +760,15 @@ function cbSpotNew(L, B, type)
          S.ax = Math.round((B.fx + B.hx) / 2);
          S.ay = Math.round((B.fy + B.hy) / 2);
       }
+      if(B.war > L.count || B.fear > L.count)
+      {
+         // in the attackers' way to the headquarters
+         var tx = B.war > L.count ? B.warX : B.fx;
+         var ty = B.war > L.count ? B.warY : B.fy;
+         var q = 3 / max(3,Math.max(Math.abs(tx - B.hx),Math.abs(ty - B.hy)));
+         S.ax = Math.round(B.hx + (tx - B.hx) * q);
+         S.ay = Math.round(B.hy + (ty - B.hy) * q);
+      }
    }
    return S;
 }
@@ -639,6 +804,8 @@ function cbSpotRun(L, B, n)
             // behind the headquarters, close but not on top of the loading area
             var fd = Math.sqrt((cx - B.fx) * (cx - B.fx) + (cy - B.fy) * (cy - B.fy));
             s = fd * 0.7 - hd * 1.3;
+            // but the factory in front of it where the enemy is close: whoever has the first two ClawTanks out there wins
+            if(k == "BE" && cbLv[B.lv].hold && B.df.d[B.hx][B.hy] < cbShort){ s = - fd * 0.3 - hd * 0.5; }
          }
          if(hd < 2.6){ s -= 8; }
          // leave lanes: count what is already around it
@@ -665,7 +832,7 @@ function cbSpotRun(L, B, n)
 // everyone: units by group; foes: enemies this side can see
 function cbLook(L, B)
 {
-   var V = {def:new Array(),pool:new Array(),wing:new Array(),foes:new Array(),marks:new Array(),by:new Object(),home:new Array()};
+   var V = {def:new Array(),pool:new Array(),wing:new Array(),foes:new Array(),marks:new Array(),by:new Object(),home:new Array(),guns:new Array(),dig:new Array()};
    var i = 0;
    while(i < L.units.length)
    {
@@ -685,10 +852,11 @@ function cbLook(L, B)
                else if(!u.ccPost){ V.pool.push(u); }
             }
             if(u.ccPost){ V.def.push(u); }
+            if(u.stats.miner){ V.dig.push(u); }
          }
          else if(cbSees(L,B,u))
          {
-            if(u.stats.weapon || u.stats.repair){ V.foes.push(u); }
+            if(u.stats.weapon || u.stats.repair || u.stats.carrier && cbLv[B.lv].hold){ V.foes.push(u); }
             else { V.marks.push(u); }
          }
       }
@@ -703,6 +871,7 @@ function cbLook(L, B)
          if(u.team == B.s)
          {
             V.home.push(u);
+            if(u.stats.weapon){ V.guns.push(u); }
          }
          else if(cbSees(L,B,u))
          {
@@ -766,8 +935,8 @@ function cbSum(l)
    }
    return n;
 }
-// spread a group over free tiles round a point
-function cbPost(L, B, us, x, y, tol)
+// spread a group over free tiles round a point, out of reach of the turrets G
+function cbPost(L, B, us, x, y, tol, G)
 {
    var used = new Object();
    var i = 0;
@@ -779,13 +948,13 @@ function cbPost(L, B, us, x, y, tol)
       var ty = y + r.y;
       var t = L.arena.tiles[tx][ty];
       k++;
-      if(tx >= 1 && ty >= 1 && tx <= L.arena.cols && ty <= L.arena.rows && !(t === true) && !t.isBuilding)
+      if(tx >= 1 && ty >= 1 && tx <= L.arena.cols && ty <= L.arena.rows && !(t === true) && !t.isBuilding && !(G.length && cbHot(G,(tx - 0.5) * 96,(ty - 0.5) * 96,350)))
       {
          var u = us[i];
          i++;
          var dx = Math.abs(u.tilePos.x - tx);
          var dy = Math.abs(u.tilePos.y - ty);
-         if(dx > tol || dy > tol)
+         if(dx > tol || dy > tol || G.length && dx + dy > 0 && cbHot(G,u.posX,u.posY,350))
          {
             if(!(u.ccDX == tx && u.ccDY == ty && (u.nav.path.length > 1 || u.nav.npath) && !(u.nav.stuck > 2))){ cbGo(B,u,tx,ty); }
          }
@@ -795,10 +964,42 @@ function cbPost(L, B, us, x, y, tol)
 function cbMil(L, B, P)
 {
    var V = cbLook(L,B);
-   // 1. home under attack?
+   // 1. home under attack? And the garrison does not wait where turrets reach it
    var alarm = cbIntruders(L,B,V);
+   var i = 0;
+   var guns = P.hold ? cbGuns(L,B) : new Array();
+   // one or two of them are no reason to drop everything: a few units see to those that shoot at something, the rest carries on
+   var few = false;
+   var grab = 0;
+   if(P.hold && alarm.length)
+   {
+      // engineers take whole buildings: everyone in reach shoots them and their transports first
+      i = 0;
+      while(i < alarm.length)
+      {
+         if(alarm[i].stats.repair || alarm[i].stats.carrier)
+         {
+            alarm[i].ccNear = L.count;
+            grab++;
+         }
+         i++;
+      }
+      // with their friends close behind them
+      var ac = cbCentre(alarm);
+      var ag = cbNear(V.foes,ac.x,ac.y,600);
+      few = cbSum(ag) - grab * 500 < cbLone || cbStrength(ag,V.pool) * 8 < cbStrength(V.pool,ag);
+      if(few){ alarm = cbBiting(L,B,V,alarm,guns); }
+      else { cbPress(L,B,V,alarm); }
+   }
+   if(alarm.length && !few){ B.hot = L.count; }
+   if(P.fear && B.n % 48 < P.mil){ cbFear(L,B,P,V); }
+   if(cbHot(guns,(B.fx - 0.5) * 96,(B.fy - 0.5) * 96,390) || B.fOut && B.n % 240 < P.mil)
+   {
+      cbFront(L,B,9,guns);
+      B.fOut = guns.length > 0;
+   }
    // 2. groups already out
-   var i = B.g.length - 1;
+   i = B.g.length - 1;
    while(i >= 0)
    {
       var G = B.g[i];
@@ -811,7 +1012,7 @@ function cbMil(L, B, P)
       i--;
    }
    // a serious attack at home outweighs one of ours that has not landed yet
-   if(P.back && alarm.length && cbStrength(alarm,V.pool) > cbStrength(V.pool,alarm) * 1.3 + 200)
+   if(P.back && alarm.length && !few && cbStrength(alarm,V.pool) > cbStrength(V.pool,alarm) * 1.3 + 200)
    {
       i = 0;
       while(i < B.g.length)
@@ -823,21 +1024,185 @@ function cbMil(L, B, P)
    // 3. the garrison: fight intruders, otherwise wait at the front of the base
    if(V.pool.length)
    {
-      if(alarm.length)
+      if(few && alarm.length)
       {
-         cbEngage(L,B,P,V.pool,alarm,false);
+         cbEngage(L,B,P,cbSquad(V,alarm,1 + grab),alarm,false);
+      }
+      if(alarm.length && !few)
+      {
+         cbDefend(L,B,P,V,alarm,guns);
+      }
+      else if(cbSiege(L,B,P,V,guns))
+      {
       }
       else if(!(B.n % 5) || P.mil > 20)
       {
-         cbPost(L,B,V.pool,B.fx,B.fy,3);
+         cbPost(L,B,V.pool,B.fx,B.fy,3,guns);
       }
    }
-   if(!alarm.length){ cbLaunch(L,B,P,V); }
+   if(!alarm.length || few){ cbLaunch(L,B,P,V,guns); }
+}
+// so many dollars of them count as somebody alone
+cbLone = 500;
+// those of them that reach a building or a miner of ours and do not stand under turrets of their own
+function cbBiting(L, B, V, alarm, guns)
+{
+   var o = new Array();
+   var i = 0;
+   while(i < alarm.length)
+   {
+      var e = alarm[i];
+      var r = e.stats.weaponRange ? e.stats.weaponRange + 50 : 200;
+      var hit = e.ccNear == L.count || cbNear(V.home,e.posX,e.posY,r).length > 0;
+      var j = L.units.length - 1;
+      while(j >= 0 && !hit)
+      {
+         var u = L.units[j];
+         if(u.active && u.team == B.s && u.stats.miner && Math.abs(u.posX - e.posX) < r && Math.abs(u.posY - e.posY) < r){ hit = true; }
+         j--;
+      }
+      if(hit && !cbHot(guns,e.posX,e.posY,330)){ o.push(e); }
+      i++;
+   }
+   return o;
+}
+// the nearest units that are enough for them, four times over, n at least; they are taken out of the garrison for this turn
+function cbSquad(V, alarm, n)
+{
+   var c = cbCentre(alarm);
+   var need = cbStrength(alarm,V.pool) * 4;
+   var us = new Array();
+   while(V.pool.length && (us.length < n || cbStrength(us,alarm) < need))
+   {
+      var b = 0;
+      var bd = 999999999;
+      var i = 0;
+      while(i < V.pool.length)
+      {
+         var u = V.pool[i];
+         var d = (u.posX - c.x) * (u.posX - c.x) + (u.posY - c.y) * (u.posY - c.y);
+         if(d < bd)
+         {
+            bd = d;
+            b = i;
+         }
+         i++;
+      }
+      us.push(V.pool[b]);
+      V.pool.splice(b,1);
+   }
+   return us;
+}
+// does the attack outweigh what stands against it? Then the yard works for the defence alone for a while
+function cbPress(L, B, V, alarm)
+{
+   var c = cbCentre(alarm);
+   var g = cbNear(V.foes,c.x,c.y,640);
+   // turrets of theirs do not come any closer
+   var i = g.length - 1;
+   while(i >= 0)
+   {
+      if(g[i].isBuilding){ g.splice(i,1); }
+      i--;
+   }
+   var us = V.pool.concat(cbNear(V.guns,c.x,c.y,420));
+   if(cbStrength(g,us) > cbStrength(us,g) * 0.7)
+   {
+      B.war = L.count + 160;
+      B.warX = c.tx;
+      B.warY = c.ty;
+   }
+}
+// their fighters, as far as they are known, against everything we have: when we are behind, guns and fighters come before growth
+function cbFear(L, B, P, V)
+{
+   var a = new Array();
+   var i = V.foes.length - 1;
+   while(i >= 0)
+   {
+      if(V.foes[i].isUnit && V.foes[i].stats.weapon){ a.push(V.foes[i]); }
+      i--;
+   }
+   if(cbSum(a) < P.few){ return undefined; }
+   var c = cbCentre(a);
+   if(B.dh.d[c.tx][c.ty] > P.watch){ return undefined; }
+   var us = V.pool.concat(V.guns);
+   i = B.g.length - 1;
+   while(i >= 0)
+   {
+      var g = V.by["g" + B.g[i].id];
+      if(g.length){ us = us.concat(g); }
+      i--;
+   }
+   if(cbStrength(a,us) > cbStrength(us,a) * P.fear){ B.fear = L.count + 240; }
+}
+// intruders: together or not at all. When they are too many, the garrison waits for the next ones out of the factory,
+// but round the headquarters it always fights
+function cbDefend(L, B, P, V, alarm, guns)
+{
+   var us = V.pool;
+   if(P.hold)
+   {
+      var c = cbCentre(alarm);
+      var g = cbNear(V.foes,c.x,c.y,640);
+      var ours = us.concat(cbNear(V.guns,c.x,c.y,420));
+      var hx = (B.hx - 0.5) * 96;
+      var hy = (B.hy - 0.5) * 96;
+      // under their own turrets it takes more, and on their side of the map, where the next one of theirs is there first
+      var odds = cbHot(guns,c.x,c.y,330) || B.df.d[c.tx][c.ty] < B.dh.d[c.tx][c.ty] ? P.siege : P.hold;
+      if(distance(c.x,c.y,hx,hy) > 560 && cbStrength(ours,g) < cbStrength(g,ours) * odds)
+      {
+         if(!(B.n % 5) || P.mil > 20)
+         {
+            var far = distance(c.x,c.y,(B.fx - 0.5) * 96,(B.fy - 0.5) * 96) > 640;
+            cbPost(L,B,us,far ? B.fx : B.hx,far ? B.fy : B.hy,3,guns);
+         }
+         return undefined;
+      }
+   }
+   cbEngage(L,B,P,us,alarm,false);
+}
+// a turret that reaches our buildings or the crystals nearest to us: take it down with everybody at once, or leave it alone
+function cbSiege(L, B, P, V, guns)
+{
+   if(!P.siege || !guns.length){ return false; }
+   var best = false;
+   var bs = 0;
+   var i = 0;
+   while(i < guns.length)
+   {
+      var e = guns[i];
+      i++;
+      var x = Math.ceil(e.stats.dockX / 96);
+      var y = Math.ceil(e.stats.dockY / 96);
+      var d = B.dh.d[x][y];
+      if(d && d <= B.df.d[x][y] || cbNear(V.home,e.posX,e.posY,460).length)
+      {
+         var g = cbNear(V.foes,e.posX,e.posY,460);
+         var his = cbStrength(g,V.pool);
+         var r = his ? cbStrength(V.pool,g) / his : 9;
+         if(e.ccId == B.sg){ r *= 1.7; }
+         if(r > bs)
+         {
+            bs = r;
+            best = e;
+         }
+      }
+   }
+   if(!best || bs < P.siege)
+   {
+      B.sg = 0;
+      return false;
+   }
+   B.sg = best.ccId;
+   cbEngage(L,B,P,V.pool,cbNear(V.foes,best.posX,best.posY,460),best);
+   return true;
 }
 // enemies close enough to our buildings or miners to hurt them
 function cbIntruders(L, B, V)
 {
    var o = new Array();
+   var own = cbLv[B.lv].hold ? V.home.concat(V.dig) : V.home;
    var i = 0;
    while(i < V.foes.length)
    {
@@ -845,14 +1210,14 @@ function cbIntruders(L, B, V)
       if(e.isUnit)
       {
          var j = 0;
-         while(j < V.home.length)
+         while(j < own.length)
          {
-            var dx = e.posX - V.home[j].posX;
-            var dy = e.posY - V.home[j].posY;
+            var dx = e.posX - own[j].posX;
+            var dy = e.posY - own[j].posY;
             if(dx * dx + dy * dy < 260000)
             {
                o.push(e);
-               j = V.home.length;
+               j = own.length;
             }
             j++;
          }
@@ -1115,7 +1480,7 @@ function cbFoot(B, e)
    if(e.isUnit){ return e.stats.flying || d[e.tilePos.x][e.tilePos.y] ? true : false; }
    return d[Math.ceil(e.stats.dockX / 96)][Math.ceil(e.stats.dockY / 96)] ? true : false;
 }
-function cbLaunch(L, B, P, V)
+function cbLaunch(L, B, P, V, guns)
 {
    var t = L.count;
    // a few fast units to hunt miners
@@ -1135,7 +1500,8 @@ function cbLaunch(L, B, P, V)
          return undefined;
       }
    }
-   if(t < P.wave0 || cbGroups(B,"main")){ return undefined; }
+   var soon = t < P.wave0;
+   if(soon && !(P.early && t > P.early) || cbGroups(B,"main")){ return undefined; }
    var need = P.wave + min(P.grow * B.waves,9000);
    var val = cbSum(V.pool);
    var go = t > B.last + P.waveGap && (val >= need || t > B.last + P.waveGap * 3 && val > need * 0.6);
@@ -1143,9 +1509,22 @@ function cbLaunch(L, B, P, V)
    {
       // look before leaping: a good chance now is worth more than a big army later
       B.odds = 0;
-      var e = val > 2200 ? cbPick(L,B,P,V,V.pool,"main") : false;
-      if(e){ go = B.odds > P.odds * 1.6 && t > B.last + 500 || go && B.odds > P.odds || val > 13500; }
+      var e = val > (soon ? 2600 : 2200) ? cbPick(L,B,P,V,V.pool,"main") : false;
+      var shut = false;
+      if(e && !cbAllFly(V.pool))
+      {
+         var w = cbRoad(L,B,guns,e);
+         if(w.length)
+         {
+            B.odds = min(B.odds,cbStrength(V.pool,w) / cbStrength(w,V.pool));
+            shut = B.odds < 0.9;
+         }
+      }
+      if(shut){ B.shutT = t; }
+      if(e){ go = B.odds > P.odds * 1.6 && t > B.last + 500 || go && B.odds > P.odds || val > 13500 && !shut; }
    }
+   // before the first big attack only an open goal counts
+   if(soon){ go = B.odds > P.odds * 2.6; }
    if(!go){ return undefined; }
    // some of the slow foot soldiers stay behind as a garrison
    var l = new Array();
@@ -1200,6 +1579,13 @@ function cbState(G, L, s)
 {
    G.st = s;
    G.t = L.count;
+}
+// turrets do not come after anybody, so there is no hurry to fight them before there is enough for it
+function cbUphill(us, near)
+{
+   var i = near.length - 1;
+   while(i >= 0 && !near[i].isBuilding){ i--; }
+   return i >= 0 && !cbAllFly(us) && cbStrength(us,near) < cbStrength(near,us);
 }
 function cbGroup(L, B, P, V, G, us)
 {
@@ -1290,6 +1676,11 @@ function cbGroup(L, B, P, V, G, us)
    var close = tight >= us.length * 0.7;
    if(G.st == "march")
    {
+      if(P.hold && cbUphill(us,near))
+      {
+         cbState(G,L,"back");
+         return undefined;
+      }
       if(near.length)
       {
          // contact: a loose column pulls together first, a tight one goes straight in
@@ -1484,6 +1875,8 @@ function cbWing(L, B, P)
       var care = B.care ? B.care : 1;
       if(B.care && L.count > (B.wT ? B.wT : 0) + 1200){ bs = -99999; }
       var all = V.marks.concat(V.foes);
+      var guns = P.hold ? cbGuns(L,B) : new Array();
+      var from = cbCentre(ready);
       i = 0;
       while(i < all.length)
       {
@@ -1507,6 +1900,13 @@ function cbWing(L, B, P)
          if(e.stats.miner){ v *= 1.6; }
          if(k == "BB"){ v *= 1.7; }
          if(k == "BA"){ v = frac >= 1 ? 90000 : 1500 * frac; }
+         // the turrets under the way there and back
+         j = guns.length - 1;
+         while(j >= 0)
+         {
+            if(cbOver(guns[j],from.x,from.y,e.posX,e.posY) < 320){ aa += 4; }
+            j--;
+         }
          v -= min(ready.length,aa * 45 / 150) * 1300 * care;
          if(v > bs)
          {
@@ -1527,6 +1927,16 @@ function cbWing(L, B, P)
       }
    }
    cbStrikeThink(L,B,P,V);
+}
+// how close a straight flight passes by something
+function cbOver(o, x0, y0, x1, y1)
+{
+   var dx = x1 - x0;
+   var dy = y1 - y0;
+   var q = dx * dx + dy * dy;
+   var k = q ? ((o.posX - x0) * dx + (o.posY - y0) * dy) / q : 0;
+   k = limit(k,0,1);
+   return distance(o.posX,o.posY,x0 + dx * k,y0 + dy * k);
 }
 function cbStrikeThink(L, B, P, V)
 {
