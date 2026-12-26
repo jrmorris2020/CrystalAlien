@@ -15,10 +15,10 @@ cbLv = [
 // Things that cannot be had yet are in them on purpose: the look ahead stops at the fourth missing thing, so they keep the
 // money together for what comes before them
 cbPlans = [
-   ["BB1","UF4","BC1","UD3","UC1","BE1","UF5","BF1","--","UG2","UE1","UF2","UD4","BG1","UA2","UA5","BB3","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BB4","BD4","UC2","BH1"],
-   ["BB1","UF4","BC1","UD4","UC1","BE1","UF5","BF1","--","UG2","UE1","BG1","UA5","BB3","UE5","BD1","BB2","UC3","BD2","BB3","BB4","BD4","UC2","BH1"],
-   ["BB1","UF4","BC1","UD3","UC1","BE1","UA3","UF5","BF1","--","UA5","UG2","UE1","UD4","BG1","UC3","BB3","UE5","BD1","BB2","UC3","BD2","BB3","BB4","BD4","UC2","BH1"],
-   ["BB1","UF4","BC1","UD3","UC1","BE1","UF5","BF1","UG2","--","UG4","UD4","BG1","UC3","UE1","UA5","BB3","UC5","UE5","BD1","BB2","UC3","BD2","BB3","BB4","BD4","UC2","BH1"],
+   ["BB1","UF4","UF6","UD3","UC1","BC1","BE1","BF1","UG4","UD4","BG1","UC3","--","UE1","UA5","BB3","UC5","UE5","BD1","BB2","BD2","BB4","BD4","BH1"],
+   ["BB1","UF4","UF5","UD3","UC1","BC1","BE1","BF1","--","UD4","UG2","UE1","BG1","UA5","BB3","UE5","BD1","BB2","UC3","BD2","BB4","BD4","UC2","BH1"],
+   ["BB1","UF4","UF5","UD3","UC1","BC1","BE1","BF1","--","UA5","UG2","UE1","UD4","BG1","UC3","BB3","UE5","BD1","BB2","BD2","BB4","BD4","UC4","BH1"],
+   ["BB1","UF4","UF5","UD3","UC1","BC1","BE1","BF1","--","UG4","UD4","BG1","UC3","UE1","UA5","BB3","UC5","UE5","BD1","BB2","BD2","BB4","BD4","BH1"],
    // the slower, tower-minded builds of the lower levels
    ["BB1","UD2","BC1","UD3","BE1","UE2","UD4","BB2","BD1","BF1","UF1","BG1","BD2","BB3","UG2","BH1","BD4","BB4","BD6","BB5"],
    ["BB1","UD2","BC1","UD3","BF1","UG1","UD4","BB2","BD1","BE1","UG3","UF1","BG1","BD2","BB3","BH1","BD4","BB4","BD6","BB5"]
@@ -68,9 +68,7 @@ function cbBrainNew(L, side, lv, full)
    if(full)
    {
       B.yard = ccYardNew();
-      // the two higher levels leave out what does not suit the map
-      var w = lv > 1 && L.ccSkirmish ? ccMaps[L.level - 41].ways : false;
-      var pl = w ? w : cbLv[lv].plans;
+      var pl = cbLv[lv].plans;
       B.plan = pl[ccRnd(pl.length)];
    }
    L.ccB[side] = B;
@@ -603,6 +601,8 @@ function cbWant(L, B, P, C, spare)
    if(L.ccSuper && C.BH && B.lv > 0 && !C.UKwait && L.count - B.strikeT > (B.lv > 2 ? 1400 : B.lv > 1 ? 2100 : 3600) && ccCash(L,B.s) > (ram ? 1100 : 4200) && y.u.substr(0,2) != "UK"){ W.u = "UK"; }
    return W;
 }
+// how much it likes what, before it looks at the enemy. ClawTanks beat anything else for the same money
+cbTaste = {UF:16,UC:5,UE:5,UG:6,UA:9};
 // the next fighting unit: the most useful one the side can still add
 function cbNextUnit(L, B, P, C)
 {
@@ -625,7 +625,8 @@ function cbNextUnit(L, B, P, C)
    var tot = 1500 + foe.air + foe.armor + foe.foot;
    var a = foe.air / tot * P.counter;
    var m = foe.armor / tot * P.counter;
-   var w = {UF:10 + 6 * a + 4 * m,UC:5 + 6 * a + 2 * m,UE:5 - 4 * a,UG:6 + 3 * m - 2 * a,UA:9 - 5 * a};
+   var T = cbTaste;
+   var w = {UF:T.UF + 6 * a + 4 * m,UC:T.UC + 6 * a + 2 * m,UE:T.UE - 4 * a,UG:T.UG + 3 * m - 2 * a,UA:T.UA - 5 * a};
    var best = "";
    var bs = 0;
    for(var k in w)

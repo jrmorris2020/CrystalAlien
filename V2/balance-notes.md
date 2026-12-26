@@ -6,23 +6,23 @@ Measured on 25 and 26 December 2026 in a simulator that plays by the game's own 
 
 26 December 2026, PC and phone. It began with a clip from the owner: turrets round the crystals in the middle, each one a step nearer to the enemy, while the computer sends its units into them one by one.
 
-**How it was searched.** A simulated person plays skirmish against the computer. It is the computer's own commander at Hard with its building order, building places, army and engineers replaced, see `tools/test/tricks`. It played 34 ways made up by hand, and more than 4,000 that it invented itself, keeping what won. The numbers in the table are from 32 matches each: every map, both sides, Hard and Lunatic. For comparison, the same commander without a trick wins four to five matches in ten against Hard and one or two in ten against Lunatic.
+**How it was searched.** A simulated person plays skirmish against the computer. It is the computer's own commander at Hard with its building order, building places, army and engineers replaced, see `tools/test/tricks`. It played 34 ways made up by hand, and more than 6,000 that it invented itself, keeping what won. The numbers in the table are from 32 matches each: every map, both sides, Hard and Lunatic. For comparison, the same commander without a trick wins three to five matches in ten against Hard and about one in ten against Lunatic.
 
 | The person | Phone, before | Phone, now | PC, before | PC, now |
 |---|---|---|---|---|
-| walks turrets up to the enemy | 52% | 3% | 55% | 0% |
-| the same on maps 2 and 3 alone | 100% | 3% | 100% | 0% |
-| walks turrets up, with engineers behind them | 58% | 5% | 44% | 5% |
-| puts turrets round the crystals in the middle | 44% | 6% | 22% | 17% |
-| puts turrets on the crystals the enemy lives from | 48% | 3% | 36% | 9% |
+| walks turrets up to the enemy | 52% | 3% | 55% | 8% |
+| the same on maps 2 and 3 alone | 100% | 3% | 100% | 13% |
+| walks turrets up, with engineers behind them | 58% | 5% | 44% | 2% |
+| puts turrets round the crystals in the middle | 44% | 6% | 22% | 14% |
+| puts turrets on the crystals the enemy lives from | 48% | 3% | 36% | 16% |
 | puts all its money into growth first and attacks late | 56% | 8% | 70% | 28% |
-| keeps one scout (PC: two Trikes) dancing round the enemy base | 41% | 6% | 50% | 19% |
-| sends engineers into the enemy base as early as possible | 22% | 0% | 28% | 6% |
-| closes all roads with buildings and gets rich behind them | 19% | 0% | 6% | 2% |
-| sends cheap soldiers at once, no ClawTanks | 0% | 16% | 0% | 5% |
+| keeps one scout (PC: two Trikes) dancing round the enemy base | 41% | 6% | 50% | 22% |
+| sends engineers into the enemy base as early as possible | 22% | 0% | 28% | 3% |
+| closes all roads with buildings and gets rich behind them | 19% | 0% | 6% | 3% |
+| sends cheap soldiers at once, no ClawTanks | 0% | 16% | 0% | 3% |
 | all of them together | 21% | 4% | 18% | 6% |
 
-The best ways that were left at the end win 25 to 63% of fresh matches on the phone, depending on the map, and 14 to 39% on PC. They are ordinary mixed armies. On Easy and Normal nobody needs a trick: playing straight wins nearly every match.
+The best ways that were left at the end win 25 to 63% of fresh matches on the phone, depending on the map, and 33 to 54% on PC. They are ordinary mixed armies that lose about as much as they destroy. On Easy and Normal nobody needs a trick: playing straight wins nearly every match.
 
 **What was wrong**
 - Nothing outranges a turret, and a building could stand anywhere near another building of its side. So a base could walk.
@@ -36,7 +36,7 @@ The best ways that were left at the end win 25 to 63% of fresh matches on the ph
 - **Own ground** (`ccBeyond` in `match.as`): a building stands where it has at most 0.8 times as many steps to its own headquarters as to the enemy's. Drillers may go up to 1.25 times as far. Turrets have to stay within 0.6. With 0.8 for turrets as well, the aliens could cover 21 of the 25 crystals of map 4 from their own ground. The computer had nothing left to dig, and the three best ways found won 28 of 30 matches like that; with 0.6 they won 5 of 30. The squares turn red and the game says "Too close to the enemy".
 - An engineer gives a headquarters 1,500 health back.
 - A miner whose road is closed tries again for 14 seconds before it unloads where it stands.
-- New starting places where two equal commanders did not have about the same chance. Now the first place wins 38 to 58% on the phone's maps and 48 to 61% on the PC's.
+- New starting places where two equal commanders did not have about the same chance. Now the first place wins 38 to 58% on the phone's maps and 45 to 58% on the PC's.
 
 **The computer** (`brain.as`, what each skill does is in `cbLv`)
 - It knows the reach of every turret it has seen or been hit by. Units wait outside it, miners dig elsewhere, flyers go round it. It takes a turret down with everybody at once or leaves it alone.
@@ -44,7 +44,7 @@ The best ways that were left at the end win 25 to 63% of fresh matches on the ph
 - It attacks after about two minutes if it sees no defence.
 - When a bigger army stands near its base, or overruns it, defence comes before growth: turrets and fighters on the phone, fighters alone on PC, where a turret costs more and stands less (`cbAnswer`).
 - One or two intruders get a few units, not the army. Engineers and transports near its buildings are shot first.
-- Its way to play depends on the map. On the phone it starts with soldiers where the bases are close and with vehicles where they are far apart. On PC it leaves the slowest start out on the third map, whose bases are closest, and puts its factory in front there.
+- Its way to play depends on the map. On the phone it starts with soldiers where the bases are close and with vehicles where they are far apart. On PC it always starts with three miners and then five ClawTanks without a break, because that start beat all others: five ClawTanks after three and a half minutes had won 45 of 48 matches on the fourth map against its older starts. On the third map, whose bases are closest, it puts its factory in front.
 - Easy plays as before. Normal learned what is about turrets, single intruders and an overrun base, but not the early attack.
 
 **Tried and dropped:** miners that keep to their own half (the middle then belongs to the other side), a waiting place that is always nearer to home (it turned map 4 into 17:83), more than 15% extra income for Lunatic (hardly any difference).
