@@ -23,11 +23,15 @@ It starts from V1's phone version and shares no code with V1 or with the PC vers
 - **Headquarters** have 9,000 health (was 6,000). An engineer gives one back 1,500 of them, not everything.
 - **Own ground:** a building has to stand clearly nearer to its own headquarters than to the enemy's, at most 0.8 times as many steps away over the ground. Turrets stay further back, 0.6 times, so that their reach ends about half way. Only drillers may go a little past half way, up to 1.25 times. Further out the squares turn red: "Too close to the enemy". Without this rule a row of turrets walks up to any base, or shuts the enemy off from the crystals in the middle.
 - **Miners** unload at the headquarters. One that finds its road closed tries for a quarter of a minute before it unloads where it stands.
+- **A miner has a box.** Sent to a crystal it works in the three by three tiles round it and comes back there; when nothing in the box has grown, the box becomes five by five. A selected miner shows its box in yellow with hash marks. Several miners sent together get a box each. Before, a miner wandered up to sixteen tiles, often enough over to the enemy. The computer's miners follow the same rule, and all of them earn 7 to 60 percent more with it. Rules and drawing are in `miner.as`.
 - **Starting places** give two equal commanders about the same chance on every map.
 - **The computer** uses all of it by the same rules. On Hard and Lunatic it picks one of four ways to play that suit the map: soldiers first where the bases are close, vehicles first where they are far apart. It attacks after about two minutes if it sees no defence. It keeps its units and miners out of the reach of turrets until it is strong enough for them, opens a road closed by turrets with the superweapon, puts everything into turrets and fighters when its base is overrun, and leaves single scouts to a few units. `V2/balance-notes.md` has the tricks it was tested against.
 
 **Everywhere.**
-- A finished building in hand can go into the bin in the lower right corner: its whole price comes back. What is more than nine tenths done can no longer be cancelled (`ccLate` in `match.as`); before that all the money put into it comes back.
+- A finished building in hand can go into the bin in the lower right corner: its whole price comes back. What is more than three quarters done can no longer be cancelled, the superweapon included (`ccLate` in `match.as`); before that all the money put into it comes back.
+- **Blue ground:** while a building is in hand, everything the map shows in blue is a place where it may stand (`ccZone` in `site.as`). It asks the same rule as the building itself, so it is right for turrets, landing strips and drillers as well.
+- **ARMY key** in the lower right corner while nothing is selected: a tap selects the fighters on the screen, two taps those on the whole map, holding it only soldiers, engineers and jetpacks. Miners are never among them.
+- **Miners obey at once.** One that was mining when it is sent elsewhere drops what it does and goes. In the original it finished its bite first, and forgot half of the orders that came during one.
 - Pause sits in the top right corner. The deselect key shows in the lower right corner only while something is selected. Sell, repair and pause are half as big again.
 - Options and the pause menu have one slider for music and one for sound effects.
 - The build queue is switched on once for everybody; its toggle stays.
@@ -52,6 +56,8 @@ As in V1 (see the table in the main README), and:
 |---|---|
 | `extras.as` | Everything skirmish adds: numbers, what unlocks what, drillers, crates, sounds |
 | `match.as` | Orders, and where a building may stand (`ccCanPlace`, `ccBeyond`) |
+| `miner.as` | The miners' boxes: which crystals belong to whom, the next bite, the yellow picture |
+| `site.as`, `control.as` | The building in hand with its blue ground; the ARMY key and everything else fingers do on the map |
 | `skirmish.as` | Maps, starting places, first attack |
 | `brain.as` | The computer commander, with scouts, drillers and its ways to play (`cbPlansX`, `cbTaste`; `ccMaps` in `skirmish.as` says which suit a map). What each skill does is in `cbLv` |
 | `debug.as` | The debug mode |

@@ -373,6 +373,7 @@ def run(S,D,cc):
       }
       this.doSquads();
       this.ccRallyDraw();
+      ccBoxShow(this);
 ''')
     cut('_23','      if(_xmouse < SCREENX - this.parent.arena.viewWidth)\n      {\n         this.cursorState = "standard";\n      }\n      this.updateCursor','      this.updateCursor','')
     r('_23','      this.cursorMC._x = _xmouse;\n      this.cursorMC._y = _ymouse;\n','''      this.cursorMC._visible = this.advancedCursorState != false;
@@ -406,7 +407,7 @@ def run(S,D,cc):
     here=os.path.dirname(cc)
     fast(F,r,cut,here,'(TOUCHING || CCLINGER) && this.MC.hitTest(PX,PY,true)','{x:PX,y:PY}')
     debug(F,r,cut)
-    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','extras.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
+    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
     for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(tok(s))
 def sound(F,r):
     """Music and effects each on a clip of their own, so that each has its own volume."""
@@ -510,6 +511,10 @@ def core(F,r):
     # a miner that is sent somewhere goes at once and does not look for crystals of its own first (ccLeave in match.as)
     r('_18','         if(!this.target && !this.parent.stats.carrier)\n','         if(this.ccGo)\n         {\n            this.ccGo = false;\n            this.hesitate = 0;\n         }\n         else if(!this.target && !this.parent.stats.carrier)\n')
     r('_18','      if(this.stats.bait && this.feeding)\n','      if(this.stats.bait && this.feeding && !(this.npath && this.ccGo))\n')
+    # a skirmish miner keeps to its box (miner.as)
+    r('_18','      bait = bait && this.stats.bait;\n','      bait = bait && this.stats.bait;\n      if(bait && this.parent.ccBox)\n      {\n         ccGraze(this);\n         return undefined;\n      }\n')
+    r('_18','               this.voyage(this.lastFed.x,this.lastFed.y,false,false);\n','               if(this.parent.ccBox)\n               {\n                  ccGraze(this);\n               }\n               else\n               {\n                  this.voyage(this.lastFed.x,this.lastFed.y,false,false);\n               }\n')
+    r('_18','         if(this.parent.stats.boomerang)\n         {\n            this.returnHome();\n','         if(this.parent.ccBox && !this.feeding && !this.headingHome)\n         {\n            ccGraze(this);\n         }\n         if(this.parent.stats.boomerang)\n         {\n            this.returnHome();\n')
     # an engineer cannot take a headquarters in skirmish: it has to be destroyed
     r('_18','            if(this.target.team != this.parent.team)\n            {\n','            if(this.target.team != this.parent.team && this.parent.parent.ccSkirmish && this.target.stats.isHQ)\n            {\n               this.parent.target = false;\n               return true;\n            }\n            if(this.target.team != this.parent.team)\n            {\n')
     r('_23','               if(this.activeTarget.isBuilding)\n               {\n                  for(_loc2_ in this.selected)','               if(this.activeTarget.isBuilding && !(this.parent.ccSkirmish && this.activeTarget.stats.isHQ))\n               {\n                  for(_loc2_ in this.selected)')

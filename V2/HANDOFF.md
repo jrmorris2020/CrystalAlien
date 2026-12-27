@@ -12,7 +12,7 @@
 
 Both phone versions are the same game: one build, packed twice. `V2/pc` has not started. The phone is an iPhone 12 on iOS 15.6.1.
 
-**Newest change, phone only:** a bin for unwanted buildings, no cancelling past 90%, Lunatic explores like everyone else, and a debug mode for testing (code `beeblebrox`, see `V2/mobile/README.md`). Also repaired: the deselect key that the browser version never showed, the wipe over a build icon after its first run, troops that went on leaning after a turn, a failure sound that was heard when a building was picked up. PC has none of this yet.
+**Newest change, phone only:** a bin for unwanted buildings, no cancelling past 75%, Lunatic explores like everyone else, and a debug mode for testing (code `beeblebrox`, see `V2/mobile/README.md`). Also repaired: the deselect key that the browser version never showed, the wipe over a build icon after its first run, troops that went on leaning after a turn, a failure sound that was heard when a building was picked up. PC has none of this yet.
 
 **The change before, both versions:** cheap ways to win a skirmish, above all turrets walked up to the enemy or round the crystals in the middle, no longer work. New building borders, starting places and a smarter computer; `V2/balance-notes.md` says what was found and how. The rules live twice, in `V1/pc/src` and in `V2/mobile/src`, because the versions share no code.
 

@@ -1,5 +1,6 @@
 // Route finding with the original's rules: 10 a step, 14 a diagonal, straight-line distance as the guess, at most 200 tiles
-// looked at (30 for a miner sniffing for crystals), and the nearest tile reached when there is no way through.
+// looked at (30 for a miner sniffing for crystals), and the nearest tile reached when there is no way through. In a skirmish the
+// whole map may be looked at: with 200 tiles one long way in ten on map 1 ended in front of a mountain.
 // The original sorted its whole list again for every tile it looked at, which could stop the game for a tenth of a second
 // per unit. Here the tiles wait in one queue per cost, first come first served. Nine routes in ten come out the same,
 // the rest are just as long, and the order no longer depends on how a player sorts.
@@ -23,7 +24,7 @@ function PathFinder(parent, map, baits)
       var T = new Array();
       var Q = new Object();
       var E = new Object();
-      var left = bait ? 30 : 200;
+      var left = bait ? 30 : ccSkOn ? 5000 : 200;
       var h = 0;
       if(!bait){ h = ((sx > ex ? sx - ex : ex - sx) + (sy > ey ? sy - ey : ey - sy)) * 10; }
       var first = {x:sx,y:sy,g:0,h:h,p:{}};

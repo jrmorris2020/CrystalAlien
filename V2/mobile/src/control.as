@@ -1,5 +1,6 @@
    this.ccArmed = false;
    this.ccArmyT = 0;
+   this.ccBoxS = "";
    this.doConfirmedPress = function()
    {
       if(this.selected.length && !this.selected[0].isUnit)

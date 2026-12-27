@@ -103,11 +103,16 @@ function ccExec(L, o)
          us[i].target = false;
          i++;
       }
+      if(ccSkOn){ ccBoxes(L,us,Math.ceil(o.x / 96),Math.ceil(o.y / 96)); }
       i = 0;
       while(i < us.length)
       {
          if(me){ us[i].ordered = true; }
-         us[i].nav.voyage(o.x,o.y,me);
+         var b = us[i].ccBox;
+         if(b){ us[i].nav.voyage((b.x - 0.5) * 96,(b.y - 0.5) * 96,me); }
+         else { us[i].nav.voyage(o.x,o.y,me); }
+         // somebody is on that crystal already, or it has not grown: another one of the box
+         if(b && (L.arena.tiles[b.x][b.y] || !(L.arena.baits[b.x][b.y] > ccRipe))){ ccGraze(us[i].nav); }
          if(me || ccSkOn){ ccLeave(us[i]); }
          i++;
       }
