@@ -226,7 +226,8 @@
          else { p.shadow.gotoAndStop(sh); }
       }
       p.shadow._alpha = 50;
-      p.health._y = - Math.round(s.height * this.parent.arena.tileSize2 * 0.5);
+      // at the upper edge of the map the bar moves down onto the building, or it would be cut off
+      p.health._y = max(- Math.round(s.height * this.parent.arena.tileSize2 * 0.5),14 - Math.round(this.posY / 2));
       p.health._xscale = min(500,s.maxHealth * 5);
       p.health._alpha = 50;
       p.title._y = p.health._y + 14;
@@ -353,7 +354,7 @@
          }
          if(hv)
          {
-            var hy = - Math.round(s.altitude + s.size2 + 20);
+            var hy = max(- Math.round(s.altitude + s.size2 + 20),14 - Math.round(this.posY / 2));
             if(hy != this.ccHy)
             {
                this.ccHy = hy;
