@@ -34,9 +34,9 @@ function ccBoxNew(L, side, x, y, taken)
       var ty = l[i].y;
       var d = Math.max(Math.abs(tx - x),Math.abs(ty - y));
       i--;
-      if(d < 8 && D[tx][ty])
+      if(d < 6 && D[tx][ty])
       {
-         var v = - d * 0.7;
+         var v = - d;
          var k = 0;
          while(k < 9)
          {

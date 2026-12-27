@@ -149,6 +149,8 @@
       var all = !foot && getTimer() < this.ccArmyT;
       var n = this.ccMuster(foot,all);
       if(!n && !all){ n = this.ccMuster(foot,true); }
+      // no fighters left at all: the engineers
+      if(!n && !foot){ n = this.ccMuster(true,true); }
       this.ccArmyT = foot || all ? 0 : getTimer() + 500;
       L.parent.sfx.play(n ? "INT_cursor_select" : "INT_invalid");
       if(!(CC.arm > 2) && L.parent.team)
@@ -436,7 +438,9 @@
       var i = 0;
       while(i < u.length)
       {
-         if(u[i].active && u[i].friend && u[i].stats.miner && !u[i].nav.feeding && !u[i].nav.headingHome && u[i].nav.path.length <= 1 && !u[i].nav.npath)
+         var n = u[i].nav;
+         // one fresh from the headquarters thinks it is on its way, but stands
+         if(u[i].active && u[i].friend && u[i].stats.miner && !n.npath && !n.progress && !(n.path.length > 1) && (!n.lastFed || n.still > 60 || !n.feeding && !n.headingHome))
          {
             this.resetSelected();
             u[i].selected = true;

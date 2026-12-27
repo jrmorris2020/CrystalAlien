@@ -435,7 +435,7 @@ function ccFighters(L)
    var i = l.length - 1;
    while(i > -1)
    {
-      if(l[i].friend && l[i].active && l[i].stats.weapon && !l[i].stats.pickup){ return true; }
+      if(l[i].friend && l[i].active && (l[i].stats.weapon && !l[i].stats.pickup || l[i].type.substr(0,2) == "UB")){ return true; }
       i--;
    }
    return false;

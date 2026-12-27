@@ -3,9 +3,9 @@
 // ways: what the computer picks from on Hard and Lunatic (cbPlansX), by how far it is to the enemy
 ccMaps = [
    {m:10,good:[5,23],evil:[26,7],grow:0.02,see:7,ways:[0,1,2,3]},
-   {m:7,good:[5,25],evil:[18,10],grow:0.07,see:9,ways:[8,10,11,12]},
-   {m:3,good:[6,6],evil:[18,9],grow:0.1,see:7,ways:[6,10,11,12]},
-   {m:5,good:[3,7],evil:[19,3],grow:0.1,see:9,ways:[6,7,8,9]}
+   {m:7,good:[5,27],evil:[18,10],grow:0.07,see:9,ways:[8,10,11,12]},
+   {m:3,good:[6,6],evil:[17,9],grow:0.1,see:7,ways:[6,10,11,12]},
+   {m:5,good:[3,7],evil:[18,4],grow:0.1,see:9,ways:[6,7,8,9]}
 ];
 // a headquarters six times as tough as in the missions, so one lucky strike or one lost battle does not end a match
 ccSkHQ = 6;
