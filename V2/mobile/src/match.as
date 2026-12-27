@@ -108,6 +108,7 @@ function ccExec(L, o)
       {
          if(me){ us[i].ordered = true; }
          us[i].nav.voyage(o.x,o.y,me);
+         if(me || ccSkOn){ ccLeave(us[i]); }
          i++;
       }
       i = 0;
@@ -140,6 +141,7 @@ function ccExec(L, o)
          ccWake(us[i],me);
          us[i].target = false;
          us[i].nav.returnHome();
+         if(me || ccSkOn){ ccLeave(us[i]); }
          i++;
       }
    }
@@ -204,6 +206,15 @@ function ccExec(L, o)
       if(me){ L.construction.ccDoUnbuild(L.construction.shortcuts[o.n]); }
       else { ccYardStop(L,o.s,L.ccB[o.s].yard,o.n); }
    }
+}
+// a miner that is told to go drops its work and goes. The original let it finish its bite and then think for up to a second; sent
+// to other crystals, it looked round for the nearest ones after that bite and forgot where it had been told to go
+function ccLeave(u)
+{
+   var n = u.nav;
+   if(!u.stats.miner || !n.npath){ return undefined; }
+   if(n.currentX == n.nextX && n.currentY == n.nextY){ n.progress = 0; }
+   n.ccGo = true;
 }
 function ccExecPlace(L, o, me)
 {
@@ -300,7 +311,8 @@ function ccMay(L, side, type)
 }
 // footprint of a building relative to the tile it is placed on: x offset, y offset, width, height
 ccFoot = {BA:[0,-2,2,4],BB:[0,0,1,2],BC:[0,0,2,2],BD:[0,0,1,2],BE:[0,-1,2,3],BF:[0,-1,2,3],BG:[0,0,1,2],BH:[0,0,1,2],BI:[-1,-1,4,3],BK:[0,-2,2,4],BL:[0,-1,2,3]};
-function ccCanPlace(L, side, type, x, y)
+// past: troops in the way do not count, they will be gone in a moment (the colours on the map, site.as)
+function ccCanPlace(L, side, type, x, y, past)
 {
    var f = ccFoot[type.substr(0,2)];
    var a = L.arena;
@@ -324,7 +336,7 @@ function ccCanPlace(L, side, type, x, y)
          {
             if(!a.baits[i][j] || typeof v == "object" || a.tiles[i][j]){ return false; }
          }
-         else if(v){ return false; }
+         else if(v && !(past && v.isUnit && !v.stats.pickup)){ return false; }
          j++;
       }
       i++;
@@ -430,9 +442,9 @@ function ccYardStart(L, y, type)
       y.uDone = false;
    }
 }
-// more than nine tenths done is too late to call off, for both sides: until then it is a change of mind, after that a trick to
-// keep the enemy guessing. A finished building can still be scrapped
-ccLate = 0.9;
+// more than three quarters done is too late to call off, for both sides and the superweapon too: until then it is a change of
+// mind, after that a trick to keep the enemy guessing. A finished building can still be scrapped
+ccLate = 0.75;
 function ccTooLate(p, st){ return p > st.constructionTime * ccLate; }
 // taken back, with the money that has gone into it so far, as in the player's sidebar
 function ccYardStop(L, side, y, type)

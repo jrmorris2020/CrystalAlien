@@ -1,3 +1,5 @@
+   this.ccArmed = false;
+   this.ccArmyT = 0;
    this.doConfirmedPress = function()
    {
       if(this.selected.length && !this.selected[0].isUnit)
@@ -133,7 +135,47 @@
       if(d.length){ return d; }
       if(x < 774){ return ""; }
       if(y < 68){ return "pause"; }
-      return y > 318 && (this.selected.length || this.advancedCursorState) ? "clear" : "";
+      if(y <= 318){ return ""; }
+      // the army's key stays for a moment after a tap, so that it can be tapped twice
+      if(this.ccArmed && (getTimer() < this.ccArmyT || !this.selected.length && !this.advancedCursorState)){ return "army"; }
+      return this.selected.length || this.advancedCursorState ? "clear" : "";
+   };
+   // The army's key: every fighter on the screen, with a second tap every one on the map, held down only those on foot, engineers
+   // with them. Miners are never among them. If there is nobody on the screen, the first tap looks further
+   this.ccArmy = function(foot)
+   {
+      var L = this.parent;
+      var all = !foot && getTimer() < this.ccArmyT;
+      var n = this.ccMuster(foot,all);
+      if(!n && !all){ n = this.ccMuster(foot,true); }
+      this.ccArmyT = foot || all ? 0 : getTimer() + 500;
+      L.parent.sfx.play(n ? "INT_cursor_select" : "INT_invalid");
+      if(!(CC.arm > 2) && L.parent.team)
+      {
+         CC.arm = CC.arm ? CC.arm + 1 : 1;
+         L.parent.hud.showMessage(dialogue("int_cc_army"));
+      }
+   };
+   this.ccMuster = function(foot, all)
+   {
+      var l = this.parent.units;
+      var a = this.parent.arena;
+      var n = 0;
+      var i = 0;
+      this.resetSelected();
+      while(i < l.length)
+      {
+         var u = l[i];
+         var k = u.type.substr(0,2);
+         i++;
+         if(u.active && u.friend && !(u.posX < 0) && !u.stats.miner && !u.stats.pickup && (foot ? k == "UA" || k == "UB" || k == "UC" : u.stats.weapon) && (all || a.onDisplay(u)))
+         {
+            u.selected = true;
+            n++;
+         }
+      }
+      if(n){ this.updateSelected(); }
+      return n;
    };
    // the bin in the corner, for a building in hand that is not wanted after all
    this.ccBin = function(x, y)
@@ -149,6 +191,7 @@
       if(ccG.k.length)
       {
          ccG.m = "key";
+         if(ccG.k == "army" && getTimer() < this.ccArmyT){ this.ccArmyT = getTimer() + 500; }
          return undefined;
       }
       if(x < @VX@)
@@ -256,6 +299,7 @@
          {
             if(g.k == "pause"){ ccPause(); }
             else if(g.k == "clear"){ this.ccLetGo(); }
+            else if(g.k == "army"){ this.ccArmy(false); }
             else { ccDbPress(this.parent,g.k); }
          }
          return undefined;
@@ -326,6 +370,12 @@
    };
    this.ccHold = function(x, y)
    {
+      if(ccG.m == "key" && ccG.k == "army")
+      {
+         ccG = {m:"none"};
+         this.ccArmy(true);
+         return undefined;
+      }
       if(ccG.m == "col" && !ccG.sc && this.ccReady(ccG.o))
       {
          // pressing a finished building picks it up. It used to cancel it, which is no way to treat a hesitating finger

@@ -15,6 +15,7 @@ function BuildingSite(parent, type, free)
    this.px = -999;
    this.py = -999;
    this.age = 0;
+   this.turns = 0;
    this.fits = function(L, side, x, y)
    {
       return this.free ? ccDbFits(L,this.type,x,y) : ccCanPlace(L,side,this.type,x,y);
@@ -26,6 +27,8 @@ function BuildingSite(parent, type, free)
       var t = c.tilePos;
       var mx = c.posX;
       var my = c.posY / 2;
+      if(!this.free && !(this.turns % 46)){ ccZone(this); }
+      this.turns++;
       this.age++;
       if(Math.abs(mx - this.px) + Math.abs(my - this.py) < 12 && this.age < 6)
       {
@@ -173,10 +176,87 @@ function BuildingSite(parent, type, free)
    this.destroy = function(success)
    {
       this.MC.removeMovieClip();
+      this.arena.ccZoneMC._visible = false;
       if(!success)
       {
          if(!this.free){ this.parent.ccReturn(this.type); }
          this.parent.parent.parent.sfx.play("INT_invalid");
       }
    };
+}
+// Where the building in hand may go, in blue over the whole map, so nobody has to feel for the border: a small picture with a
+// block for every tile, laid on the ground under the troops. Made when it is picked up and again every two seconds, one for a battle
+function ccZone(S)
+{
+   var L = S.parent.parent;
+   var a = S.arena;
+   var f = S.foot;
+   var side = L.parent.team;
+   var b = a.ccZoneB;
+   if(!b)
+   {
+      b = new flash.display.BitmapData(a.cols * 16,a.rows * 8,true,0);
+      a.ccZoneB = b;
+      a.ccZoneMC = a.MC.createEmptyMovieClip("sitezone",-1);
+      a.ccZoneMC.attachBitmap(b,1,"never",false);
+      a.ccZoneMC._xscale = a.ccZoneMC._yscale = a.tileSize / 16 * 100;
+   }
+   // every tile that such a building would cover somewhere
+   var on = new Array();
+   var x = 0;
+   var y;
+   var i;
+   var j;
+   while(x <= a.cols + 1)
+   {
+      on[x] = new Array();
+      x++;
+   }
+   x = 1;
+   while(x <= a.cols)
+   {
+      y = 1;
+      while(y <= a.rows)
+      {
+         if(ccCanPlace(L,side,S.type,x,y,true))
+         {
+            i = x + f[0];
+            while(i < x + f[0] + f[2])
+            {
+               j = y + f[1];
+               while(j < y + f[1] + f[3])
+               {
+                  on[i][j] = true;
+                  j++;
+               }
+               i++;
+            }
+         }
+         y++;
+      }
+      x++;
+   }
+   // squares with the ground showing between them, and a bright line where the ground ends
+   b.fillRect(b.rectangle,0);
+   x = 1;
+   while(x <= a.cols)
+   {
+      y = 1;
+      while(y <= a.rows)
+      {
+         if(on[x][y])
+         {
+            i = (x - 1) * 16;
+            j = (y - 1) * 8;
+            b.fillRect(new flash.geom.Rectangle(i,j,15,7),0x8A0F7BFF);
+            if(!on[x - 1][y]){ b.fillRect(new flash.geom.Rectangle(i,j,1,8),0xE6A8E4FF); }
+            if(!on[x + 1][y]){ b.fillRect(new flash.geom.Rectangle(i + 15,j,1,8),0xE6A8E4FF); }
+            if(!on[x][y - 1]){ b.fillRect(new flash.geom.Rectangle(i,j,16,1),0xE6A8E4FF); }
+            if(!on[x][y + 1]){ b.fillRect(new flash.geom.Rectangle(i,j + 7,16,1),0xE6A8E4FF); }
+         }
+         y++;
+      }
+      x++;
+   }
+   a.ccZoneMC._visible = true;
 }

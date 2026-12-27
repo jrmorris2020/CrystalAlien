@@ -137,6 +137,17 @@ def bin_(x,y):
 def slots(c,x,y):
     for d in(-4.2,0,4.2): c.move_to(x+d,y-2.6);c.line_to(x+d*.86,y+9.4)
     c.set_source_rgb(0,0,0);c.set_line_width(1.7);c.set_line_cap(C.LINE_CAP_ROUND);c.stroke()
+def trooper(x,y,k):
+    """head and shoulders"""
+    def p(c):
+        c.save();c.translate(x,y);c.scale(k,k);c.new_sub_path();c.arc(0,-6.4,4.7,0,2*math.pi);c.close_path()
+        c.new_sub_path();c.move_to(-8.2,9);c.line_to(-8.2,4.4);c.curve_to(-8.2,.8,-5.8,-.2,-3.6,-.2);c.line_to(3.6,-.2);c.curve_to(5.8,-.2,8.2,.8,8.2,4.4);c.line_to(8.2,9);c.close_path();c.restore()
+    return p
+def army(side):
+    """the key that selects the army: three of them, the front one over the others"""
+    s,c=surf(66,60);cut(c,8,4,51,46,6);c.set_source_rgba(0,0,0,.35);c.fill();key(c,7,2,51,46,6,SIDE[side])
+    for x in(22.2,42.8): sign(c,trooper(x,23.4,.92),1.2)
+    sign(c,trooper(32.5,26.4,1.16),1.2);word(c,'ARMY',32.5,56.5,10.4);save('hud_army_'+side,s)
 def lit(name,w,h,k):
     """what lies over a key while it is in use"""
     s,c=surf(w,h)
@@ -160,7 +171,7 @@ if __name__=='__main__':
     if '--more' not in sys.argv:
         for k in SIDE: panel(k);buttons(k)
         slider()
-    for k in SIDE: more(k)
+    for k in SIDE: more(k);army(k)
     lit('hud_key',51,46,6)
     o=Image.new('RGB',(2060,470),(176,96,56));y=6
     for k in SIDE:

@@ -412,6 +412,11 @@ function ccKeysNew(H)
    a._x = 778;
    a._y = 332;
    a._visible = false;
+   a = m.attachMovie("cc_army_" + t,"army",5);
+   a._x = 783;
+   a._y = 332;
+   a._visible = false;
+   H.ccKc = 0;
    if(TESTMODE){ ccDbBar(H,m,t); }
    a = m.attachMovie("cc_key","scraplit",4);
    a._x = 785;
@@ -422,16 +427,31 @@ function ccKeysNew(H)
    a._visible = false;
    H.ccKs = m;
 }
+// is there anybody to select with the army's key?
+function ccFighters(L)
+{
+   var l = L.units;
+   var i = l.length - 1;
+   while(i > -1)
+   {
+      if(l[i].friend && l[i].active && l[i].stats.weapon && !l[i].stats.pickup){ return true; }
+      i--;
+   }
+   return false;
+}
 function ccKeysRun(H, L, am)
 {
    var hand = L.construction.buildingSite ? 1 : 0;
-   var s = (L.control.selected.length || am) && !hand ? 1 : hand ? L.control.ccBin(PX,PY) ? 3 : 2 : 0;
+   var C = L.control;
+   if(!(L.count % 10)){ C.ccArmed = !L.training && ccFighters(L); }
+   var s = hand ? C.ccBin(PX,PY) ? 3 : 2 : C.ccArmed && getTimer() < C.ccArmyT ? 4 : C.selected.length || am ? 1 : C.ccArmed ? 4 : 0;
    if(s != H.ccKc)
    {
       H.ccKc = s;
       H.ccKs.letgo._visible = s == 1;
-      H.ccKs.scrap._visible = s > 1;
+      H.ccKs.scrap._visible = s == 2 || s == 3;
       H.ccKs.scraplit._visible = s == 3;
+      H.ccKs.army._visible = s == 4;
    }
    if(TESTMODE){ ccDbText(H,L); }
    var w = L.ccStop ? 1 : 0;
