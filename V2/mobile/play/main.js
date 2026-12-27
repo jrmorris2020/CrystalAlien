@@ -17,12 +17,14 @@ addEventListener('resize',()=>{layout();draw()});addEventListener('orientationch
 // ---- loading ----
 async function load(url,show){const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);const all=+r.headers.get('x-size')||SIZE[url]||0;if(!r.body||!r.body.getReader)return r.arrayBuffer();
  const g=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await g.read();if(done)break;parts.push(value);n+=value.length;if(all)show(Math.min(1,n/all))}const o=new Uint8Array(n);let p=0;for(const x of parts){o.set(x,p);p+=x.length}return o.buffer}
-const SIZE={'game.bin':/*GAME*/6554809,'fine.bin':/*FINE*/10110108},bar=s=>f=>{$(s+' i').style.width=Math.round(f*100)+'%'};
-const wantsFine=()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('cac:')){const d=JSON.parse(localStorage.getItem(k));if(d&&d.cc&&d.cc.hd)return true}}}catch(e){}return false};
-let fine=false,asking=false;
-// the upscaled pictures come when they are first switched on; the game waits for them
-async function getFine(show){if(fine||asking)return;asking=true;try{const b=await load('fine.bin',show);P.fine(b);fine=true;P.dirty=true}catch(e){P.fail('upscaled pictures',e);const r=P.root;if(r&&r.CC){r.CC.hd=false;r.cfArtSet(false);P.flush()}P.want=false;P.dirty=true}asking=false}
-(async()=>{layout();try{const b=await load('game.bin',bar('#bar'));P.boot(b);if(wantsFine())await getFine(bar('#bar'));
+const SIZE={'game.bin':/*GAME*/6554809,'fine.bin':/*FINE*/10110108,'retro.bin':/*RETRO*/0},bar=s=>f=>{$(s+' i').style.width=Math.round(f*100)+'%'};
+const wants=()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('cac:')){const d=JSON.parse(localStorage.getItem(k));if(d&&d.cc&&(d.cc.px||d.cc.hd))return d.cc.px?'retro':'fine'}}}catch(e){}return ''};
+const have={};let asking=false;
+// 0: the original's pictures, 1: the upscaled ones, 2: 16-bit. Only this player can do the last; it draws other pictures by itself
+P.host.ccArt=k=>{P.retro=k===2;P.dirty=true;return 1};
+// the other two sets come when they are first switched on; the game waits for them
+async function getSet(set,show){if(have[set]||asking)return;asking=true;try{const b=await load(set+'.bin',show);P.more(set,b);have[set]=true;P.dirty=true}catch(e){P.fail('pictures: '+set,e);P.retro=false;const r=P.root;if(r&&r.CC){r.CC.hd=r.CC.px=false;r.cfArtSet(false);P.flush()}P.want=false;P.dirty=true}asking=false}
+(async()=>{layout();try{const b=await load('game.bin',bar('#bar'));P.boot(b);const set=wants();if(set)await getSet(set,bar('#bar'));
   // the pictures the first screens need, so that nothing pops up late
   layout();cover.className='ready';
   note.textContent=crashed?'The game stopped by itself last time. It now draws with less memory.':navigator.standalone||matchMedia('(display-mode: standalone)').matches?'':/iPhone|iPod/.test(navigator.userAgent)?'For full screen: Share, then Add to Home Screen':''}
@@ -37,7 +39,7 @@ function wake(){const a=P.audio();if(a&&a.state!=='running'&&a.resume)a.resume()
 
 // ---- clock ----
 let last=0,acc=0;
-function draw(){if(!on)return;const m=P.draw();if(P.want){$('#wait').style.display='flex';P.want=false;getFine(bar('#bar2')).then(()=>{$('#wait').style.display='none'})}return m}
+function draw(){if(!on)return;const m=P.draw();if(P.want){const set=P.want;$('#wait').style.display='flex';P.want=false;getSet(set,bar('#bar2')).then(()=>{$('#wait').style.display='none'})}return m}
 function loop(t){requestAnimationFrame(loop);if(!on||P.paused){last=t;return}const d=Math.min(250,t-last);last=t;acc+=d;const step=1000/P.rate;let n=0;
  if(asking){acc=0;return}
  while(acc>=step){acc-=step;if(!stall&&n<2){P.frame();n++}}

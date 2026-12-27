@@ -34,6 +34,7 @@ It starts from V1's phone version and shares no code with V1 or with the PC vers
 - **Miners obey at once.** One that was mining when it is sent elsewhere drops what it does and goes. In the original it finished its bite first, and forgot half of the orders that came during one.
 - Pause sits in the top right corner. The deselect key shows in the lower right corner only while something is selected. Sell, repair and pause are half as big again.
 - Options and the pause menu have one slider for music and one for sound effects.
+- **IMAGES has three settings:** ORIGINAL, UPSCALED and 16-BIT. 16-BIT shows every picture as a console of the early nineties would have: half the dots, 15 colours for each unit and building. Only the browser version has it, because its player draws other pictures in place of the game's own; the file for FlashArch keeps the first two.
 - The build queue is switched on once for everybody; its toggle stays.
 
 `V2/balance-notes.md` has the measurements behind the numbers.
@@ -76,7 +77,7 @@ Build it with `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py`, the
 | `stage.js` | Clips and timelines, drawing, filters, sound, the built-in classes the scripts use, touches |
 | `main.js`, `index.html` | The page: loading, fingers, sleep and waking, saving |
 | `sw.js` | Keeps the game on the phone, so that it starts without a connection |
-| `game.bin`, `fine.bin` | Made by `src/web.py`: the game, and the upscaled pictures, which load when they are first switched on |
+| `game.bin`, `fine.bin`, `retro.bin` | Made by `src/web.py`: the game, and the upscaled and the 16-bit pictures (`src/retro.py`), which load when they are first switched on |
 
 - **Fingers:** as in FlashArch, and two fingers move the map and pinch to zoom.
 - **Same rules:** four skirmishes of 9,000 turns and 30 of the 31 missions gave exactly the same result as the simulator, which matches the game in Ruffle. The other mission, Commander, sets some things up by chance.

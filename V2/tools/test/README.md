@@ -3,7 +3,7 @@
 Build a test copy first; it has the hooks from `V2/mobile/src/hooks.as`:
 
     FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py /tmp/t/test.swf
-    python3 V2/mobile/src/web.py /tmp/t/test.swf /tmp/t      # game.bin and fine.bin of the test copy
+    python3 V2/mobile/src/web.py /tmp/t/test.swf /tmp/t      # game.bin, fine.bin and retro.bin of the test copy
     python3 V2/tools/test/gen.py                              # the rules for the simulator, into /tmp/sim
     cd V2/tools/test && npm install && npx playwright install webkit
 

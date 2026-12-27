@@ -21,6 +21,7 @@ function ccInit()
       CC.queue = true;
    }
    _global.ccHD = CC.hd == true;
+   if(CC.px && !ccArt(2)){ CC.px = false; }
    ccUnlock(1);
    ccUnlock(11);
    var i = 1;
@@ -469,13 +470,24 @@ function ccKeysRun(H, L, am)
    }
 }
 function ccOnOff(v){ return v ? "ON" : "OFF"; }
+// tells the browser player which pictures to draw: 0 the original's, 1 upscaled, 2 16-bit. FlashArch does not know the call and has
+// only the first two
+function ccArt(k){ return flash.external.ExternalInterface.call("ccArt",k) == 1; }
+function ccArtNext()
+{
+   var k = CC.px ? 0 : CC.hd ? 2 : 1;
+   if(!ccArt(k) && k == 2){ k = 0; }
+   CC.hd = k == 1;
+   CC.px = k == 2;
+   cfArtSet(CC.hd);
+}
 // the films start their music here, so that it follows the music slider
 function ccFilm(n){ panel.sfx.play("music_movies_start" + n); }
 function ccSnd(n, o){ var s = CC.snd ? n : o; if(s){ panel.sfx.play(s); } }
 function ccToggle(k, b)
 {
    if(k.substr(0,5) == "cheat"){ panel[k] = !panel[k]; }
-   else if(k == "hd"){ CC.hd = !CC.hd; cfArtSet(CC.hd); }
+   else if(k == "hd"){ ccArtNext(); }
    else if(k == "diff"){ CC.diff = (CC.diff + 1) % 4; }
    else if(k == "speed"){ CC.speed = (CC.speed + 1) % 3; }
    else { CC[k] = !CC[k]; }
@@ -487,7 +499,7 @@ function ccLabel(k)
 {
    if(k == "diff"){ return "SKILL: " + ccDiffs[CC.diff]; }
    if(k == "speed"){ return "SPEED: " + ccSpeedNames[CC.speed]; }
-   if(k == "hd"){ return "IMAGES: " + (CC.hd ? "UPSCALED" : "ORIGINAL"); }
+   if(k == "hd"){ return "IMAGES: " + (CC.px ? "16-BIT" : CC.hd ? "UPSCALED" : "ORIGINAL"); }
    if(k == "queue"){ return "BUILD QUEUE: " + ccOnOff(CC.queue); }
    if(k == "snd"){ return "NEW SOUNDS: " + ccOnOff(CC.snd); }
    if(k == "rally"){ return "RALLY POINTS: " + ccOnOff(CC.rally); }
