@@ -82,7 +82,7 @@ class Adder:
                 P=A.parts(tt,p)
                 if P['d']==27: o+=A.raw(28,u16(27));P['c']=s.clip(s.place(1,P['c'])+s.place(2,evil)+A.raw(1,b''),1);o+=A.join(P);continue
             o+=A.raw(tt,p)
-        assert fr==3;s.L[n]=(39,o);names=['pause_good','pause_evil','clear_good','clear_evil','lit','groove','fill','knob']
+        assert fr==3;s.L[n]=(39,o);names=['pause_good','pause_evil','clear_good','clear_evil','lit','groove','fill','knob','bin_good','bin_evil','key']+[k+t for k in('prev','wand','swap','next') for t in('_good','_evil')]
         ids=[s.clip(s.place(1,s.shape(s.png('hud_'+k),'hud_'+k))+A.raw(1,b''),1) for k in names];s.names=['cc_'+k for k in names];s.tags.append((56,u16(len(ids))+b''.join(u16(i)+k.encode()+b'\0' for i,k in zip(ids,s.names))))
     def finish(s):
         """the new definitions go in front of the first clip that uses them"""

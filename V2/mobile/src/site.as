@@ -1,17 +1,24 @@
 // A building in hand, looking for its place: green tiles where it can stand, red ones where it cannot.
 // The tiles are made once and moved, and nothing is worked out again before the pointer has moved a little.
-function BuildingSite(parent, type)
+// free: put down by the debug mode, for nothing and anywhere, troops too (debug.as)
+function BuildingSite(parent, type, free)
 {
    this.parent = parent;
    this.type = type;
    this.tilePos = {x:0,y:0};
    this.valid = false;
-   this.stats = new BuildingStats(this);
+   this.free = free ? true : false;
+   this.stats = this.free ? parent.shortcuts[type] : new BuildingStats(this);
+   this.foot = this.stats.isUnit ? [0,0,1,1] : ccFoot[type.substr(0,2)];
    this.arena = this.parent.parent.arena;
    this.parent.parent.control.resetSelected();
    this.px = -999;
    this.py = -999;
    this.age = 0;
+   this.fits = function(L, side, x, y)
+   {
+      return this.free ? ccDbFits(L,this.type,x,y) : ccCanPlace(L,side,this.type,x,y);
+   };
    this.handle = function()
    {
       var L = this.parent.parent;
@@ -30,7 +37,7 @@ function BuildingSite(parent, type)
       var x = t.x;
       var y = t.y;
       var side = L.parent.team;
-      this.valid = ccCanPlace(L,side,this.type,x,y);
+      this.valid = this.fits(L,side,x,y);
       if(!this.valid && @SNAP@)
       {
          // a finger is not that exact: the closest place where it fits counts, up to @SNAP@ points of the map away.
@@ -47,7 +54,7 @@ function BuildingSite(parent, type)
                var dy = (t.y + j - 0.5) * ts / 2 - my;
                var d = dx * dx + dy * dy;
                if(t.x + i == this.tilePos.x && t.y + j == this.tilePos.y){ d *= 0.6; }
-               if(d < best && ccCanPlace(L,side,this.type,t.x + i,t.y + j))
+               if(d < best && this.fits(L,side,t.x + i,t.y + j))
                {
                   best = d;
                   x = t.x + i;
@@ -62,10 +69,11 @@ function BuildingSite(parent, type)
       this.tilePos.x = x;
       this.tilePos.y = y;
       this.show();
+      this.MC._visible = !c.ccBin(PX,PY);
    };
    this.show = function()
    {
-      var f = ccFoot[this.type.substr(0,2)];
+      var f = this.foot;
       var ts = this.arena.tileSize;
       var a = this.arena;
       var n = f[2] * f[3];
@@ -90,8 +98,8 @@ function BuildingSite(parent, type)
       var L = this.parent.parent;
       var U = cfUsed(L);
       var bad = new Array();
-      this.foe = !this.valid && ccBeyond(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
-      this.far = this.foe || !this.valid && ccFar(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
+      this.foe = !this.valid && !this.free && ccBeyond(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
+      this.far = this.foe || !this.valid && !this.free && ccFar(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
       // a skirmish driller: any free ground will do as long as enough of it holds crystals
       var dig = ccSkOn && this.stats.refinery;
       var ore = dig ? ccXOre(L,L.parent.team,x0,y0) : 0;
@@ -144,20 +152,30 @@ function BuildingSite(parent, type)
       var L = this.parent.parent;
       if(!this.valid)
       {
-         L.parent.sfx.play("INT_invalid");
          L.parent.hud.showMessage(dialogue(this.foe ? "int_cc_foe" : this.far ? "int_cc_far" : this.dry ? this.road ? "int_cc_road" : "int_cc_dry" : this.stats.refinery && !ccSkOn ? "int_cc_crystals" : "int_cc_room"));
          return undefined;
       }
-      ccOrder(L,L.parent.team,"place",{n:this.type,x:this.tilePos.x,y:this.tilePos.y});
+      if(this.free && ccDbLost(L,this.type,L.parent.team))
+      {
+         L.parent.hud.showMessage(dialogue("int_cc_pad"));
+         return undefined;
+      }
+      ccOrder(L,L.parent.team,this.free ? "make" : "place",{n:this.type,x:this.tilePos.x,y:this.tilePos.y});
       this.destroy(true);
       return true;
+   };
+   // into the bin: all of the money comes back
+   this.scrap = function()
+   {
+      if(!this.free){ ccOrder(this.parent.parent,this.parent.parent.parent.team,"scrap",{n:this.type}); }
+      this.destroy(true);
    };
    this.destroy = function(success)
    {
       this.MC.removeMovieClip();
       if(!success)
       {
-         this.parent.ccReturn(this.type);
+         if(!this.free){ this.parent.ccReturn(this.type); }
          this.parent.parent.parent.sfx.play("INT_invalid");
       }
    };

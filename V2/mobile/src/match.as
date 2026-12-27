@@ -186,6 +186,19 @@ function ccExec(L, o)
       }
       else { ccYardStart(L,L.ccB[o.s].yard,o.n); }
    }
+   else if(o.k == "make"){ ccDbMake(L,o); }
+   else if(o.k == "swap"){ ccDbSwap(L); }
+   else if(o.k == "scrap")
+   {
+      // a finished building nobody wants: the whole price comes back
+      if(me)
+      {
+         L.cash += L.construction.shortcuts[o.n].cost;
+         L.parent.sfx.play("INT_collect");
+         L.parent.hud.showMessage(dialogue("int_cc_refund"));
+      }
+      else { ccYardStop(L,o.s,L.ccB[o.s].yard,o.n); }
+   }
    else if(o.k == "unbuild")
    {
       if(me){ L.construction.ccDoUnbuild(L.construction.shortcuts[o.n]); }
@@ -417,11 +430,16 @@ function ccYardStart(L, y, type)
       y.uDone = false;
    }
 }
+// more than nine tenths done is too late to call off, for both sides: until then it is a change of mind, after that a trick to
+// keep the enemy guessing. A finished building can still be scrapped
+ccLate = 0.9;
+function ccTooLate(p, st){ return p > st.constructionTime * ccLate; }
 // taken back, with the money that has gone into it so far, as in the player's sidebar
 function ccYardStop(L, side, y, type)
 {
    if(y.b != type){ return undefined; }
    var st = L.construction.shortcuts[type];
+   if(!y.bDone && ccTooLate(y.bp,st)){ return undefined; }
    ccPay(L,side,- Math.floor(y.bp / st.constructionTime * st.cost));
    y.b = "";
    y.bp = 0;

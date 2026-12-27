@@ -27,11 +27,23 @@ It starts from V1's phone version and shares no code with V1 or with the PC vers
 - **The computer** uses all of it by the same rules. On Hard and Lunatic it picks one of four ways to play that suit the map: soldiers first where the bases are close, vehicles first where they are far apart. It attacks after about two minutes if it sees no defence. It keeps its units and miners out of the reach of turrets until it is strong enough for them, opens a road closed by turrets with the superweapon, puts everything into turrets and fighters when its base is overrun, and leaves single scouts to a few units. `V2/balance-notes.md` has the tricks it was tested against.
 
 **Everywhere.**
+- A finished building in hand can go into the bin in the lower right corner: its whole price comes back. What is more than nine tenths done can no longer be cancelled (`ccLate` in `match.as`); before that all the money put into it comes back.
 - Pause sits in the top right corner. The deselect key shows in the lower right corner only while something is selected. Sell, repair and pause are half as big again.
 - Options and the pause menu have one slider for music and one for sound effects.
 - The build queue is switched on once for everybody; its toggle stays.
 
 `V2/balance-notes.md` has the measurements behind the numbers.
+
+## Debug mode
+The code `beeblebrox` on the title screen switches it on until the game is loaded again, `1337` switches it off. What the code did before still works with a keyboard: hold 4 and press + or - for another level, / to lift the fog, * for money and speed, Page Up or Page Down to win or lose. At the foot of the map there are now four keys, and the turn, the time and the frames per second next to them.
+
+| Key | What it does |
+|---|---|
+| Arrow left, arrow right | The level before or after this one. In a skirmish that is the next map |
+| Wand | Lights up and time stops. The side panel offers every troop and building of your side; drag one onto any open ground, near a base or not, and it stands there at once and for nothing. A driller needs crystals, a strike fighter its landing pad. Orders given meanwhile are carried out when time runs again |
+| Two arrows in a ring | You change sides with the enemy: money, what is being built, what has been explored. In a skirmish the computer takes over your old side with the skill you had chosen. In a mission your old side only goes and looks for a fight, because it has no commander |
+
+Results do not count and give no medals while it is on.
 
 ## Where things are in `src`
 As in V1 (see the table in the main README), and:
@@ -42,6 +54,7 @@ As in V1 (see the table in the main README), and:
 | `match.as` | Orders, and where a building may stand (`ccCanPlace`, `ccBeyond`) |
 | `skirmish.as` | Maps, starting places, first attack |
 | `brain.as` | The computer commander, with scouts, drillers and its ways to play (`cbPlansX`, `cbTaste`; `ccMaps` in `skirmish.as` says which suit a map). What each skill does is in `cbLv` |
+| `debug.as` | The debug mode |
 | `cc.as` | Sliders and the keys on the map |
 | `new/`, `newart.py` | The new pictures, and what puts them into the game |
 

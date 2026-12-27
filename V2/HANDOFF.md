@@ -2,7 +2,7 @@
 
 *CrystAlien Conflict* is LEGO's 2008 Flash strategy game (Mars Mission). This repository turns it into a PC game for the browser and an iPhone game. The owner plays and decides; Claude builds, tests and publishes.
 
-## Where it stands (26 December 2026)
+## Where it stands (27 December 2026)
 | Version | Source | Live address |
 |---|---|---|
 | PC | `V1/pc/src` | https://jrmorris2020.github.io/CrystalAlien/pc/ |
@@ -12,9 +12,11 @@
 
 Both phone versions are the same game: one build, packed twice. `V2/pc` has not started. The phone is an iPhone 12 on iOS 15.6.1.
 
-**Newest change, both versions:** cheap ways to win a skirmish, above all turrets walked up to the enemy or round the crystals in the middle, no longer work. New building borders, starting places and a smarter computer; `V2/balance-notes.md` says what was found and how. The rules live twice, in `V1/pc/src` and in `V2/mobile/src`, because the versions share no code.
+**Newest change, phone only:** a bin for unwanted buildings, no cancelling past 90%, Lunatic explores like everyone else, and a debug mode for testing (code `beeblebrox`, see `V2/mobile/README.md`). Also repaired: the deselect key that the browser version never showed, the wipe over a build icon after its first run, troops that went on leaning after a turn, a failure sound that was heard when a building was picked up. PC has none of this yet.
 
-**Not proven yet:** neither FlashArch nor a real iPhone can be tested from here. The browser version ran in the engine of Safari 15.4 on a computer. Before it, the game ran in Ruffle, and Safari on the owner's phone threw that page out after a minute. So ask how the new one does on the phone: does it stay open through a long match, does it lag, does it get hot?
+**The change before, both versions:** cheap ways to win a skirmish, above all turrets walked up to the enemy or round the crystals in the middle, no longer work. New building borders, starting places and a smarter computer; `V2/balance-notes.md` says what was found and how. The rules live twice, in `V1/pc/src` and in `V2/mobile/src`, because the versions share no code.
+
+**Not proven yet:** a real iPhone cannot be tested from here. The browser version of 26 December ran in the engine of Safari 15.4 on a computer; that of 27 December only in Chromium, because Safari's engine could not be downloaded. The file for FlashArch now runs in Ruffle, the player inside FlashArch, on a computer (`tools/test/ruffle.js`). Before the browser version, the game ran in Ruffle, and Safari on the owner's phone threw that page out after a minute. So ask how the new one does on the phone: does it stay open through a long match, does it lag, does it get hot?
 
 ## What the owner has asked for
 - PC and mobile stay independent. Nothing goes from one to the other by itself. The plan is one chat for each.
@@ -33,7 +35,7 @@ A very heavy vehicle, walls, upgrades, more skirmish maps, cheat codes, a miner 
 ## How Lunatic cheats
 | | Skirmish | Story missions |
 |---|---|---|
-| Sees the whole map from the start | yes, Hard has to explore | - |
+| Sees the whole map from the start | no, since 27 December it explores with scouts like Hard | - |
 | Income | +15% | +25% where the enemy builds a base |
 | Building and training | 25% faster (`yard.speed` 10 instead of 8) | the same, where the enemy builds a base |
 | Damage it does to you | +5% | +35%, or +15% where it has an economy or you have few units |
@@ -48,6 +50,9 @@ It pays full prices and follows the same building borders. `ccSkCheat` in `skirm
 - Search for tricks again after every fix. One fix on PC opened a new trick that won 45 of 48 matches, and only the next search showed it.
 - Compare whole matches in the real file with the simulator (`match.js`) before trusting simulated results.
 - The first browser version lost units from the screen in battle although every rule was right. `shown.js` checks that everything is drawn, also in the engine of Safari 15.4.
+- A picture or sound can be wrong although every rule is right. After a change, look at the screen while something is selected, built, dragged and dropped, in the browser version and in Ruffle.
+- Never give a clip on the map the name of a command of movie clips, such as "clear": the browser version cannot reach it then.
+- When a timeline jumps back, both players keep a clip that a later frame put there, unless its frame number is written down. `stamp` in `build.py` writes it for all of them.
 - The owner agreed to taking the original's scripts apart for private work only. That is why they must never be published.
 
 ## Working on it

@@ -15,6 +15,8 @@ Build a test copy first; it has the hooks from `V2/mobile/src/hooks.as`:
 | `missions.js /tmp/before /tmp/sim 2500 missions` | Are the story missions still the same, turn by turn? Make `/tmp/before` with `gen.py` from the older sources |
 | `browser.js /tmp/t match.js` | Does the browser version give the same match as the simulator? |
 | `browser.js /tmp/t shown.js` | Is everything in the battle also on the screen, and nothing else? |
+| `browser.js /tmp/t mash.js` | Does the debug mode survive random taps? `SEED=3`, `MIS=10` for a mission |
+| `ruffle.js /tmp/t/test.swf steps.js` | How does the file for FlashArch do? The same in Ruffle, the player FlashArch is built on. A steps file gets `cc`, `state`, `until`, `tap`, `drag`, `down`, `move`, `up`, `shot`, `w` |
 | `browser.js` with your own steps | Drive the page with fingers and take pictures, see the top of the file |
 
 ## Looking for cheap ways to win

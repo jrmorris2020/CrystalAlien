@@ -653,7 +653,11 @@
       }
       else if(L.construction.buildingSite)
       {
-         w = dialogue("int_buildingsite_deselect").toUpperCase();
+         w = dialogue(L.construction.buildingSite.free ? "int_cc_free" : "int_buildingsite_deselect").toUpperCase();
+      }
+      else if(L.ccStop)
+      {
+         w = dialogue("int_cc_stop");
       }
       if(w != this.ccWord)
       {

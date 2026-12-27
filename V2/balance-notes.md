@@ -71,6 +71,17 @@ Two equal computers at Hard. The numbers of the units are those of 25 December; 
 - **What beats what, $7,200 a side:** Reapers beat infantry and Trikes. ClawTanks beat Reapers, Explorers and Switch Fighters. Infantry beats ClawTanks two times in three. Trikes beat infantry and draw with ClawTanks. Explorers and Switch Fighters beat everything that has only lasers.
 - **One side with, the other without (25 December, 40 matches each, 50% means no difference):** Reaper 45%, Astro Fighter 45%, Trike 50%, driller 53%, scout 58%, Switch Fighter 63%, turrets 40%, ClawTank 93%. So nothing new is a must, and the ClawTank is still the backbone.
 
+## Lunatic without the map (27 December 2026, phone)
+Lunatic used to see the whole map from the start. Now it explores with scouts like Hard; its other advantages stayed.
+
+| | Sees the map | Explores |
+|---|---|---|
+| Lunatic beats Hard, of 320 matches | 203 (63%) | 228 (71%) |
+| Length of a match, median | 7.0 min | 6.6 min |
+| The 34 known tricks against Lunatic, of 272 matches | 2% won | 2% won |
+
+So it lost nothing. It still chooses its crystals without looking at the fog, as every skill does (`cbOre` in `brain.as`).
+
 ## Correction
 Earlier notes gave income five times too low, because the game multiplies what a miner or driller brings by five. A miner really brings $1,100 to $1,400 a minute and has paid for itself after about one minute, not five or six. A driller on full crystals brings $2,300 a minute and pays for itself in 80 seconds, not six and a half minutes. That is why drillers now cost $3,000, come late, stop at two and earn by the crystals under them.
 

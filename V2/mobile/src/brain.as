@@ -493,7 +493,7 @@ function cbEco(L, B, P)
          else if(y.b.substr(0,2) == "BL" && !(B.spot.s > -9999))
          {
             // the field was taken meanwhile: give the driller back and look again later
-            ccOrder(L,B.s,"unbuild",{n:y.b});
+            ccOrder(L,B.s,"scrap",{n:y.b});
             B.oreT = L.count + 1500;
          }
          else if(!(B.spot.s > -9999))
@@ -502,7 +502,7 @@ function cbEco(L, B, P)
             B.fail++;
             if(B.fail > 3)
             {
-               ccOrder(L,B.s,"unbuild",{n:y.b});
+               ccOrder(L,B.s,"scrap",{n:y.b});
                B.fail = 0;
                B.bT = L.count + 700;
             }

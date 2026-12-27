@@ -46,9 +46,9 @@ function ccSkSetup()
    this.ccD = new Object();
    while(i < 2)
    {
-      // Lunatic's commander sees the whole map; every other one has to explore. What a person has seen is kept the same way
+      // every commander has to explore, Lunatic's too. What a person has seen is kept the same way
       this.ccEye[a[i]] = this.ccB[a[i]] ? this.ccB[a[i]] : {seen:false};
-      if(!(this.ccB[a[i]].lv > 2)){ cbFog(this,this.ccEye[a[i]]); }
+      cbFog(this,this.ccEye[a[i]]);
       i++;
    }
    i = 0;

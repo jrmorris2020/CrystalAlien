@@ -402,9 +402,20 @@ function ccKeysNew(H)
    var a = m.attachMovie("cc_pause_" + t,"pause",1);
    a._x = 788;
    a._y = 7;
-   a = m.attachMovie("cc_clear_" + t,"clear",2);
+   // not "clear": that is a command of every movie clip, and a key of that name cannot be shown or hidden
+   a = m.attachMovie("cc_clear_" + t,"letgo",2);
    a._x = 783;
    a._y = 332;
+   a._visible = false;
+   // the bin takes the same corner while a building is in hand
+   a = m.attachMovie("cc_bin_" + t,"scrap",3);
+   a._x = 778;
+   a._y = 332;
+   a._visible = false;
+   if(TESTMODE){ ccDbBar(H,m,t); }
+   a = m.attachMovie("cc_key","scraplit",4);
+   a._x = 785;
+   a._y = 334;
    a._visible = false;
    a = H.MC.attachMovie("cc_lit","cclit",41);
    a._y = 0.6;
@@ -413,11 +424,21 @@ function ccKeysNew(H)
 }
 function ccKeysRun(H, L, am)
 {
-   var s = (L.control.selected.length || am) && !L.construction.buildingSite ? 1 : 0;
+   var hand = L.construction.buildingSite ? 1 : 0;
+   var s = (L.control.selected.length || am) && !hand ? 1 : hand ? L.control.ccBin(PX,PY) ? 3 : 2 : 0;
    if(s != H.ccKc)
    {
       H.ccKc = s;
-      H.ccKs.clear._visible = s == 1;
+      H.ccKs.letgo._visible = s == 1;
+      H.ccKs.scrap._visible = s > 1;
+      H.ccKs.scraplit._visible = s == 3;
+   }
+   if(TESTMODE){ ccDbText(H,L); }
+   var w = L.ccStop ? 1 : 0;
+   if(TESTMODE && w != H.ccKw)
+   {
+      H.ccKw = w;
+      H.ccKs.db_lit._visible = w == 1;
    }
    var l = am == "sell" ? 65 : am == "repair" ? 107.5 : 0;
    if(l != H.ccKl)

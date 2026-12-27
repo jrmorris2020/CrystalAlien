@@ -128,9 +128,17 @@
    // the keys on the right edge of the map: pause at the top, and let go of everything at the bottom while there is something to let go of
    this.ccKey = function(x, y)
    {
-      if(x < 774 || this.parent.construction.buildingSite){ return ""; }
+      if(this.parent.construction.buildingSite){ return ""; }
+      var d = ccDbKey(x,y);
+      if(d.length){ return d; }
+      if(x < 774){ return ""; }
       if(y < 68){ return "pause"; }
       return y > 318 && (this.selected.length || this.advancedCursorState) ? "clear" : "";
+   };
+   // the bin in the corner, for a building in hand that is not wanted after all
+   this.ccBin = function(x, y)
+   {
+      return x >= 774 && y > 318 && this.parent.construction.buildingSite != undefined;
    };
    this.ccDown = function(x, y)
    {
@@ -182,7 +190,7 @@
       {
          // a finished building comes along as soon as the finger leaves its icon for the map, also after a start straight up or
          // down, which scrolls the icons
-         if(this.ccReady(g.o) && (dx > 6 && dx * 2 > Math.abs(dy) || dx > 26) && this.parent.construction.ccLift())
+         if(this.ccReady(g.o) && (dx > 6 && dx * 2 > Math.abs(dy) || dx > 26) && this.ccLift(g.o))
          {
             ccG.m = "place";
             this.parent.parent.sfx.play("INT_cursor_select");
@@ -201,14 +209,18 @@
    };
    this.ccReady = function(o)
    {
-      return o && o == this.parent.construction.constructingBuilding && o.progress == o.constructionTime;
+      return o && (this.parent.ccStop || o == this.parent.construction.constructingBuilding && o.progress == o.constructionTime);
+   };
+   this.ccLift = function(o)
+   {
+      return this.parent.ccStop ? ccDbLift(this.parent.construction,o) : this.parent.construction.ccLift();
    };
    // While a building or a selection box is dragged, the map scrolls at its edges, faster the closer. An edge counts once the
    // finger has been clear of it, so that lifting a building off the lowest icons does not send the map down at once.
    this.ccEdges = function()
    {
       var g = ccG;
-      if(!TOUCHING || g.m != "place" && !(g.m == "map" && this.isDragging)){ return undefined; }
+      if(!TOUCHING || g.m != "place" && !(g.m == "map" && this.isDragging) || this.ccBin(PX,PY)){ return undefined; }
       if(PX > @VX@ + 75){ g.el = true; }
       if(PX < 780){ g.er = true; }
       if(PY > 72){ g.eu = true; }
@@ -243,7 +255,8 @@
          if(this.ccKey(x,y) == g.k)
          {
             if(g.k == "pause"){ ccPause(); }
-            else { this.ccLetGo(); }
+            else if(g.k == "clear"){ this.ccLetGo(); }
+            else { ccDbPress(this.parent,g.k); }
          }
          return undefined;
       }
@@ -251,7 +264,12 @@
       if(g.m == "place")
       {
          c.buildingSite.handle();
-         if(x > @VX@ && c.buildingSite.breakGround())
+         if(this.ccBin(x,y))
+         {
+            c.buildingSite.scrap();
+            delete c.buildingSite;
+         }
+         else if(x > @VX@ && c.buildingSite.breakGround())
          {
             delete c.buildingSite;
          }
@@ -266,6 +284,10 @@
       {
          if(g.sc)
          {
+         }
+         else if(g.o && this.parent.ccStop)
+         {
+            this.parent.parent.sfx.play("INT_cursor_select");
          }
          else if(g.o && !g.held)
          {
@@ -307,7 +329,7 @@
       if(ccG.m == "col" && !ccG.sc && this.ccReady(ccG.o))
       {
          // pressing a finished building picks it up. It used to cancel it, which is no way to treat a hesitating finger
-         if(this.parent.construction.ccLift())
+         if(this.ccLift(ccG.o))
          {
             ccG.m = "place";
             this.parent.parent.sfx.play("INT_cursor_select");

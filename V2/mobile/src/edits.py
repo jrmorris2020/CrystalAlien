@@ -159,7 +159,7 @@ def run(S,D,cc):
    {
       if(o.inProgress && !q)
       {
-         this.cancel(o);
+         this.ccDrop(o);
          return undefined;
       }
       o.checkMax(o.total);
@@ -216,8 +216,19 @@ def run(S,D,cc):
       }
       if(o == this.constructingBuilding || o == this.constructingUnit)
       {
-         this.cancel(o,true);
+         this.ccDrop(o);
       }
+   };
+   // called off with its money back, unless it is nearly done (ccLate in match.as). A finished building goes into the bin
+   this.ccDrop = function(o)
+   {
+      if(ccTooLate(o.progress,o))
+      {
+         this.parent.parent.sfx.play("INT_invalid");
+         this.parent.parent.hud.showMessage(dialogue(o.isBuilding && o.progress == o.constructionTime ? "int_cc_bin" : "int_cc_late"));
+         return undefined;
+      }
+      this.cancel(o,true);
    };
    this.ccLift = function()
    {
@@ -228,7 +239,11 @@ def run(S,D,cc):
       }
       this.parent.control.resetSelected();
       this.buildingSite = new BuildingSite(this,o.type);
-      this.cancel(o);
+      // no longer in the yard, but in hand
+      this.constructingBuilding = false;
+      o.progress = 0;
+      o.inProgress = false;
+      o.MC.progress._visible = false;
       return true;
    };
    this.ccReturn = function(type)
@@ -268,6 +283,8 @@ def run(S,D,cc):
                }''')
     # 13 placement: a missed drop keeps the finished building ready; a good one becomes an order
     # 13 a building in hand: checked by the same rule as the order, its tiles kept from turn to turn
+    # 12 the menu is made anew at every building won or lost: the wipe over what is being built comes back with it
+    r('_12','            MC.progress._visible = false;\n','            MC.progress._visible = _loc3_.progress > 0;\n            MC.progress.gotoAndStop(_loc3_.progress > 0 ? Math.ceil(100 * _loc3_.progress / _loc3_.constructionTime) : 1);\n')
     F['_13']=open(os.path.dirname(cc)+'/site.as').read().replace('@SNAP@','190')
     # 15/19 alerts and tallies
     r('_15','      if(weapon.dmg)\n      {\n','      if(weapon.dmg)\n      {\n         this.parent.ccAlert(this);\n')
@@ -388,16 +405,37 @@ def run(S,D,cc):
     sound(F,r)
     here=os.path.dirname(cc)
     fast(F,r,cut,here,'(TOUCHING || CCLINGER) && this.MC.hitTest(PX,PY,true)','{x:PX,y:PY}')
-    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','extras.as','brain.as','missions.as','skirmish.as'))+open(cc).read()+F['_28']
+    debug(F,r,cut)
+    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','extras.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
     for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(tok(s))
 def sound(F,r):
     """Music and effects each on a clip of their own, so that each has its own volume."""
     r('_25','   this.sound = new Sound(this.MC);\n','   this.sound = new Sound(this.MC);\n   this.MCm = this.parent.MC.attachMovie("soundFX","soundMusic",5);\n   this.soundM = new Sound(this.MCm);\n   this.ccOff = false;\n   this.ccVol = function()\n   {\n      this.sound.setVolume(this.ccOff ? 0 : ccVolume("sfx"));\n      this.soundM.setVolume(this.ccOff ? 0 : ccVolume("mus"));\n   };\n   this.ccVol();\n')
+    # what the player's own touches sound like comes before the noise of battle, which can be ten turns behind
+    r('_25','   this.buffer = new Array();\n','   this.buffer = new Array();\n   this.ccFirst = new Array();\n')
+    r('_25','      var _loc2_ = this.buffer.shift();\n','      var _loc2_ = this.ccFirst.length ? this.ccFirst.shift() : this.buffer.shift();\n')
+    r('_25','   this.play = function(what)\n   {\n','   this.play = function(what)\n   {\n      if(what.substr(0,10) == "INT_cursor" || what == "INT_invalid" || what == "INT_breakground")\n      {\n         this.ccFirst.push(String(what));\n         return undefined;\n      }\n')
     r('_25','      this.MC.gotoAndPlay(what);\n','      if(what.substr(0,5) == "music")\n      {\n         this.MCm.gotoAndPlay(what);\n      }\n      else\n      {\n         this.MC.gotoAndPlay(ccXSound(what));\n      }\n')
     r('_25','      this.sound.setVolume(Number(!onOrOff) * 100);\n','      this.ccOff = onOrOff ? true : false;\n      this.ccVol();\n')
     # the films' own effects follow the effects slider; their music comes from the music clip (build.py)
     r('_27','         this.MC.movieholder.attachMovie(','         new Sound(this.MC.movieholder).setVolume(ccVolume("sfx"));\n         this.MC.movieholder.attachMovie(')
     r('_24','   this.MC._x = 46;\n','   this.MC._x = 46;\n   ccKeysNew(this);\n')
+def debug(F,r,cut):
+    """The debug mode behind the code beeblebrox: see debug.as."""
+    r('_27','         this.MC.splash.bottom.code.result = "TESTMODE";\n         TESTMODE = true;\n','         TESTMODE = true;\n         CHEATMODE = true;\n')
+    r('_27','   this.enterCode = function(code)\n   {\n','   this.enterCode = function(code)\n   {\n      // a phone keyboard starts with a capital\n      code = code.toLowerCase();\n')
+    r('_27','      if(code == "1337")\n      {\n','      if(code == "beeblebrox")\n      {\n         _loc3_ = "cheatDebug";\n      }\n      if(code == "1337")\n      {\n         TESTMODE = false;\n         CHEATMODE = false;\n')
+    r('_27','      return this.cheatCashup || ','      return TESTMODE || this.cheatCashup || ')
+    # its old keys for another level go by the same list: a level that does not exist would never finish loading
+    r('_26','               this.sfx.play("cheater");\n               this.levelUp();\n               this.crackcount = 5;\n','               this.crackcount = 5;\n               ccDbLevel(this,1);\n               return undefined;\n')
+    cut('_26','               this.sfx.play("cheater");\n               this.currentLevel -= 2;\n','            }\n            if(Key.isDown(111))','               this.crackcount = 5;\n               ccDbLevel(this,-1);\n               return undefined;\n')
+    r('_26','   this.levelUp = function()\n   {\n','   this.levelUp = function()\n   {\n      ccDbHome(this);\n')
+    r('_22','   this.handle = function()\n   {\n      this.count++;\n','   this.handle = function()\n   {\n      if(this.ccStop && this.active)\n      {\n         ccDbStill(this);\n         return undefined;\n      }\n      this.count++;\n')
+    r('_22','      this.ccLost = 0;\n','      this.ccStop = false;\n      this.ccLost = 0;\n')
+    # while time is held the menu offers everything, and nothing is worked on
+    r('_12','      if(this.buildingSite && !this.shortcuts[this.buildingSite.type].active)\n','      if(this.parent.ccStop)\n      {\n         ccDbMenu(this);\n      }\n      if(this.buildingSite && !this.shortcuts[this.buildingSite.type].active)\n')
+    r('_12','         var al = o.disabled || busy ? 50 : 100;\n','         var al = (o.disabled || busy) && !this.parent.ccStop ? 50 : 100;\n')
+    r('_12','         item.MC.progress.gotoAndStop(100);\n         return undefined;\n      }\n','         item.MC.progress.gotoAndStop(100);\n         return undefined;\n      }\n      if(this.parent.ccStop)\n      {\n         return undefined;\n      }\n')
 def extras(F,r):
     """The skirmish extras: every hook asks ccSkOn first, so the story missions run as before. See extras.as."""
     r('_22','   this.level = level;\n','   this.level = level;\n   ccSkOn = level > 40;\n')
@@ -579,7 +617,7 @@ WORDS={'US_good_title': 'Pathfinder Scout',
  'cc_crate': 'SUPPLIES COLLECTED: $500',
  'cc_dry': 'IT NEEDS CRYSTALS UNDER IT', 'cc_road': 'IT WOULD BLOCK THE WAY'}
 XML={
- 'deselect':'TAP WITH TWO FINGERS TO DESELECT','buildingsite_deselect':'LET GO TO BUILD',
+ 'deselect':'TAP WITH TWO FINGERS TO DESELECT','buildingsite_deselect':'LET GO TO BUILD, OR DROP IT IN THE BIN FOR A REFUND',
  'construction_hint':'tap the icon, wait for it to build, then drag it into your base','construction_complete':'DRAG TO DEPLOY',
  'gameComplete2':'YOUR SCORE HAS BEEN SAVED','gameComplete3':'YOUR SCORE HAS BEEN SAVED',
  'gameComplete4':'SCORES CANNOT BE SAVED WITH CHEATS ENABLED.  TURN CHEATS OFF IN OPTIONS',
@@ -592,7 +630,7 @@ def xml(src,dst):
         p=re.compile(rf'(<int_{k}>)(.*?)(</int_{k}>)',re.S);assert p.search(t),k
         if v is None: t=p.sub(lambda m:m[1]+re.sub('click on','tap',m[2],flags=re.I)+m[3],t)
         else: t=p.sub(lambda m:m[1]+v+m[3],t)
-    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_foe>TOO CLOSE TO THE ENEMY</int_cc_foe>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'+''.join(f'  <int_{k}>{v}</int_{k}>\r\n' for k,v in WORDS.items())+''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))+'</root>');assert 'int_cc_sell' in t
+    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_foe>TOO CLOSE TO THE ENEMY</int_cc_foe>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_late>TOO LATE TO CANCEL, OVER 90% DONE</int_cc_late>\r\n  <int_cc_bin>FINISHED. DRAG IT INTO THE BIN FOR A REFUND</int_cc_bin>\r\n  <int_cc_refund>FULL REFUND</int_cc_refund>\r\n  <int_cc_stop>TIME STOPPED: DRAG ANYTHING ONTO THE MAP, FREE</int_cc_stop>\r\n  <int_cc_free>LET GO TO PUT IT DOWN, OR DROP IT IN THE BIN</int_cc_free>\r\n  <int_cc_go>TIME RUNS AGAIN</int_cc_go>\r\n  <int_cc_pad>IT NEEDS ITS LANDING PAD FIRST</int_cc_pad>\r\n  <int_cc_side_good>YOU NOW LEAD THE ASTRONAUTS</int_cc_side_good>\r\n  <int_cc_side_evil>YOU NOW LEAD THE ALIENS</int_cc_side_evil>\r\n  <int_code_cheatDebug>DEBUG MODE ON</int_code_cheatDebug>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'+''.join(f'  <int_{k}>{v}</int_{k}>\r\n' for k,v in WORDS.items())+''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))+'</root>');assert 'int_cc_sell' in t
     left=[x for x in re.findall(r'<int_(\w+)>([^<]*)<',t) if re.search(r'click|mouse|cursor|press',x[1],re.I)]
     print('mouse wording left:',left)
     open(dst,'wb').write(t.encode('utf-16'))
