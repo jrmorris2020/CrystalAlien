@@ -30,6 +30,26 @@ Both phone versions are the same game: one build, packed twice. `V2/pc` has not 
 ## Ideas that are parked, not decided
 A very heavy vehicle, walls, upgrades, more skirmish maps, cheat codes, a miner on foot, multiplayer (PC in the browser first), a campaign with a computer that builds, new music with a skip button, five graphics settings, a fast-forward for testing. `V2/samples` shows some of them. PC and phone may differ, for example in how many units a side can have.
 
+## How Lunatic cheats
+| | Skirmish | Story missions |
+|---|---|---|
+| Sees the whole map from the start | yes, Hard has to explore | - |
+| Income | +15% | +25% where the enemy builds a base |
+| Building and training | 25% faster (`yard.speed` 10 instead of 8) | the same, where the enemy builds a base |
+| Damage it does to you | +5% | +35%, or +15% where it has an economy or you have few units |
+| Damage you do to it | normal | -20%, or -10% in those same missions |
+
+It pays full prices and follows the same building borders. `ccSkCheat` in `skirmish.as`, `ccHurt` and `ccHit` in `cc.as`, `ccFew` and `cmStart` in `missions.as`.
+
+## Lessons that cost time
+- In Flash 8, `undefined >= 4` is true: `>=` is compiled to "not less than". Give every new variable a value before comparing it.
+- The game multiplies mined money by five. A miner brings $1,100 to 1,400 a minute and pays for itself in about one.
+- The PC and phone copies of `brain.as` are alike but not the same. Carry a change over by hand and test both: turrets are a good answer to an attack on the phone and a bad one on PC.
+- Search for tricks again after every fix. One fix on PC opened a new trick that won 45 of 48 matches, and only the next search showed it.
+- Compare whole matches in the real file with the simulator (`match.js`) before trusting simulated results.
+- The first browser version lost units from the screen in battle although every rule was right. `shown.js` checks that everything is drawn, also in the engine of Safari 15.4.
+- The owner agreed to taking the original's scripts apart for private work only. That is why they must never be published.
+
 ## Working on it
 - The original's scripts are taken out of `original/game.swf` on the first build. They stay in `out/` and `imp/`, which git ignores. Never commit or publish them.
 - **Build the phone version:** `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py`, then `python3 V2/mobile/src/web.py`, which packs the same file for the browser. Run `web.py` again after any change in `play/` too: it stamps the version that tells phones to fetch the new files. Needs Java, JPEXS 22, and Python with numpy, Pillow and opencv.
