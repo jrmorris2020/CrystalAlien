@@ -338,6 +338,7 @@
             p.shadow.gotoAndStop(f);
          }
          p.unit._y = - this.ccHh - up;
+         if(s.capacity > 1){ ccLoadBar(this,up); }
          if(this.posX != this.ccPx || this.posY != this.ccPy || s.altitude != this.ccPa)
          {
             this.ccPx = this.posX;

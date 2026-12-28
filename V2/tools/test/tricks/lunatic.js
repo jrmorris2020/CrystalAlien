@@ -51,7 +51,7 @@ if (process.argv[2] === 'w') {
     const PL = list('cbPlansX'), TA = list('cbTaste'), WAYS = E.WAYS ? E.WAYS.split(',').map(Number) : list('ccMaps')[m].ways;
     // what a plan may hold, and how many of each; more bases, more miners and fewer fighters on the big map
     const TY = (BIG ? ['BA'] : []).concat(['BB', 'BC', 'BD', 'BE', 'BF', 'BG', 'BH', 'UA', 'UC', 'UD', 'UE', 'UF', 'UG', 'BL', 'UP', 'UR', 'US']);
-    const MAX = { BA: 3, UD: BIG ? 8 : 4, US: 2, BL: 2, UP: 2, UR: 3, UA: 5, UC: 5, UE: 5, UF: 5, UG: BIG ? 2 : 4 };
+    const MAX = { BA: 3, UD: BIG ? 8 : 4, US: 2, BL: 2, UP: 2, UR: 3, UA: 5, UC: 5, UE: 5, UF: 5, UG: 4 };
     // habits, see cbLv: from, to, whole numbers only
     const HABIT = {
       wave0: [2000, 12000, 1], waveGap: [300, 3000, 1], wave: [1500, 8000, 1], grow: [0, 4000, 1], raid: [0, 9000, 1], early: [0, 6000, 1], watch: [8, 20, 1], few: [400, 3000, 1],
@@ -63,7 +63,7 @@ if (process.argv[2] === 'w') {
     const fix = T => {
       let mark = 0, two = 0; T.plan = T.plan.filter(x => x === '--' ? !mark++ : x === '!!' ? !two++ : TY.includes(x.slice(0, 2)));
       if (T.plan[0] !== 'BB1') { T.plan = T.plan.filter(x => x !== 'BB1'); T.plan.unshift('BB1'); }
-      // the big map: the landing strip is there from the start, but a lost one has to come back
+      // the big map: ClawTanks and the radar need a landing strip
       if (BIG && !T.plan.some(x => x.slice(0, 2) === 'BF')) T.plan.splice(T.plan.findIndex(x => x.slice(0, 2) === 'BE') + 1 || 3, 0, 'BF1');
       T.taste = T.taste || {}; T.P = T.P || {}; if (T.P.drop && T.P.drop < 2500) T.P.drop = 0; if (T.P.drop && !T.P.dropGap) T.P.dropGap = 3000; return T;
     };

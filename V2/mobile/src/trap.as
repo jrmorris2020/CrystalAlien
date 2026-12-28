@@ -140,6 +140,10 @@ function ccTrapLay(L, u)
    if(me)
    {
       L.parent.sfx.play("INT_constructioncomplete_unit");
+      // when it is live and when it is gone, the first three times
+      if(CC.trs > 2){ return undefined; }
+      CC.trs = CC.trs ? CC.trs + 1 : 1;
+      ccSave();
       L.parent.hud.showMessage(dialogue("int_cc_trap_set").split("#").join(Math.round(ccTrap.arm / 23)).split("*").join(Math.round(ccTrap.life / 23)));
    }
 }

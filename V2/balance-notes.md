@@ -100,7 +100,7 @@ The last matches of these, played after the ways had been chosen, gave 64% of 64
 - What the winners have in common: on maps 3 and 4 the openings are Hard's best ones, soldiers before the factory. The rest is habits: they go for the second round of attacks with a little less (`wave`, `few`), start to dodge rockets earlier (`dK`), and once the list is done they buy almost only ClawTanks (`cbTaste`). On map 5 an early attack with ClawTanks, and the second headquarters behind it, did best (70% of 78).
 - Tried and dropped, by how often the side with it won: units that shoot further keep out of the reach of the others (44, 51 and 53% of 72 matches on maps 2, 3 and 4), what is badly hurt pulls back (54%), the garrison waits by the crystals (53%), miners shun every fighter in sight (39%).
 
-**Skirmish map 5.** Two equal computers need 15 minutes, the median; the astronauts win 49% of 48. Seven ways to play met each other in 168 matches there. This is how often each won:
+**Skirmish map 5.** (All of this section was measured with a landing strip on both sides from the start. Since 28 December it is a transport, see the next section.) Two equal computers need 15 minutes, the median; the astronauts win 49% of 48. Seven ways to play met each other in 168 matches there. This is how often each won:
 
 | When the second headquarters comes | Wins |
 |---|---|
@@ -125,6 +125,39 @@ The last matches of these, played after the ways had been chosen, gave 64% of 64
 - Map 5, army first (`tankcamp`, like `striptank` at the training camp): about 70%. The second headquarters right behind the factory cost Lunatic $3,000 just before the attack came, $5,000 of fighters against $11,000. With "!!" before `BA2` it founds only when its first army stands. Then the rush wins 5 of 32 at the camp and 2 of 32 at the strip, and Hard's plain play 21% of 80 (it was 40%). Two turrets first stop the rush too (15%), but lose to plain play (69%), so greed still beats a wall there.
 - Hard keeps its plans: it is the level below, and those two ways are honest play.
 
+## The transport and the aircraft (28 December 2026, phone)
+The owner wanted map 5 to start with a troop transport instead of a landing strip, an engineer to take two of its six places, and the aircraft looked at: health, price, speed, damage, limits and what unlocks them.
+
+**What the aircraft gave back.** Hard against Hard, 50 matches on all five maps, damage done in dollars for every dollar spent. Before: ClawTank 1.24, jet trooper 0.90, Switch Fighter 0.83, fighter 0.43. The fighter was the worst buy in the game, two thirds were shot down, and a side that never bought any aircraft won 52% of 50 matches. Five fighters were tried:
+
+| Fighter | Damage for a dollar | Shot down |
+|---|---|---|
+| $1,200, 150 health, as before | 0.43 | 65% |
+| $900, 150 | 0.66 | 77% |
+| $1,200, 250 | 0.62 | 65% |
+| $900, 250 | 0.86 | 75% |
+| $1,000, 300, as it is now | 0.78 | 70% |
+
+With the last one a side that buys no fighters wins 43% of 100, a side without any aircraft 36% of 100. (Without soldiers it is 33%, without ClawTanks 23%.) So they are worth having now, and nobody has to open with them: every way to play that starts with fighters wins 0 to 4 of 24 matches against Lunatic on maps 3 and 4. Four of them added late to a normal army and sent together at miners, factory or headquarters are no cheap win either: 39.5 of 144 on maps 3 to 5, the same armies without them 19 of 48.
+
+- **Limits:** two fighters with a Radar Station, four with a Technology Centre, on all maps. Four at minute two were once enough for the headquarters on map 4; two are not. Two take a Training Camp or a Technology Centre in one flight, four a Vehicle Factory or a Satellite Uplink.
+- **The transport** needs only the Radar Station, on every map, and got quicker (speed 8), tougher (400 health) and cheaper ($800). Engineers flown in early win 13 of 96 matches on maps 1 to 4.
+- **Tried and dropped: jet troopers that come with the Radar Station** instead of the Technology Centre. On map 4 whoever sent them with two fighters straight to the headquarters (`airhq`) won 45 of 48 against Lunatic. With the Technology Centre in front it is 1 of 24.
+
+**A cheap win with the free transport, and what answers it.** Two or three engineers bought right after the camp and flown to the enemy's camp at second 60 (`engtwo`, `engthree`) won 60 of 96 matches against Lunatic (63%); the same play without them (`own24`) 29 of 64. Its first soldiers stood in front of the headquarters, the camp behind it, and the factory in the works was lost with all its money. Now
+- the first soldiers wait between the buildings behind the headquarters for 3,000 turns or until a second headquarters is due (`cbAtDoor`),
+- what the computer was building when the building it needed fell gives its money back, as it always did for a person (`ccYardRun`),
+- camp and factory come before the turrets of the second headquarters.
+
+The two ways then won 19 of 64, the same play without them 12.5 of 32. Without the guard, with the other two alone, it was 31.5 of 64. The second tester's own count agrees: 15 of 48 for the two, 10 of 28 without them. Landings that leave later do best, 23 of 48 with two engineers from turn 3,300 on and 21.5 of 48 with three bought after the first army, and stay below half. **Hard** is no safer than it was: two engineers win 58.5 of 76, but the same play without them wins 35.5 of 52 as well, so the play beats Hard, not the landing. Two of Hard's soldiers who stay at the camp while the others hold the new site: 41 of 72 for the person instead of 48 of 72, over three ways to play; too little to tell, not taken over.
+
+**The computer on map 5 after the change.**
+- Lunatic's three ways there had been found with a landing strip at the start. Eight were compared, 24 matches each against Hard: 54 to 83%. The three it has win 79, 54 and 83%; the second one got the habits of the others and then wins 70% of 64 instead of 59%. With everything above in place Lunatic beats Hard in 63% of 60 there, on map 3 in 64% of 32, on map 4 in 78% of 32. A search of twelve minutes found nothing clearly better.
+- It uses the transport it starts with: soldiers from turn 5,000 on (`drop`). Against the same play without, that wins 55% of 40 on Hard and 53% of 40 on Lunatic, so it is not stronger for it, but it is not idle either. Only one way (`ferry`) buys a second transport when the first is lost.
+- Both sides are even: the astronauts win 53 of 112 with two Hards and 20 of 48 with two Lunatics. On map 1 it is 29 of 55, on map 4 28 of 56.
+
+**Where the original's numbers come from.** Its makers left no comments: a compiled Flash file keeps none, and `dialogue.xml` has none. The numbers follow the Allies of Red Alert 2 almost one to one, prices and mostly health too: soldier and GI ($200, 125), engineer ($500, 75), JetPack Explorer and Rocketeer ($600, 125), Trike and IFV ($600, 200), fighter and Harrier ($1,200, 150), transport and Nighthawk ($1,000), miner and Chrono Miner ($1,400); Training Camp, Vehicle Factory, Radar Station and Technology Centre cost what Barracks, War Factory, Airforce Command and Battle Lab cost there. So the fighter was meant as a Harrier, four to a strip, one strike and home, and the transport as a way to bring an engineer behind the lines. The missions use them like that: mission 9 flies in an engineer, 16 answers jet troopers with fighters, 19 flies infiltrators over the defences.
+
 ## Soft fog, the pulse and the bear trap (28 December 2026, phone, a trial)
 Built because the owner wants longer matches in which tactics can turn the middle of the game. Two computers at Hard, all five maps, 200 matches each:
 
@@ -146,6 +179,7 @@ So between computers nothing changed. They do not plan an attack round a caught 
 - The computer still picks its crystals without looking at the fog (`cbOre`), as before.
 - With the two fixes above merged in: `striptank` on map 5 wins 37% of 142 against Lunatic, with the fog and without it, and `starve` on map 4 3 of 28 (4 of 28 without). `cbFear` counts fighters it only remembers, for up to three minutes; leaving out those not seen for 20 seconds, or all of them, changed nothing (37% and 36% of 142), so it stays as it is.
 - With `jump` and `tankcamp` closed as well: Lunatic beats Hard's plain play in 71 of 100 matches on map 4 and 72 of 100 on map 5; without fog, pulse and trap in 66 and 77. `jump` wins 49% of 80 (48% without), `tankcamp` 21% of 48 (14%), `striptank` 13% of 48 (9%). None of these differences is larger than chance.
+- With the transport and the new aircraft as well (200 matches without and 200 with fog, pulse and trap, Hard against Hard): median 11.6 and 11.5 minutes, whoever leads at half time wins 92% and 92%, won from more than 10% behind 33 and 29. Lunatic beats Hard in 91.5 and 96 of 144 matches on maps 3 to 5. Early engineers by air (`engtwo`, `engthree`) win 18.5 and 20 of 64 against Lunatic, `jump` 16 and 17 of 32, `airhq` 2.5 and 2 of 32.
 
 ## Correction
 Earlier notes gave income five times too low, because the game multiplies what a miner or driller brings by five. A miner really brings $1,100 to $1,400 a minute and has paid for itself after about one minute, not five or six. A driller on full crystals brings $2,300 a minute and pays for itself in 80 seconds, not six and a half minutes. That is why drillers now cost $3,000, come late, stop at two and earn by the crystals under them.

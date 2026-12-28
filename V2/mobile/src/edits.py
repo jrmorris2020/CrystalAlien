@@ -176,7 +176,7 @@ def run(S,D,cc):
          this.ccStart(o);
          return undefined;
       }
-      if(q && !o.superweapon && o.total + this.ccPending(o) < o.max)
+      if(q && !o.superweapon && o.total + this.ccPending(o) < o.max + (o.ccUp ? o.ccUp : 0))
       {
          (o.isBuilding ? this.qB : this.qU).push(o);
          this.parent.parent.sfx.play("INT_cursor_select");
@@ -465,6 +465,11 @@ def extras(F,r):
     # numbers of units and buildings
     r('_17','   this.constructionTime = this.cost;\n','   if(ccSkOn)\n   {\n      ccXUnit(this);\n   }\n   this.constructionTime = this.cost;\n')
     r('_14','   if(this.parent.friend)\n   {\n      if(this.parent.parent.parent.parent.cheatFirepower','   if(ccSkOn)\n   {\n      ccXBuild(this);\n   }\n   if(this.parent.friend)\n   {\n      if(this.parent.parent.parent.parent.cheatFirepower')
+    r('_17','      this.disabled = total >= this.max;','      this.disabled = total >= this.max + (this.ccUp ? this.ccUp : 0);')
+    # an engineer takes two places in a transport, and a loaded one shows how full it is
+    r('_19','         if(this.target.stats.contents.length >= this.target.stats.capacity)\n','         if(!ccFits(this.target,this))\n')
+    r('_23','this.activeTarget.stats.carrier && this.activeTarget.stats.contents.length < this.activeTarget.stats.capacity)','this.activeTarget.stats.carrier)')
+    r('_23','if(this.selected[_loc2_].stats.carriable)','if(this.selected[_loc2_].stats.carriable && ccFits(this.activeTarget,this.selected[_loc2_]))')
     # the build menu: the scout right after the first soldiers
     r('_12','new Array("A","B","C",','new Array("A","S","B","C",')
     r('_12','      this.shortcuts.BL_evil.active = false;\n','      this.shortcuts.BL_evil.active = false;\n      if(ccSkOn)\n      {\n         ccXMenu(this);\n      }\n')
@@ -664,11 +669,6 @@ WORDS={'US_good_title': 'Pathfinder Scout',
  'US_evil_title': 'Skitter Scout',
  'UR_evil_title': 'Crystal Ravager',
  'BL_evil_title': 'Crystal Leech',
- 'cc_new_US': 'FAST AND SHARP-EYED. FINDS SUPPLY CRATES',
- 'cc_new_UR': 'ITS LASERS CUT DOWN FOOT SOLDIERS',
- 'cc_new_BL': 'PUT IT ON CRYSTALS FOR A STEADY INCOME',
- 'cc_new_UP': 'FLIES AND FIGHTS OUT OF REACH OF LASERS',
- 'cc_crate': 'SUPPLIES COLLECTED: $500',
  'cc_dry': 'IT NEEDS CRYSTALS UNDER IT', 'cc_road': 'IT WOULD BLOCK THE WAY',
  # the bear trap and the satellite's pulse
  'cc_trap': 'TAP THE SCOUT AGAIN TO SET A TRAP NEXT TO CRYSTALS',
@@ -679,10 +679,8 @@ WORDS={'US_good_title': 'Pathfinder Scout',
  'cc_trap_hit': 'YOUR TRAP HAS CAUGHT A VEHICLE',
  'cc_trapped_miner': 'A MINER IS IN A TRAP. AN ENGINEER CAN FREE IT',
  'cc_trapped': 'A VEHICLE IS IN A TRAP. AN ENGINEER CAN FREE IT',
- 'cc_pulse': 'SATELLITE READY: ONE PULSE EVERY MINUTE',
  # skirmish map 5
  'level50_start': '"TWIN RIDGES"',
- 'cc_new_BA': 'YOU CAN BUILD ANOTHER HEADQUARTERS NOW',
  'cc_main': 'NEW MINERS COME OUT HERE',
  'cc_basegone': 'A HEADQUARTERS HAS FALLEN',
  'cc_spent': 'A MINER HAS NO CRYSTALS LEFT',
@@ -702,7 +700,7 @@ def xml(src,dst):
         p=re.compile(rf'(<int_{k}>)(.*?)(</int_{k}>)',re.S);assert p.search(t),k
         if v is None: t=p.sub(lambda m:m[1]+re.sub('click on','tap',m[2],flags=re.I)+m[3],t)
         else: t=p.sub(lambda m:m[1]+v+m[3],t)
-    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_army>TAP TWICE FOR THE WHOLE MAP, HOLD FOR TROOPS ON FOOT</int_cc_army>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_foe>TOO CLOSE TO THE ENEMY</int_cc_foe>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_late>TOO LATE TO CANCEL, OVER 75% DONE</int_cc_late>\r\n  <int_cc_bin>FINISHED. DRAG IT INTO THE BIN FOR A REFUND</int_cc_bin>\r\n  <int_cc_refund>FULL REFUND</int_cc_refund>\r\n  <int_cc_stop>TIME STOPPED: DRAG ANYTHING ONTO THE MAP, FREE</int_cc_stop>\r\n  <int_cc_free>LET GO TO PUT IT DOWN, OR DROP IT IN THE BIN</int_cc_free>\r\n  <int_cc_go>TIME RUNS AGAIN</int_cc_go>\r\n  <int_cc_pad>IT NEEDS ITS LANDING PAD FIRST</int_cc_pad>\r\n  <int_cc_side_good>YOU NOW LEAD THE ASTRONAUTS</int_cc_side_good>\r\n  <int_cc_side_evil>YOU NOW LEAD THE ALIENS</int_cc_side_evil>\r\n  <int_code_cheatDebug>DEBUG MODE ON</int_code_cheatDebug>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'+''.join(f'  <int_{k}>{v}</int_{k}>\r\n' for k,v in WORDS.items())+''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))+'</root>');assert 'int_cc_sell' in t
+    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_army>TAP TWICE FOR THE WHOLE MAP, HOLD FOR TROOPS ON FOOT</int_cc_army>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_foe>TOO CLOSE TO THE ENEMY</int_cc_foe>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_late>TOO LATE TO CANCEL, OVER 75% DONE</int_cc_late>\r\n  <int_cc_bin>FINISHED. DRAG IT INTO THE BIN FOR A REFUND</int_cc_bin>\r\n  <int_cc_stop>TIME STOPPED: DRAG ANYTHING ONTO THE MAP, FREE</int_cc_stop>\r\n  <int_cc_free>LET GO TO PUT IT DOWN, OR DROP IT IN THE BIN</int_cc_free>\r\n  <int_cc_go>TIME RUNS AGAIN</int_cc_go>\r\n  <int_cc_pad>IT NEEDS ITS LANDING PAD FIRST</int_cc_pad>\r\n  <int_cc_side_good>YOU NOW LEAD THE ASTRONAUTS</int_cc_side_good>\r\n  <int_cc_side_evil>YOU NOW LEAD THE ALIENS</int_cc_side_evil>\r\n  <int_code_cheatDebug>DEBUG MODE ON</int_code_cheatDebug>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'+''.join(f'  <int_{k}>{v}</int_{k}>\r\n' for k,v in WORDS.items())+''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))+'</root>');assert 'int_cc_sell' in t
     left=[x for x in re.findall(r'<int_(\w+)>([^<]*)<',t) if re.search(r'click|mouse|cursor|press',x[1],re.I)]
     print('mouse wording left:',left)
     open(dst,'wb').write(t.encode('utf-16'))

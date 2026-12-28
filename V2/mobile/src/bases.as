@@ -1,15 +1,10 @@
 // ---- skirmish map 5: a larger battle with rules of its own ----
-// ccBig is on there and off everywhere else. Both sides start with a landing strip, may found more home bases and build next to
+// ccBig is on there and off everywhere else. Both sides start with a transport, may found more home bases and build next to
 // their troops, and the crystals at home run out. A side has lost when its last base falls.
 ccBig = false;
-// what is different from the other skirmish maps (extras.as): two fighters at most, and a strip that runs without power
-ccBigU = {UG:{max:2}};
-ccBigB = {BA:{max:3,maxHealth:4500},BF:{power:0}};
-ccBigHome = {UH:"BF"};
-// the two landing strips that stand there from the start are so many times as tough as one that is built
-ccBigStrip = 3;
-// the strip brings the transport at once, the fighter waits for the Technology Centre
-ccBigNeed = {BA:["BA","BC"],UH:["BF"],UG:["BF","BG"]};
+// what is different from the other skirmish maps (extras.as)
+ccBigB = {BA:{max:3,maxHealth:4500}};
+ccBigNeed = {BA:["BA","BC"]};
 // miners: so many with one base, and so many more for every further one
 ccBigMine = [4,2];
 // Building ground is measured from the two first bases for the whole match, as on the other maps, so nobody can creep forward from
@@ -48,9 +43,6 @@ function ccBases(L)
       if(L.buildings[i].stats.isHQ){ ccBaseNew(L,L.buildings[i],L.ccD0[L.buildings[i].team]); }
       i++;
    }
-   // the strips' radar is on from the start, without its fanfare
-   L.arena.radar.prevActive = true;
-   L.arena.radar.MC._visible = true;
 }
 function ccCopy(d)
 {
@@ -626,6 +618,7 @@ function cbEscort(L, B, P, V, G, us)
    else if((L.count - G.t) % 40 < P.mil){ cbPost(L,B,us,B.site.x,B.site.y,0); }
 }
 // ---- drops: soldiers flown round the front to where it hurts ----
+// with the transport it starts with; only the way to play that lives from it (ferry) buys another one
 cbLoad = [4,5];
 function cbDrop(L, B, P, V)
 {
@@ -639,6 +632,7 @@ function cbDrop(L, B, P, V)
       if(u.active && u.team == B.s && u.stats.carrier && !u.stats.contents.length){ t = u; }
       i--;
    }
+   if(!t && !P.ferry){ return undefined; }
    // cbWant orders what is missing
    B.lift = true;
    if(!t){ return undefined; }

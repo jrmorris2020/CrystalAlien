@@ -207,7 +207,6 @@ function ccExec(L, o)
    {
       if(me)
       {
-         ccXKnown(o.n);
          L.construction.ccDoBuild(L.construction.shortcuts[o.n],o.q);
       }
       else { ccYardStart(L,L.ccB[o.s].yard,o.n); }
@@ -221,7 +220,6 @@ function ccExec(L, o)
       {
          L.cash += L.construction.shortcuts[o.n].cost;
          L.parent.sfx.play("INT_collect");
-         L.parent.hud.showMessage(dialogue("int_cc_refund"));
       }
       else { ccYardStop(L,o.s,L.ccB[o.s].yard,o.n); }
    }
@@ -314,7 +312,7 @@ function ccRoom(L, type, side)
       if(L.units[i].active && L.units[i].type == type && L.units[i].team == side){ n++; }
       i++;
    }
-   return n < st.max;
+   return n < ccXMost(L,side,type);
 }
 function ccHas(L, side, b){ return L.findBuilding(b + "_" + side,side) != false; }
 function ccMay(L, side, type)
@@ -433,9 +431,10 @@ function ccFar(L, side, type, x, y)
    if(ccBig)
    {
       if(st.weapon){ return ccCold(L,side,x,y); }
-      if(st.power && ccTroops(L,side,x + f[0],y + f[1],f[2],f[3])){ return false; }
+      // a landing strip next to troops would walk to the enemy with them
+      if(st.power && !st.isRadar && ccTroops(L,side,x + f[0],y + f[1],f[2],f[3])){ return false; }
    }
-   if(!st.power && !(ccBig && st.isRadar)){ return false; }
+   if(!st.power){ return false; }
    var i = x + f[0] - st.powerMargin;
    var j;
    var v;
@@ -445,7 +444,7 @@ function ccFar(L, side, type, x, y)
       while(j < y + f[1] + f[3] + st.powerMargin)
       {
          v = U[i][j];
-         if(v.isBuilding && v.team == side && (v.stats.power || ccBig && v.stats.isRadar)){ return false; }
+         if(v.isBuilding && v.team == side && v.stats.power){ return false; }
          j++;
       }
       i++;
@@ -489,14 +488,14 @@ function ccYardStop(L, side, y, type)
    var st = L.construction.shortcuts[type];
    if(y.u == type && !y.uDone && !ccTooLate(y.up,st))
    {
-      ccPay(L,side,- Math.floor(y.up / st.constructionTime * st.cost));
+      ccYardBack(L,side,type,y.up);
       y.u = "";
       y.up = 0;
       return undefined;
    }
    if(y.b != type){ return undefined; }
    if(!y.bDone && ccTooLate(y.bp,st)){ return undefined; }
-   ccPay(L,side,- Math.floor(y.bp / st.constructionTime * st.cost));
+   ccYardBack(L,side,type,y.bp);
    y.b = "";
    y.bp = 0;
    y.bDone = false;
@@ -514,11 +513,22 @@ function ccYardStep(L, side, y, type, p)
    ccPay(L,side,c);
    return p + n;
 }
+function ccYardBack(L, side, type, p)
+{
+   var st = L.construction.shortcuts[type];
+   ccPay(L,side,- Math.floor(p / st.constructionTime * st.cost));
+}
+// what an item needs may fall while it is in the works: then it is off and its money comes back, as in the player's sidebar
 function ccYardRun(L, side, y)
 {
    if(y.b.length && !y.bDone)
    {
-      if(!ccMay(L,side,y.b)){ y.b = ""; }
+      if(!ccMay(L,side,y.b))
+      {
+         ccYardBack(L,side,y.b,y.bp);
+         y.b = "";
+         y.bp = 0;
+      }
       else
       {
          y.bp = ccYardStep(L,side,y,y.b,y.bp);
@@ -527,7 +537,12 @@ function ccYardRun(L, side, y)
    }
    if(y.u.length && !y.uDone)
    {
-      if(!ccMay(L,side,y.u)){ y.u = ""; }
+      if(!ccMay(L,side,y.u))
+      {
+         ccYardBack(L,side,y.u,y.up);
+         y.u = "";
+         y.up = 0;
+      }
       else
       {
          y.up = ccYardStep(L,side,y,y.u,y.up);
