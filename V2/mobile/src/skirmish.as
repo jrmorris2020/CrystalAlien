@@ -7,8 +7,8 @@ ccMaps = [
    {m:3,good:[6,7],evil:[17,9],grow:0.1,see:7,ways:[6,10,11,12],fair:[17,18,19]},
    // gun: turrets stay even further back here (ccOursGun). The only field lies near the aliens: six turrets of theirs took all of it
    {m:5,good:[3,6],evil:[18,4],grow:0.1,see:9,ways:[6,7,8,9],fair:[20,21,22],gun:0.45},
-   // the big one with its own rules (bases.as); strip: where the landing strips stand
-   {m:50,good:[21,35],evil:[20,4],grow:0.1,see:8,ways:[13,14,15,16],fair:[23,24,25],big:true,strip:{good:[25,37],evil:[15,4]}}
+   // the big one with its own rules (bases.as); lift: where the first transports stand
+   {m:50,good:[21,35],evil:[20,4],grow:0.1,see:8,ways:[13,14,15,16],fair:[23,24,25],big:true,lift:{good:[24,37],evil:[17,4]}}
 ];
 // a headquarters six times as tough as in the missions, so one lucky strike or one lost battle does not end a match
 ccSkHQ = 6;
@@ -69,15 +69,7 @@ function ccSkSetup()
       this.ccD[a[i]] = cbFieldNew(this,h.stats.dockPos.x,h.stats.dockPos.y);
       cbFieldRun(this,this.ccD[a[i]],5000);
       ccSkSurvey(this,a[i],h.stats.dockPos,M.see);
-      if(M.strip)
-      {
-         var f = new Building(this,"BF_" + a[i],M.strip[a[i]][0],M.strip[a[i]][1]);
-         // it stands outside the base before there is anybody to guard it
-         f.stats.maxHealth *= ccBigStrip;
-         f.health = f.stats.maxHealth;
-         this.buildings.push(f);
-         if(h.friend){ this.camera.focus = h; }
-      }
+      if(M.lift){ this.units.push(new Unit(this,"UH_" + a[i],M.lift[a[i]][0],M.lift[a[i]][1],0.5)); }
       i++;
    }
    if(ccBig){ ccBases(this); }

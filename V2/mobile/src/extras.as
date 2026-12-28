@@ -14,7 +14,11 @@ ccXU = {
    UF:{speed:7,maxHealth:625},
    // the Trike and the Explorer: worth their money now
    UE:{cost:450},
-   UC:{speed:6}
+   UC:{speed:6},
+   // the fighter: two at first, more with a Technology Centre (ccXMore)
+   UG:{max:2},
+   // the engineer takes two places in a transport
+   UB:{seats:2}
 };
 ccXB = {
    BL:{max:2,width:2,height:3,threat:1,isThreat:true,cost:3000,power:0,maxHealth:3000,refinery:true,revenue:100,revenueCount:300},
@@ -22,8 +26,10 @@ ccXB = {
    BD:{maxHealth:900,cost:1200}
 };
 // where they come from, and what has to stand before they can be ordered
-ccXHome = {US:"BC",UR:"BE",UP:"BF"};
-ccXNeed = {US:["BC"],UR:["BE"],BL:["BA","BE","BF"],UP:["BF","BG"]};
+ccXHome = {US:"BC",UR:"BE",UP:"BF",UH:"BF"};
+ccXNeed = {US:["BC"],UR:["BE"],BL:["BA","BE","BF"],UP:["BF","BG"],UG:["BF"],UH:["BF"]};
+// how many more of them a side may have once that building stands
+ccXMore = {UG:["BG",2]};
 // a driller earns by the crystals under its six tiles; this many at least. And it may not narrow a road: this many tiles of
 // open ground across it, itself included
 ccXOres = 2;
@@ -38,12 +44,14 @@ function ccXUnit(s)
    var h = ccXHome[k];
    if(ccBig)
    {
-      n = ccBigU[k];
-      for(var i in n){ s[i] = n[i]; }
-      if(ccBigHome[k]){ h = ccBigHome[k]; }
-      if(s.miner){ s.home = ccHome(s.parent.parent,s.parent.team); }
+      // the first transport is there before any landing strip
+      if(s.miner || k == "UH"){ s.home = ccHome(s.parent.parent,s.parent.team); }
    }
-   if(h){ s.home = s.parent.parent.findBuilding(h + "_" + s.team,s.parent.team); }
+   if(h)
+   {
+      h = s.parent.parent.findBuilding(h + "_" + s.team,s.parent.team);
+      if(h || !(ccBig && k == "UH")){ s.home = h; }
+   }
    if(s.type == "UR_evil"){ s.altitude = 20; }
 }
 function ccXBuild(s)
@@ -71,6 +79,13 @@ function ccXMay(L, side, type)
    }
    return true;
 }
+// the most of a type a side may have now
+function ccXMost(L, side, type)
+{
+   var n = L.construction.shortcuts[type].max;
+   var m = ccSkOn ? ccXMore[type.substr(0,2)] : false;
+   return m && L.findBuilding(m[0] + type.substr(2),side) ? n + m[1] : n;
+}
 function ccXMenu(C)
 {
    var L = C.parent;
@@ -79,12 +94,11 @@ function ccXMenu(C)
    {
       C.shortcuts[k + "_good"].active = ccXMay(L,t,k + "_good");
       C.shortcuts[k + "_evil"].active = ccXMay(L,t,k + "_evil");
-      // the first time something new can be ordered, a line says what it is good for; until it has been ordered once
-      if(C.shortcuts[k + "_" + t].active && !L.ccMet[k])
-      {
-         L.ccMet[k] = true;
-         if(!CC.met[k]){ L.parent.hud.showMessage(dialogue("int_" + k + "_" + t + "_title") + ": " + dialogue("int_cc_new_" + k)); }
-      }
+   }
+   for(var k in ccXMore)
+   {
+      C.shortcuts[k + "_good"].ccUp = ccXMost(L,t,k + "_good") - C.shortcuts[k + "_good"].max;
+      C.shortcuts[k + "_evil"].ccUp = ccXMost(L,t,k + "_evil") - C.shortcuts[k + "_evil"].max;
    }
    if(!ccBig){ return undefined; }
    for(var k in ccBigNeed)
@@ -92,19 +106,43 @@ function ccXMenu(C)
       C.shortcuts[k + "_good"].active = ccXMay(L,t,k + "_good");
       C.shortcuts[k + "_evil"].active = ccXMay(L,t,k + "_evil");
    }
-   if(C.shortcuts["BA_" + t].active && !L.ccMet.BA)
-   {
-      L.ccMet.BA = true;
-      L.parent.hud.showMessage(dialogue("int_cc_new_BA"));
-   }
 }
-function ccXKnown(type)
+// ---- places in a transport ----
+function ccSeats(u){ return u.stats.seats ? u.stats.seats : 1; }
+function ccAboard(t)
 {
-   var k = type.substr(0,2);
-   if(!ccXNeed[k] || CC.met[k]){ return undefined; }
-   if(!CC.met){ CC.met = new Object(); }
-   CC.met[k] = 1;
-   ccSave();
+   var n = 0;
+   var i = t.stats.contents.length - 1;
+   while(i > -1)
+   {
+      n += ccSeats(t.stats.contents[i]);
+      i--;
+   }
+   return n;
+}
+function ccFits(t, u){ return ccAboard(t) + ccSeats(u) <= t.stats.capacity; }
+// a small bar to the right of our transport, dark grey and filled up with yellow from below; only while somebody is in it
+function ccLoadBar(u, up)
+{
+   var n = u.friend ? ccAboard(u) : 0;
+   if(n != u.ccLd)
+   {
+      u.ccLd = n;
+      u.ccBar.removeMovieClip();
+      u.ccBar = undefined;
+      if(!n){ return undefined; }
+      var m = u.MC.createEmptyMovieClip("seats",5);
+      var h = Math.round(30 * min(1,n / u.stats.capacity));
+      m.beginFill(0x333333,100);
+      m.moveTo(0,0); m.lineTo(8,0); m.lineTo(8,34); m.lineTo(0,34); m.lineTo(0,0);
+      m.endFill();
+      m.beginFill(0xFFD800,100);
+      m.moveTo(2,32 - h); m.lineTo(6,32 - h); m.lineTo(6,32); m.lineTo(2,32); m.lineTo(2,32 - h);
+      m.endFill();
+      m._x = u.stats.size2 + 24;
+      u.ccBar = m;
+   }
+   if(n){ u.ccBar._y = Math.round(- up - 27); }
 }
 // ---- the driller ----
 // the tiles a side has seen, or false when it sees everything: with a satellite up, or the clear-skies cheat
@@ -249,14 +287,12 @@ function ccXGift(u, n)
    ccPay(L,u.team,- n);
    if(u.team == L.parent.team && !L.ccB[u.team])
    {
-      L.parent.hud.showMessage(dialogue("int_cc_crate"));
       if(!L.arena.onDisplay(u)){ L.parent.sfx.play("INT_collect"); }
    }
 }
 // ---- setting a match up ----
 function ccXSetup(L, g, e)
 {
-   L.ccMet = new Object();
    L.ccXM = ccXMiddle(L,g,e);
    L.ccXT = ccXCrate.every;
 }

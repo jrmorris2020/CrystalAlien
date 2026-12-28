@@ -192,7 +192,6 @@ function ccExec(L, o)
    {
       if(me)
       {
-         ccXKnown(o.n);
          L.construction.ccDoBuild(L.construction.shortcuts[o.n],o.q);
       }
       else { ccYardStart(L,L.ccB[o.s].yard,o.n); }
@@ -206,7 +205,6 @@ function ccExec(L, o)
       {
          L.cash += L.construction.shortcuts[o.n].cost;
          L.parent.sfx.play("INT_collect");
-         L.parent.hud.showMessage(dialogue("int_cc_refund"));
       }
       else { ccYardStop(L,o.s,L.ccB[o.s].yard,o.n); }
    }
@@ -297,7 +295,7 @@ function ccRoom(L, type, side)
       if(L.units[i].active && L.units[i].type == type && L.units[i].team == side){ n++; }
       i++;
    }
-   return n < st.max;
+   return n < ccXMost(L,side,type);
 }
 function ccHas(L, side, b){ return L.findBuilding(b + "_" + side,side) != false; }
 function ccMay(L, side, type)
@@ -416,9 +414,10 @@ function ccFar(L, side, type, x, y)
    if(ccBig)
    {
       if(st.weapon){ return ccCold(L,side,x,y); }
-      if(st.power && ccTroops(L,side,x + f[0],y + f[1],f[2],f[3])){ return false; }
+      // a landing strip next to troops would walk to the enemy with them
+      if(st.power && !st.isRadar && ccTroops(L,side,x + f[0],y + f[1],f[2],f[3])){ return false; }
    }
-   if(!st.power && !(ccBig && st.isRadar)){ return false; }
+   if(!st.power){ return false; }
    var i = x + f[0] - st.powerMargin;
    var j;
    var v;
@@ -428,7 +427,7 @@ function ccFar(L, side, type, x, y)
       while(j < y + f[1] + f[3] + st.powerMargin)
       {
          v = U[i][j];
-         if(v.isBuilding && v.team == side && (v.stats.power || ccBig && v.stats.isRadar)){ return false; }
+         if(v.isBuilding && v.team == side && v.stats.power){ return false; }
          j++;
       }
       i++;

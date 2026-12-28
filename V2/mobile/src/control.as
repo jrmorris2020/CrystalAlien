@@ -57,7 +57,11 @@
                if(ccBig && t.stats.isHQ && t.friend && L.ccMain[t.team] != t.ccId)
                {
                   ccSend(L,"main",[],t,0,0);
-                  L.parent.hud.showMessage(dialogue("int_cc_main"));
+                  if(!(CC.main > 2))
+                  {
+                     CC.main = CC.main ? CC.main + 1 : 1;
+                     L.parent.hud.showMessage(dialogue("int_cc_main"));
+                  }
                }
             }
             if(s == "target")

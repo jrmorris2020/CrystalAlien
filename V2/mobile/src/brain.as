@@ -701,6 +701,7 @@ function cbWant(L, B, P, C, spare)
       if(k == "!!" && look){ break; }
       var n = Number(plan[i].substr(2));
       if(k == "UD"){ n = min(n,P.mine + (ccBig ? ccBigMine[1] * (C.BA - 1) : 0)); }
+      if(ccSkOn && ccXMore[k]){ n = min(n,ccXMost(L,B.s,k + "_" + B.s)); }
       if(k == "US"){ n = B.eyes > 5 ? 0 : min(n,P.eyes); }
       if(k == "BL" && n > (C.BL ? C.BL : 0) && !cbOreReady(L,B,C)){ n = 0; }
       if(k == "BA" && n > C.BA && y.b.substr(0,2) != k && (!ccBig || !cbSiteReady(L,B))){ n = 0; }
@@ -769,7 +770,7 @@ function cbWant(L, B, P, C, spare)
    {
       // a transport, and soldiers to fill it
       k = C.UH ? "UA" : "UH";
-      if(ccMay(L,B.s,k + "_" + B.s) && (C[k] ? C[k] : 0) < L.construction.shortcuts[k + "_" + B.s].max){ W.u = k; }
+      if(ccMay(L,B.s,k + "_" + B.s) && (C[k] ? C[k] : 0) < ccXMost(L,B.s,k + "_" + B.s)){ W.u = k; }
    }
    if(L.ccSuper && C.BH && B.lv > 0 && !C.UKwait && L.count - B.strikeT > (B.lv > 2 ? 1400 : B.lv > 1 ? 2100 : 3600) && ccCash(L,B.s) > (ram ? 1100 : 4200) && y.u.substr(0,2) != "UK"){ W.u = "UK"; }
    return W;
@@ -815,7 +816,7 @@ function cbNextUnit(L, B, P, C)
       var k = cbKinds[i++];
       if(w[k] == undefined){ continue; }
       var t = k + "_" + B.s;
-      var mx = L.construction.shortcuts[t].max;
+      var mx = ccXMost(L,B.s,t);
       var have = C[k] ? C[k] : 0;
       if(have < mx && ccMay(L,B.s,t))
       {
