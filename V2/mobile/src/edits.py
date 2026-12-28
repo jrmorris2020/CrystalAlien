@@ -673,7 +673,7 @@ WORDS={'US_good_title': 'Pathfinder Scout',
  # the bear trap and the satellite's pulse
  'cc_trap': 'TAP THE SCOUT AGAIN TO SET A TRAP NEXT TO CRYSTALS',
  'cc_trap_no': 'A TRAP HAS TO LIE NEXT TO CRYSTALS',
- 'cc_trap_set': 'TRAP SET. IT HOLDS FOR TWO MINUTES',
+ 'cc_trap_set': 'TRAP SET. LIVE IN # SECONDS, GONE IN *',
  'cc_trap_seen': 'TRAP FOUND. SOLDIERS CAN SHOOT IT',
  'cc_trap_miner': 'YOUR TRAP HAS CAUGHT A MINER',
  'cc_trap_hit': 'YOUR TRAP HAS CAUGHT A VEHICLE',

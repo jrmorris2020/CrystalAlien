@@ -128,7 +128,8 @@ Built because the owner wants longer matches in which tactics can turn the middl
 
 So between computers nothing changed. They do not plan an attack round a caught miner, or sneak through the dim; whether people do is for people to find out. Not worse either: the known tricks win 9% against Hard and 4% against Lunatic (576 matches), and three that looked stronger at first won 19% of 192 on the old rules and 17% on these. Lunatic beats Hard in 102 of 159 matches, 97 of 159 before.
 
-- **A trap beside a working miner catches something three times in four,** half of the time within 20 seconds, because a miner visits every crystal of its small box. That is no hard read. With 15 seconds until the trap is live and 45 seconds of life (`ccTrap.arm=345`, `ccTrap.life=1035`) it is about four in ten. Not switched on, for the owner to decide.
+- **How often a trap beside a working miner catches something:** the first version, live at once for two minutes, 65 of 82 (79%), because a miner visits every crystal of its small box. Now it is live after 15 seconds and gone after 45 (`ccTrap.arm`, `ccTrap.life`): 83 of 144 (58%), half of them within about 7 seconds of going live. An earlier count of 31 in 71 was too small and too kind. Gone after 30 seconds would be 60 of 144 (42%). The owner decides by playing.
+- All the other numbers here were measured with the first version of the trap, which catches more.
 - A side whose computer sets traps against one that does not wins 51% of 119. Of 64 caught miners 6 were destroyed within 20 seconds, 9%; at any other time it is about 2%.
 - Map 5: a second headquarters before the factory loses about three in four matches to an early attack, with traps (29% of 48 won) and without (23%).
 - A pulse every 30, 60 or 120 seconds makes no difference between computers (60 matches each).

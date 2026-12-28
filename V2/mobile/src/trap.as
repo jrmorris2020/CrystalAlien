@@ -1,9 +1,11 @@
 // ---- the bear trap, in a skirmish only ----
 // A Scout sets it beside crystals: it has to stand still there for three seconds. The first enemy vehicle that drives onto that one
-// tile is held for ten seconds, unhurt; it can still shoot. It takes a guess where the enemy will drive, and it can be answered: an
+// tile is held for ten seconds, unhurt; it can still shoot. It takes a guess where the enemy will drive, and when: it is live
+// fifteen seconds after it was set and gone thirty seconds later. It can be answered: an
 // enemy Scout close by uncovers it, soldiers then shoot it, and an engineer next to the vehicle sets it free at once.
-// lay: turns the Scout needs; hold: turns the vehicle is held; life: turns until the trap falls apart; most: traps of one side
-ccTrap = {lay:69,arm:0,hold:230,life:2760,most:2,health:100,look:2.5};
+// all in turns, 23 a second. lay: what the Scout needs; arm: from then until the trap is live; life: from then until it falls apart;
+// hold: how long the vehicle is held; most: traps of one side; look: tiles at which a Scout finds it
+ccTrap = {lay:69,arm:345,hold:230,life:1035,most:2,health:100,look:2.5};
 // drives by itself, but not a Scout: it is the one that finds traps
 function ccWheels(u)
 {
@@ -138,7 +140,7 @@ function ccTrapLay(L, u)
    if(me)
    {
       L.parent.sfx.play("INT_constructioncomplete_unit");
-      L.parent.hud.showMessage(dialogue("int_cc_trap_set"));
+      L.parent.hud.showMessage(dialogue("int_cc_trap_set").split("#").join(Math.round(ccTrap.arm / 23)).split("*").join(Math.round(ccTrap.life / 23)));
    }
 }
 // found by an enemy Scout close by, and then shot at by soldiers who have nothing better to do
@@ -240,8 +242,9 @@ function ccTrapPic(L, t)
 function ccTrapShow(L, t)
 {
    t.MC._visible = t.s == L.parent.team || t.seen || L.arena.shroud.all;
-   // the last ten seconds show
-   t.MC._alpha = L.count - t.t > ccTrap.life - 230 ? 55 : 100;
+   // faint until it is live, and paler again in the last ten seconds
+   var n = L.count - t.t;
+   t.MC._alpha = n < ccTrap.arm ? 35 : n > ccTrap.life - 230 ? 60 : 100;
 }
 // the first three times a Scout is picked, a line says what it can do
 function ccTrapHint(L, u)
