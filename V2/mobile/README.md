@@ -28,6 +28,12 @@ It starts from V1's phone version and shares no code with V1 or with the PC vers
 - **The computer** uses all of it by the same rules. On Hard and Lunatic it picks one of four ways to play that suit the map: soldiers first where the bases are close, vehicles first where they are far apart. It attacks after about two minutes if it sees no defence. It keeps its units and miners out of the reach of turrets until it is strong enough for them, opens a road closed by turrets with the superweapon, puts everything into turrets and fighters when its base is overrun, and leaves single scouts to a few units. `V2/balance-notes.md` has the tricks it was tested against.
 - **Lunatic on maps 3, 4 and 5 gets nothing for free,** a trial: no extra income, no faster yard, no harder hits. It explores, pays and builds like you, and is only better at it than Hard, with ways to play that a search found for these maps (`fair` in `ccMaps`, `cbOwn` in `brain.as`). Maps 1 and 2 still have the Lunatic with gifts.
 
+**Soft fog, the satellite's pulse and the bear trap** (skirmish only, a trial; `soft.as` and `trap.as`).
+- **Ground out of sight goes dim** after a minute (`ccSoftT`). It never turns black again: the ground stays drawn. Enemy troops in it vanish, on the radar too. Enemy buildings stay as they were last seen; one that was built or lost there meanwhile is not known until somebody looks again. Units and buildings keep the ground round them in the open as far as they can shoot, at least three tiles, a Scout five. Whoever shoots at you from the dim shows for five seconds.
+- **The satellite no longer lifts the fog.** It sends a pulse every minute (`ccPulseT`), the first as soon as it stands. A ring runs out over the map: what it passes gives itself away at that moment. New buildings appear, lost ones go, and a red bubble marks every enemy unit for three seconds, without saying which kind. It works over black ground as well but uncovers none. No pulse while power is low. The radar of the Landing Strip stays as it was.
+- **The bear trap:** pick one Scout and tap it again. It sets a trap on its tile if it can stand still there for three seconds, next to crystals only. The first enemy vehicle that drives onto that tile is held for ten seconds, unhurt, and can still shoot. A trap lies for two minutes and costs nothing; a side has two at most, and a third takes the place of the oldest. An enemy Scout within two and a half tiles uncovers it, and soldiers then shoot it. An engineer next to the vehicle frees it at once: tap the vehicle with the engineer picked. All numbers are in `ccTrap`.
+- **The computer** forgets, gets pulses and is caught like you, on every skill. It remembers an army it lost sight of where it last saw it, for three minutes. Hard and Lunatic set traps beside miners that work unguarded.
+
 **Skirmish map 5, Twin Ridges.** Larger than the others, 40 by 40 tiles, after a drawing of the owner's, and with rules of its own, which are to make it more like a classic strategy game. They are in `bases.as` and only count there (`ccBig`); the map itself is written down in `map5.py`.
 - **Both sides start with a landing strip.** It needs no power, gives the radar from the first second and brings the transport at once. The fighter waits for the Technology Centre, and a side has two at most.
 - **More headquarters:** $3,000, 4,500 health, three at most, once a Training Camp stands. Miners unload at the nearest one, and every new one allows two more miners. Tap one, and new miners come out there. A side has lost when its last one falls.
@@ -73,6 +79,8 @@ As in V1 (see the table in the main README), and:
 | `skirmish.as` | Maps, starting places, first attack |
 | `bases.as`, `map5.py` | Skirmish map 5: its rules, how the computer plays with them, and its ground |
 | `brain.as` | The computer commander, with scouts, drillers and its ways to play (`cbPlansX`, `cbTaste`; `ccMaps` in `skirmish.as` says which suit a map). What each skill does is in `cbLv` |
+| `soft.as` | What each side remembers of the ground (`ccFog`), the satellite's pulse, and how both are drawn |
+| `trap.as` | The bear trap, and how the computer uses it |
 | `debug.as` | The debug mode |
 | `cc.as` | Sliders and the keys on the map |
 | `new/`, `newart.py` | The new pictures, and what puts them into the game |

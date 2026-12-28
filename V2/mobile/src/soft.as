@@ -359,6 +359,7 @@ function ccSoftView(L)
    V.rdim._xscale = R.tileSize * 100;
    V.rdim._yscale = R.tileSize * 100;
    V.on = true;
+   V.sh = true;
    V.busy = false;
    L.ccSoftV = V;
    return V;
@@ -371,10 +372,16 @@ function ccSoftDraw(L)
    var A = L.arena;
    var on = !A.shroud.all;
    var i;
+   // where no explored ground on the screen is dim, the layer costs nothing
+   var sh = on && ccDimNear(A,F);
+   if(sh != V.sh)
+   {
+      V.sh = sh;
+      V.dim._visible = sh;
+   }
    if(on != V.on)
    {
       V.on = on;
-      V.dim._visible = on;
       V.rdim._visible = on;
    }
    // buildings that are only remembered
@@ -417,6 +424,26 @@ function ccSoftDraw(L)
    }
    if(F.ring || F.bub.length){ ccSkyDraw(L,V,F); }
    else if(V.busy){ ccSkyClear(V); }
+}
+function ccDimNear(A, F)
+{
+   var x = max(0,Math.floor(- A.ccX / 96));
+   var x1 = min(A.cols + 1,Math.floor((A.viewWidth - A.ccX) / 96) + 2);
+   var y0 = max(0,Math.floor(- A.ccY / 48));
+   var y1 = min(A.rows + 1,Math.floor((A.viewHeight - A.ccY) / 48) + 2);
+   while(x <= x1)
+   {
+      var c = F.dk[x];
+      var e = A.shroud.tiles[x];
+      var y = y0;
+      while(y <= y1)
+      {
+         if(c[y] && e[y]){ return true; }
+         y++;
+      }
+      x++;
+   }
+   return false;
 }
 function ccSkyClear(V)
 {

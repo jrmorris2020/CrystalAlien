@@ -3,7 +3,7 @@
 // tile is held for ten seconds, unhurt; it can still shoot. It takes a guess where the enemy will drive, and it can be answered: an
 // enemy Scout close by uncovers it, soldiers then shoot it, and an engineer next to the vehicle sets it free at once.
 // lay: turns the Scout needs; hold: turns the vehicle is held; life: turns until the trap falls apart; most: traps of one side
-ccTrap = {lay:69,hold:230,life:2760,most:2,health:100,look:2.5};
+ccTrap = {lay:69,arm:0,hold:230,life:2760,most:2,health:100,look:2.5};
 // drives by itself, but not a Scout: it is the one that finds traps
 function ccWheels(u)
 {
@@ -190,7 +190,7 @@ function ccTrapStep(u)
    while(i > -1)
    {
       var t = L.ccTraps[i];
-      if(t.active && t.s != u.team && t.x == u.tilePos.x && t.y == u.tilePos.y)
+      if(t.active && L.count - t.t >= ccTrap.arm && t.s != u.team && t.x == u.tilePos.x && t.y == u.tilePos.y)
       {
          ccTrapOff(L,i);
          u.ccHeld = L.count + ccTrap.hold;

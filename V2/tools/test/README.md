@@ -13,6 +13,8 @@ Build a test copy first; it has the hooks from `V2/mobile/src/hooks.as`:
 | `mix.js "name" "ccXU.UF.cost=1100" 10` | How matches between two equal commanders go, with a change to the numbers: length, winners, what gets built, what does the damage |
 | `ladder.js 5` | Does a higher skill still beat a lower one? A folder behind the number tests other rules |
 | `missions.js /tmp/before /tmp/sim 2500 missions` | Are the story missions still the same, turn by turn? Make `/tmp/before` with `gen.py` from the older sources |
+| `course.js /tmp/sim out.json 20 1` | How long matches last, who leads at which minute and still wins, and how many traps catch something. `course.js show a.json b.json` compares |
+| `traps.js /tmp/sim` | Do the bear trap, the soft fog and the satellite's pulse keep to their rules? |
 | `browser.js /tmp/t match.js` | Does the browser version give the same match as the simulator? |
 | `browser.js /tmp/t shown.js` | Is everything in the battle also on the screen, and nothing else? |
 | `browser.js /tmp/t mash.js` | Does the debug mode survive random taps? `SEED=3`, `MIS=10` for a mission |

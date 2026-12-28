@@ -116,6 +116,25 @@ So whoever never expands falls behind, and whoever expands without an army is pu
 
 **Two faults the playtest found there.** The landing strip stood on nobody's building list because it is there from the start, so the computer never built a lost one again. Three engineers flown in at minute 1.3 took it and won 24 of 32 matches against Hard; with the strip on the lists they win none of 12. And a vehicle shot in the very turn it steps on to the next tile kept that tile for the rest of the match, a fault of the original that is on every map: 12 tiles in 6 matches on map 5, 8 in 8 on map 3. Now none.
 
+## Soft fog, the pulse and the bear trap (28 December 2026, phone, a trial)
+Built because the owner wants longer matches in which tactics can turn the middle of the game. Two computers at Hard, all five maps, 200 matches each:
+
+| | Before | With all three |
+|---|---|---|
+| Length, median | 11.4 min | 11.8 min |
+| Whoever leads at minute 3 wins | 79% | 78% |
+| Whoever leads at half time wins | 89% | 90% |
+| Won from more than 10% / 20% behind | 31 / 8 | 34 / 8 |
+
+So between computers nothing changed. They do not plan an attack round a caught miner, or sneak through the dim; whether people do is for people to find out. Not worse either: the known tricks win 9% against Hard and 4% against Lunatic (576 matches), and three that looked stronger at first won 19% of 192 on the old rules and 17% on these. Lunatic beats Hard in 102 of 159 matches, 97 of 159 before.
+
+- **A trap beside a working miner catches something three times in four,** half of the time within 20 seconds, because a miner visits every crystal of its small box. That is no hard read. With 15 seconds until the trap is live and 45 seconds of life (`ccTrap.arm=345`, `ccTrap.life=1035`) it is about four in ten. Not switched on, for the owner to decide.
+- A side whose computer sets traps against one that does not wins 51% of 119. Of 64 caught miners 6 were destroyed within 20 seconds, 9%; at any other time it is about 2%.
+- Map 5: a second headquarters before the factory loses about three in four matches to an early attack, with traps (29% of 48 won) and without (23%).
+- A pulse every 30, 60 or 120 seconds makes no difference between computers (60 matches each).
+- Speed: the rules take as long as before. A picture with dim ground on it took about 3 ms more on a computer without a graphics chip (11 instead of 8); without dim ground on the screen the layer is off.
+- The computer still picks its crystals without looking at the fog (`cbOre`), as before.
+
 ## Correction
 Earlier notes gave income five times too low, because the game multiplies what a miner or driller brings by five. A miner really brings $1,100 to $1,400 a minute and has paid for itself after about one minute, not five or six. A driller on full crystals brings $2,300 a minute and pays for itself in 80 seconds, not six and a half minutes. That is why drillers now cost $3,000, come late, stop at two and earn by the crystals under them.
 
