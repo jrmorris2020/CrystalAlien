@@ -82,6 +82,40 @@ Lunatic used to see the whole map from the start. Now it explores with scouts li
 
 So it lost nothing. It still chooses its crystals without looking at the fog, as every skill does (`cbOre` in `brain.as`).
 
+## The patch notes of 27 December 2026 (phone)
+**A box for every miner.** Three miners sent one by one to the same crystals bring $1,300 a minute each on map 1 (it was $490 while they shared a box) and $1,500 to 1,750 on maps 2 to 4. Without a box a miner strays up to 16 tiles, with one at most two. The box helped the astronauts more, so the places on maps 2, 3 and 4 moved. Hard against Hard, the astronauts now win 45% of 74 matches on map 1, 58% of 76 on map 2, 47% of 74 on map 3 and 49% of 140 on map 4.
+
+**Where turrets may stand.** The owner asked about a circle round the centre of all buildings, weighted by their price. With a radius of six tiles the turret tricks won 13 of 44 matches on map 3, with the border as it is 2 of 44, because whoever builds in one direction pulls the circle along. So the border stays, everything the border allows is shown in blue, and map 5 adds warmth: a turret needs buildings near it, and turrets warm nothing.
+
+**A Lunatic without gifts (maps 3, 4 and 5).** With its bonuses Lunatic beats Hard in 89% of 160 matches; without them and with Hard's own plans in 53%. So it needed better play. A search let plans, tastes and habits change at random, kept what won, and tried the best again in fresh matches (`tools/test/tricks/lunatic.js`). What came out:
+
+| Map | Beats Hard | As astronauts / aliens | Known tricks beat it |
+|---|---|---|---|
+| 3 | 65% of 208 | 57% / 73% | 4% of 64 |
+| 4 | 73% of 244 | 75% / 71% | 2% of 64 |
+| 5 | 62% of 156 | 67% / 56% | 6% of 48 |
+
+The last matches of these, played after the ways had been chosen, gave 64% of 64, 76% of 64 and 58% of 48.
+
+- What the winners have in common: on maps 3 and 4 the openings are Hard's best ones, soldiers before the factory. The rest is habits: they go for the second round of attacks with a little less (`wave`, `few`), start to dodge rockets earlier (`dK`), and once the list is done they buy almost only ClawTanks (`cbTaste`). On map 5 an early attack with ClawTanks, and the second headquarters behind it, did best (70% of 78).
+- Tried and dropped, by how often the side with it won: units that shoot further keep out of the reach of the others (44, 51 and 53% of 72 matches on maps 2, 3 and 4), what is badly hurt pulls back (54%), the garrison waits by the crystals (53%), miners shun every fighter in sight (39%).
+
+**Skirmish map 5.** Two equal computers need 15 minutes, the median; the astronauts win 49% of 48. Seven ways to play met each other in 168 matches there. This is how often each won:
+
+| When the second headquarters comes | Wins |
+|---|---|
+| right behind the factory, with four soldiers | 69% |
+| after five ClawTanks and an attack with them | 65% |
+| after three ClawTanks | 63% |
+| after four soldiers, before the factory | 56% |
+| after five Trikes and an attack with them | 52% |
+| before there is an army | 32% |
+| only when the crystals at home run low | 14% |
+
+So whoever never expands falls behind, and whoever expands without an army is punished, as the owner wants it. The computer first did it the last way, and a player who simply expanded early beat it 15 times in 16. It sends its garrison to the place first, founds when it holds it, and puts two turrets there. Landing soldiers from the transport costs the computer more than it brings (33 to 46% against the same play without), so only one of its ways does it, late. Crystals at home last about ten minutes.
+
+**Two faults the playtest found there.** The landing strip stood on nobody's building list because it is there from the start, so the computer never built a lost one again. Three engineers flown in at minute 1.3 took it and won 24 of 32 matches against Hard; with the strip on the lists they win none of 12. And a vehicle shot in the very turn it steps on to the next tile kept that tile for the rest of the match, a fault of the original that is on every map: 12 tiles in 6 matches on map 5, 8 in 8 on map 3. Now none.
+
 ## Correction
 Earlier notes gave income five times too low, because the game multiplies what a miner or driller brings by five. A miner really brings $1,100 to $1,400 a minute and has paid for itself after about one minute, not five or six. A driller on full crystals brings $2,300 a minute and pays for itself in 80 seconds, not six and a half minutes. That is why drillers now cost $3,000, come late, stop at two and earn by the crystals under them.
 

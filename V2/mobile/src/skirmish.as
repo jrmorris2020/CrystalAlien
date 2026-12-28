@@ -4,10 +4,10 @@
 ccMaps = [
    {m:10,good:[5,23],evil:[26,7],grow:0.02,see:7,ways:[0,1,2,3]},
    {m:7,good:[5,27],evil:[18,10],grow:0.07,see:9,ways:[8,10,11,12]},
-   {m:3,good:[6,6],evil:[17,9],grow:0.1,see:7,ways:[6,10,11,12]},
-   {m:5,good:[3,7],evil:[18,4],grow:0.1,see:9,ways:[6,7,8,9]},
+   {m:3,good:[6,7],evil:[17,9],grow:0.1,see:7,ways:[6,10,11,12],fair:[17,18,19]},
+   {m:5,good:[3,6],evil:[18,4],grow:0.1,see:9,ways:[6,7,8,9],fair:[20,21,22]},
    // the big one with its own rules (bases.as); strip: where the landing strips stand
-   {m:50,good:[21,35],evil:[20,5],grow:0.1,see:8,ways:[13,14,15,16],big:true,strip:{good:[25,37],evil:[15,4]}}
+   {m:50,good:[21,35],evil:[20,4],grow:0.1,see:8,ways:[13,14,15,16],fair:[23,24,25],big:true,strip:{good:[25,37],evil:[15,4]}}
 ];
 // a headquarters six times as tough as in the missions, so one lucky strike or one lost battle does not end a match
 ccSkHQ = 6;

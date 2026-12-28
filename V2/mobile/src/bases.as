@@ -339,7 +339,7 @@ function cbBases(L, B, P)
    // before a new one is ordered, the garrison takes its place, and stays until two turrets stand there
    var S = B.site && B.siteC ? B.site : false;
    if(S){ k += "site"; }
-   var out = B.nb > 1 && (P.ahead || cbBare(L,B));
+   var out = B.nb > 1 && cbBare(L,B);
    if(out){ k += "out"; }
    if(k == B.bk || !mine.length){ return undefined; }
    B.bk = k;
@@ -406,7 +406,6 @@ function cbUnion(L, l)
 // where the garrison waits: in front of the headquarters, or round a base out in the open
 function cbAhead(L, B, G)
 {
-   B.gx = 0;
    if(!ccBig || !B.ahead || B.ahead.x == B.hx && B.ahead.y == B.hy)
    {
       cbFront(L,B,9,G);
@@ -460,26 +459,9 @@ function cbSiteGun(L, B, S)
    S.r = 6;
 }
 // ---- where another base pays ----
-// what the crystals near its bases still hold; below this much it looks for more
-cbLow = 6000;
-function cbLeft(L, B)
-{
-   var l = L.arena.baitList;
-   var a = L.arena.baits;
-   var D = L.ccD[B.s].d;
-   var n = 0;
-   var i = l.length - 1;
-   while(i > -1)
-   {
-      if(D[l[i].x][l[i].y] < 15){ n += l[i].ccLeft + a[l[i].x][l[i].y]; }
-      i--;
-   }
-   return n;
-}
 function cbSiteReady(L, B)
 {
-   var low = cbLv[B.how].low;
-   if(B.siteT > L.count || cbLeft(L,B) > (low ? low : cbLow)){ return false; }
+   if(B.siteT > L.count){ return false; }
    if(!B.site){ B.site = cbSpotNew(L,B,"BA_" + B.s); }
    if(!B.site.done){ return false; }
    if(!(B.site.s > -9999))

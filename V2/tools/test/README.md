@@ -28,6 +28,7 @@ Build a test copy first; it has the hooks from `V2/mobile/src/hooks.as`:
 | `tricks/panel.js /tmp/phone 2 2,3 all` | How often does each trick beat Hard and Lunatic? Two matches for every map and side. Names instead of `all` play only those |
 | `tricks/search.js /tmp/phone 10 0,1,2,3 2,3 found.json` | Are there new ones? Ten minutes for each map: orders, places and habits change at random, and what wins stays. `panel.js` also takes the file it writes |
 | `tricks/plans.js` | Better plans for the computer, against the same tricks |
+| `tricks/lunatic.js /tmp/phone 3 20 found.json` | Better ways to play for a Lunatic that gets nothing for free, here twenty minutes for map 4 (maps count from 0). `check /tmp/phone 60` plays the ways that are in the rules in fresh matches against Hard |
 | `tricks/story.js` | What happens in one match, minute by minute |
 
 A way that wins three matches in four of 24 fresh ones, or wins quickly at little cost, needs an answer. Two equal commanders are at one in two.

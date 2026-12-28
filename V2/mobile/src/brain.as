@@ -43,12 +43,26 @@ cbPlansX = [
    ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
    ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","UF4","BL1","UG2","BG1","UF5","BL2","UP2","UA5","UE4","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2"],
    ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
-   // the big map: a second headquarters with two more miners when the crystals at home run low. With a driller first, with the
-   // Technology Centre first, with an army first, or with soldiers flown round the front
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR2","US1","UD4","UF3","BL1","BA2","UD6","UF5","BB2","BL2","BG1","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
-   ["BB1","BC1","UD4","UA4","!!","BE1","--","US1","UR1","BG1","UG2","UF3","UP2","BA2","UD6","BB2","UC3","UF5","BD2","UE5","BH1","BB3","BD4","BL1","BL2"],
-   ["BB1","BC1","UD3","UA5","!!","BE1","--","UE3","UR3","US1","UD4","UF4","UC2","BA2","UD6","BB2","UF5","BD2","BG1","UE5","UG2","UP2","BD4","BB3","BH1","BL1","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR2","US1","UD4","UF3","BA2","UD6","UF5","BB2","BD2","BG1","UE5","UC3","BD4","BB3","UP2","UG2","BL1","BH1","BL2"]
+   // the big map: a second headquarters with two more miners in the first minutes, usually at the crystals in the middle. Right
+   // after the factory, after three ClawTanks, after an early attack with them, or right after the first soldiers. The landing strip
+   // stands there from the start; it is in the lists so that a lost one is built again
+   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","BA2","UD6","--","UR2","US1","UF3","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","--","UR2","US1","UD4","UF3","BA2","UD6","BG1","UG2","UF5","BB2","UC3","UP2","BL1","BD2","UE5","BH1","BB3","BD4","BL2"],
+   ["BB1","BC1","UD3","UA3","!!","BE1","BF1","UF2","US1","UF4","UD4","UA5","UR2","BA2","UD6","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD3","UA4","!!","BA2","UD5","BE1","BF1","--","UR2","US1","UD6","UF3","UA5","UF5","BB2","BL1","BG1","BD2","UE5","BL2","UC3","UP2","UG2","BD4","BB3","BH1"],
+   // a Lunatic that gets nothing for free (fair in ccMaps) has ways, tastes and habits of its own, found by tools/test/tricks/lunatic.js.
+   // Map 3: four miners and soldiers, two Reapers, then ClawTanks. The third one has the first one's list and other habits
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
+   ["BB1","BC1","UD4","UA5","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
+   // map 4: more soldiers and Trikes, or Reapers, or Trikes first
+   ["BB1","BC1","UD3","UA4","!!","BE1","UA5","UE3","US1","BF1","UF5","UR3","UG1","UD4","BG1","UE5","BD1","UD2","BB2","UC3","UF5","BD2","BB3","BH1","BB4","BD4","UC2","BL1","UP2","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","US1","BF1","UF5","UP1","UG2","UD4","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","UP2","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UE3","UR3","UA5","US1","UE5","BF1","UG3","UD4","BG1","UP2","UF3","UG4","UC3","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
+   // map 5: ClawTanks and an early attack before the second headquarters, the headquarters right behind the factory, or soldiers in between
+   ["BB1","BC1","UD3","UA3","!!","BE1","BF1","UF2","US1","UF4","UD4","UA5","UR2","BA2","UD6","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","BA2","UD6","--","UR2","US1","UF3","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","UA5","BA2","UD6","UE3","US1","UF5","UR3","BB2","BG1","BL1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"]
 ];
 // how much each of them likes what, once its list is done
 cbTaste = [
@@ -68,11 +82,25 @@ cbTaste = [
    {UF:14,UA:8,UE:6,UG:6,UR:9,UC:6,UP:7},
    {UF:12,UA:8,UE:6,UG:8,UR:9,UC:9,UP:9},
    {UF:14,UA:8,UE:8,UG:6,UR:9,UC:6,UP:7},
-   {UF:14,UA:8,UE:6,UG:6,UR:9,UC:6,UP:7}
+   {UF:14,UA:8,UE:6,UG:6,UR:9,UC:6,UP:7},
+   {UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},
+   {UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},
+   {UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},
+   {UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},
+   {UF:15,UA:4,UE:6,UG:6,UR:2,UC:6,UP:7},
+   {UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},
+   {UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},
+   {UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},
+   {UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7}
 ];
 // habits that belong to one of these ways to play, as changes to Hard's. They get the number of the way in cbLv
 cbOwn = [];
+cbOwn[15] = {wave0:3000,early:2600,waveGap:600};
 cbOwn[16] = {drop:9000,dropGap:4500};
+cbOwn[17] = cbOwn[18] = cbOwn[24] = {wD:13,raid:6325,hold:0.58};
+cbOwn[19] = cbOwn[20] = cbOwn[22] = cbOwn[25] = {wave:3347,few:932,waveGap:950,counter:0.86,dK:0.44,fear:1.24,dN:0.52,odds:1.09};
+cbOwn[21] = {wave:4026,few:932,waveGap:950,counter:0.86,dK:0.44,fear:1.24,back:0.59,watch:11};
+cbOwn[23] = {wave0:3000,early:2600,wave:3347,few:932,waveGap:600,counter:0.86,dK:0.44,fear:1.24,dN:0.52,odds:1.09};
 function cbHabits()
 {
    var i = 0;
@@ -761,17 +789,6 @@ function cbMiners(L, B, P, C)
       var u = C.miners[i];
       var n = u.nav;
       var danger = P.flee && u.ccHurtT && L.count - u.ccHurtT < 60;
-      if(P.safe && danger)
-      {
-         B.badOreX = u.tilePos.x;
-         B.badOreY = u.tilePos.y;
-         B.badOreT = L.count + 1400;
-      }
-      if(P.shy && B.foes.length && !(u.ccShyT > L.count) && cbShy(L,B,P,u))
-      {
-         i++;
-         continue;
-      }
       if(danger && !n.headingHome && u.cargo > 20)
       {
          ccOrder(L,B.s,"home",{u:[u.ccId]});
@@ -791,31 +808,6 @@ function cbMiners(L, B, P, C)
       }
       i++;
    }
-}
-// fighters come at a miner and there is less of ours round it than of theirs: home with what it has, or behind the headquarters
-function cbShy(L, B, P, u)
-{
-   var n = u.nav;
-   var x = u.posX;
-   var y = u.posY;
-   var g = cbNear(B.foes,x,y,P.shy);
-   if(!g.length && u.ccBox)
-   {
-      // or they stand where it wants to go
-      g = cbNear(B.foes,(u.ccBox.x - 0.5) * 96,(u.ccBox.y - 0.5) * 96,P.shy * 0.8);
-   }
-   if(!g.length){ return false; }
-   var us = cbNear(B.pals,x,y,520);
-   if(cbStrength(us,g) > cbStrength(g,us) * 0.8){ return false; }
-   B.badOreX = u.ccBox ? u.ccBox.x : u.tilePos.x;
-   B.badOreY = u.ccBox ? u.ccBox.y : u.tilePos.y;
-   B.badOreT = L.count + 900;
-   u.ccShyT = L.count + 60;
-   u.ccWaitT = L.count + 140;
-   if(n.headingHome){ return true; }
-   if(u.cargo > 20){ ccOrder(L,B.s,"home",{u:[u.ccId]}); }
-   else if(B.dh.d[u.tilePos.x][u.tilePos.y] > 3){ cbGo(B,u,B.hx,B.hy); }
-   return true;
 }
 // a rich patch of crystals near home, away from the other miners
 function cbOre(L, B, u, C)
@@ -843,11 +835,6 @@ function cbOre(L, B, u, C)
             k++;
          }
          if(L.arena.tiles[x][y]){ v -= 12; }
-         if(P.safe)
-         {
-            v -= max(0,P.safeR - B.df.d[x][y]) * P.safe;
-            if(B.badOreT > L.count && Math.abs(x - B.badOreX) < 5 && Math.abs(y - B.badOreY) < 5){ v -= 12; }
-         }
          if(C.guns.length && cbHot(C.guns,(x - 0.5) * 96,(y - 0.5) * 96,340)){ v -= 500; }
          k = 0;
          while(k < C.miners.length)
@@ -1166,12 +1153,6 @@ function cbPost(L, B, us, x, y, tol, G)
 function cbMil(L, B, P)
 {
    var V = cbLook(L,B);
-   if(P.shy)
-   {
-      B.foes = V.foes;
-      B.pals = V.pool.concat(V.guns);
-   }
-   if(P.guard && B.n % 240 < P.mil){ cbGuard(L,B,P,V); }
    // 1. home under attack? And the garrison does not wait where turrets reach it
    var alarm = cbIntruders(L,B,V);
    var i = 0;
@@ -1255,52 +1236,6 @@ function cbMil(L, B, P)
    }
    if(!alarm.length || few){ cbLaunch(L,B,P,V,guns); }
    if(V.eyes.length){ cbScouts(L,B,P,V); }
-}
-// the garrison waits between the crystals its miners work in and the enemy, not just on the road to him
-function cbGuard(L, B, P, V)
-{
-   var x = 0;
-   var y = 0;
-   var n = 0;
-   var i = 0;
-   while(i < V.dig.length)
-   {
-      var b = V.dig[i].ccBox;
-      if(b)
-      {
-         x += b.x;
-         y += b.y;
-         n++;
-      }
-      i++;
-   }
-   if(!n){ return undefined; }
-   if(!B.gx)
-   {
-      B.gx = B.fx;
-      B.gy = B.fy;
-   }
-   // two steps from the middle of the crystals towards the enemy
-   var p = {x:Math.round(x / n),y:Math.round(y / n)};
-   i = 0;
-   while(i < 25 && !B.df.d[p.x + cbRing[i].x][p.y + cbRing[i].y]){ i++; }
-   if(i == 25){ return undefined; }
-   p = cbDescend(B.df,p.x + cbRing[i].x,p.y + cbRing[i].y,2);
-   p.x = Math.round(B.gx + (p.x - B.gx) * P.guard);
-   p.y = Math.round(B.gy + (p.y - B.gy) * P.guard);
-   i = 0;
-   while(i < 25)
-   {
-      x = p.x + cbRing[i].x;
-      y = p.y + cbRing[i].y;
-      if(L.arena.tiles[x][y] === false && !L.arena.baits[x][y] && B.dh.d[x][y])
-      {
-         B.fx = x;
-         B.fy = y;
-         return undefined;
-      }
-      i++;
-   }
 }
 // so many dollars of them count as somebody alone
 cbLone = 500;
@@ -1621,11 +1556,6 @@ function cbEngage(L, B, P, us, foes, mark, F)
    while(i < us.length)
    {
       var u = us[i];
-      if(P.save && us.length > 2 && cbSave(L,B,P,u,foes) || P.kite && u.stats.weaponRange > 290 && cbKite(L,B,P,u,foes))
-      {
-         i++;
-         continue;
-      }
       var r = u.stats.weaponRange;
       var best = false;
       var bs = -999999;
@@ -1665,97 +1595,6 @@ function cbEngage(L, B, P, us, foes, mark, F)
       }
       i++;
    }
-}
-// whoever shoots further keeps out of reach of those who do not, and fires on the way
-function cbKite(L, B, P, u, foes)
-{
-   if(u.ccKiteT > L.count){ return true; }
-   var air = cbAir(u);
-   var l = new Array();
-   var m = 9999;
-   var j = 0;
-   while(j < foes.length)
-   {
-      var e = foes[j];
-      j++;
-      if(e.isUnit && e.stats.weapon && e.stats.weaponRange < u.stats.weaponRange - 30 && !(air && e.stats.weapon == "laser"))
-      {
-         var d = distance(u.posX,u.posY,e.posX,e.posY) - e.stats.weaponRange;
-         if(d < 500)
-         {
-            l.push(e);
-            if(d < m){ m = d; }
-         }
-      }
-   }
-   if(m > P.kite){ return false; }
-   // two tiles in one of eight directions
-   var best = -1;
-   var bs = m + 25;
-   var k = 0;
-   while(k < 8)
-   {
-      var x = u.tilePos.x + cbEight[k][0];
-      var y = u.tilePos.y + cbEight[k][1];
-      if(x >= 1 && y >= 1 && x <= L.arena.cols && y <= L.arena.rows && !L.arena.tiles[x][y] && (u.stats.flying || B.dh.d[x][y] && !L.arena.tiles[u.tilePos.x + cbEight[k][0] / 2][u.tilePos.y + cbEight[k][1] / 2]))
-      {
-         var s = 9999;
-         j = 0;
-         while(j < l.length)
-         {
-            d = distance((x - 0.5) * 96,(y - 0.5) * 96,l[j].posX,l[j].posY) - l[j].stats.weaponRange;
-            if(d < s){ s = d; }
-            j++;
-         }
-         if(s > bs)
-         {
-            bs = s;
-            best = k;
-         }
-      }
-      k++;
-   }
-   if(best < 0){ return false; }
-   cbGo(B,u,u.tilePos.x + cbEight[best][0],u.tilePos.y + cbEight[best][1]);
-   u.ccKiteT = L.count + P.kiteT;
-   return true;
-}
-cbEight = [[2,0],[2,2],[0,2],[-2,2],[-2,0],[-2,-2],[0,-2],[2,-2]];
-function cbSave(L, B, P, u, foes)
-{
-   if(u.ccSaveT > L.count){ return true; }
-   if(u.stats.boomerang || u.health > u.stats.maxHealth * P.save || !(L.count - u.ccHurtT < 30) || u.ccSaveT && L.count - u.ccSaveT < 200){ return false; }
-   var e = false;
-   var bd = 600;
-   var j = 0;
-   while(j < foes.length)
-   {
-      var d = distance(u.posX,u.posY,foes[j].posX,foes[j].posY);
-      if(d < bd)
-      {
-         bd = d;
-         e = foes[j];
-      }
-      j++;
-   }
-   if(!e){ return false; }
-   var k = 330 / max(60,bd);
-   var x = Math.ceil((u.posX + (u.posX - e.posX) * k) / 96);
-   var y = Math.ceil((u.posY + (u.posY - e.posY) * k) / 96);
-   j = 0;
-   while(j < 21)
-   {
-      var tx = x + cbRing[j].x;
-      var ty = y + cbRing[j].y;
-      if(tx >= 1 && ty >= 1 && tx <= L.arena.cols && ty <= L.arena.rows && !L.arena.tiles[tx][ty])
-      {
-         cbGo(B,u,tx,ty);
-         u.ccSaveT = L.count + P.saveT;
-         return true;
-      }
-      j++;
-   }
-   return false;
 }
 // rockets fly to where the target was, so keep moving while firing
 function cbDance(L, B, u, e, r)

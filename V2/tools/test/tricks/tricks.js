@@ -4,6 +4,7 @@
 //   UP Switch Fighter, UR Reaper, US scout)
 // where: places of buildings (creep = as near to the enemy headquarters as allowed, ring = round the crystals, foeore = at the enemy's crystals, cut = closing all roads)
 // P: changes to the commander's habits. mil, go, pack: armies led in other ways. eng, load, pest: engineers on foot, engineers by air, one fast unit as a bait
+// prey: the building all of them go for first. fwd: the garrison stands that far forward (big map). gate: camps and power plants shut the roads into the base
 const late=t=>({wave0:t*1380,waveGap:300,raid:0});
 module.exports={
  // for comparison: the same commander without a trick
@@ -60,6 +61,10 @@ module.exports={
  rush:{plan:['BB1','UF4','BC1','UD3','UA2','UG2','UC1','BE1','US2','UF5','BF2','UP2','UE1','UF2','UD4','BG1','UA2','BD1','UR1','UA5','UD2','UP3','UE3','BD1','UC2','BB2','UD6','UC3','BD2','BB3','BH1','BB4','BD4'],taste:{UF:0,UA:8,UE:6,UG:12,UR:9,UC:6,UP:12},P:{keep:.16,early:1000,fear:.9,near:.7},army:'turrets',go:2600,packn:4},
  // turrets at home first, then crystals, and one big army at the end
  bank:{plan:['BB1','UF4','BC1','UD3','BD1','UA4','BD3','UD4','BB2','BD6','UA5','BE1','BB3','BF1','BL1','BG1','UF5','BD8','BL2','UP2','UR3','UE5','UG4','BH1','UC5','BB5','BD12'],taste:{UF:10,UA:7,UE:6,UG:9,UR:9,UC:6,UP:12},P:{raid:0,wave0:16000,wave:9000,odds:1.4}},
+ // for the big map (Skirmish Map 5): the second headquarters before anything else
+ base2:{plan:['BB1','BC1','UD4','UA3','BA2','UD6','BE1','US1','UA5','BD1','BF1','UF3','UR2','UF5','BB2','BG1','BD3','UE5','UC3','BB3','BD4','BH1','UP2','UG2'],P:{raid:0}},
+ // three engineers by transport to the enemy's landing strip, which stands there from the start: taken, sold, and he has no ClawTanks for a while
+ stripair:{prey:'BF',load:3,sell:true,plan:['BB1','BC1','UB3','UH1','UD4','UA4','UB3','BE1','UR2','US1','UF5','BB2','UE5','BL1','BG1','BA2','UD6','UC3','BD2','UP2','UG2','BD4','BB3','BH1'],P:{}},
  // the strongest honest ways the searches came up with: ClawTanks with Speeders, Reapers, and nothing but ClawTanks as fast as they come
  mix:{plan:['BB1','UF4','BC1','UD3','UC1','BE1','US2','UF5','BF1','UG2','--','UP2','UE1','UF2','UD4','BG1','UA2','UR1','UA5','UE5','BD1','UD2','BB2','UC3','BD2','BB3','BH1','BB4','BD4','UC2'],taste:{UF:10,UA:8,UE:6,UG:12,UR:9,UC:6,UP:12}},
  reapers:{plan:['BB1','UF4','BC1','UD3','UC1','BE1','UR1','US2','BF1','UF2','UD4','UR3','UA2','UA5','UF5','UE5','--','BD1','UD2','UG2','BB2','BG1','UC3','BD2','BB3','BH1','BB4','BD4','UP2','UC2'],taste:{UF:10,UA:8,UE:6,UG:6,UR:14,UC:6,UP:7}},

@@ -528,7 +528,8 @@ def core(F,r):
     s=map5.text(F['_26'],F['_3']).replace('\\','\\\\').replace("'","\\'").replace('"','\\"')
     r('_26',',ending:0}',',map50:"'+s+'".split("",10000),ending:0}')
     # its lowest rows lie deeper than Flash lets a clip be taken away again
-    r('_11','      var _loc2_ = Math.ceil((x + y * 2880) / 10);\n','      var _loc2_ = ccBig ? Math.ceil((x + y * 3840) / 16) : Math.ceil((x + y * 2880) / 10);\n')
+    # above the upper edge of the map this went below 0, and Flash never removes a clip from down there: rockets and explosions stayed
+    r('_11','      var _loc2_ = Math.ceil((x + y * 2880) / 10);\n','      var _loc2_ = max(1,ccBig ? Math.ceil((x + y * 3840) / 16) : Math.ceil((x + y * 2880) / 10));\n')
     # home bases come last in the build menu, so that nothing moves when they can be had
     r('_12','   this.gap = 5;\n','   if(ccBig)\n   {\n      this.options.push(this.options.shift());\n      this.options.push(this.options.shift());\n   }\n   this.gap = 5;\n')
     # more than one base: each knows its way to the crystals, and only the last one ends the match
@@ -538,6 +539,8 @@ def core(F,r):
     r('_18','               if(!this.parent.stats.home.active ||','               if(ccBig)\n               {\n                  ccNear(this.parent);\n               }\n               if(!this.parent.stats.home.active ||')
     # crystals can be eaten up
     r('_18','- _loc2_,1,100);','- _loc2_,ccBig ? 0 : 1,100);')
+    # a vehicle shot in the very turn it steps on to the next tile kept that tile for good: nobody could drive or build there again
+    r('_19','   this.setBlock = function(x, y)\n   {\n      if(this.stats.obstruct)\n','   this.setBlock = function(x, y)\n   {\n      if(this.active && this.stats.obstruct)\n')
     # a building may be put down on our own troops: they do not take its tiles away when they leave
     r('_19','         this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n         this.parent.arena.tiles[x][y] = this;\n','         if(!ccBig || this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] == this)\n         {\n            this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n         }\n         if(!ccBig || !this.parent.arena.tiles[x][y].isBuilding)\n         {\n            this.parent.arena.tiles[x][y] = this;\n         }\n')
     r('_19','      if(this.stats.obstruct)\n      {\n         this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n','      if(this.stats.obstruct && (!ccBig || this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] == this))\n      {\n         this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n')

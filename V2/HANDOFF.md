@@ -2,7 +2,7 @@
 
 *CrystAlien Conflict* is LEGO's 2008 Flash strategy game (Mars Mission). This repository turns it into a PC game for the browser and an iPhone game. The owner plays and decides; Claude builds, tests and publishes.
 
-## Where it stands (27 December 2026)
+## Where it stands (28 December 2026)
 | Version | Source | Live address |
 |---|---|---|
 | PC | `V1/pc/src` | https://jrmorris2020.github.io/CrystalAlien/pc/ |
@@ -12,7 +12,7 @@
 
 Both phone versions are the same game: one build, packed twice. `V2/pc` has not started. The phone is an iPhone 12 on iOS 15.6.1.
 
-**Newest change, phone only:** a bin for unwanted buildings, no cancelling past 75%, Lunatic explores like everyone else, and a debug mode for testing (code `beeblebrox`, see `V2/mobile/README.md`). Also repaired: the deselect key that the browser version never showed, the wipe over a build icon after its first run, troops that went on leaning after a turn, a failure sound that was heard when a building was picked up. PC has none of this yet.
+**Newest change, phone only,** from the owner's patch notes of 27 December: skirmish map 5 with rules of its own, a box for every miner, miners that obey at once, blue ground that shows where a building may stand, an ARMY key, 16-bit pictures, and a Lunatic that no longer cheats on maps 3, 4 and 5. `V2/mobile/README.md` describes all of it. With them came a bin for unwanted buildings, no cancelling past 75%, and a debug mode for testing (code `beeblebrox`). PC has none of this yet.
 
 **The change before, both versions:** cheap ways to win a skirmish, above all turrets walked up to the enemy or round the crystals in the middle, no longer work. New building borders, starting places and a smarter computer; `V2/balance-notes.md` says what was found and how. The rules live twice, in `V1/pc/src` and in `V2/mobile/src`, because the versions share no code.
 
@@ -28,14 +28,19 @@ Both phone versions are the same game: one build, packed twice. `V2/pc` has not 
 - Story missions play as they always did, except that Hard has a smarter computer and Lunatic also cheats.
 - Skirmish is to be a real challenge, without cheap ways to win. Vehicles that block tiles are to stay interesting: walls of them are a strategy, not a fault.
 - One step at a time: "Let's not be too hasty."
+- The computer should not cheat. The model is Age of Empires II: DE: no gifts on any skill, the lower ones are held back, the higher ones play better. Maps 3, 4 and 5 on the phone are the trial; if the owner likes it, the other maps and PC could follow.
+- Turrets that walk up to the enemy stay impossible, and a player should see why a building may not stand somewhere.
+- Map 5 is to be more like a classic strategy game such as Age of Empires II or 0 A.D.; its rules count only there. A rush should beat greed, greed should beat sitting still, and a solid defence should beat a rush.
 
 ## Ideas that are parked, not decided
 A very heavy vehicle, walls, upgrades, more skirmish maps, cheat codes, a miner on foot, multiplayer (PC in the browser first), a campaign with a computer that builds, new music with a skip button, five graphics settings, a fast-forward for testing. `V2/samples` shows some of them. PC and phone may differ, for example in how many units a side can have.
 
 ## How Lunatic cheats
+**Not at all on skirmish maps 3, 4 and 5 of the phone version**, the owner's trial since 27 December. A map whose line in `ccMaps` (`skirmish.as`) has a `fair` list gives Lunatic no gifts, and the list names its own ways to play. Take the list out and the map is as it was. Everywhere else:
+
 | | Skirmish | Story missions |
 |---|---|---|
-| Sees the whole map from the start | no, since 27 December it explores with scouts like Hard | - |
+| Sees the whole map from the start | phone: no, since 27 December it explores with scouts like Hard | - |
 | Income | +15% | +25% where the enemy builds a base |
 | Building and training | 25% faster (`yard.speed` 10 instead of 8) | the same, where the enemy builds a base |
 | Damage it does to you | +5% | +35%, or +15% where it has an economy or you have few units |
@@ -51,7 +56,10 @@ It pays full prices and follows the same building borders. `ccSkCheat` in `skirm
 - Compare whole matches in the real file with the simulator (`match.js`) before trusting simulated results.
 - The first browser version lost units from the screen in battle although every rule was right. `shown.js` checks that everything is drawn, also in the engine of Safari 15.4.
 - A picture or sound can be wrong although every rule is right. After a change, look at the screen while something is selected, built, dragged and dropped, in the browser version and in Ruffle.
+- A vehicle that is shot in the turn it steps on to the next tile kept that tile for the rest of the match, a fault of the original. Repaired on the phone (`setBlock` in `edits.py`), still there on PC.
+- What a side owns from the start must also be on the computer's building list, or it never builds it again. That is how it went without landing strips on map 5.
 - Never give a clip on the map the name of a command of movie clips, such as "clear": the browser version cannot reach it then.
+- Flash cannot remove a clip that lies below depth 0. Things above the upper edge of a map used to land there and stayed on the screen, invisible or not (`getZ`).
 - When a timeline jumps back, both players keep a clip that a later frame put there, unless its frame number is written down. `stamp` in `build.py` writes it for all of them.
 - The owner agreed to taking the original's scripts apart for private work only. That is why they must never be published.
 
