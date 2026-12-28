@@ -369,7 +369,10 @@ function ccDbFog(L, seen)
 {
    var S = L.arena.shroud;
    var i;
-   for(i in S.b){ S.b[i].dispose(); }
+   for(i in S.b)
+   {
+      if(S.b[i]){ S.b[i].dispose(); }
+   }
    L.arena.radar.raw.dispose();
    S.MC.removeMovieClip();
    S.tiles = new Array();

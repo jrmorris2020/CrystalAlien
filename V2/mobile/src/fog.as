@@ -1,5 +1,5 @@
 // The fog of war: one picture per block of 6 x 8 tiles, and only tiles whose edges changed are painted again.
-// The original set all tiles anew, twice, whenever a unit saw one more of them.
+// The original set all tiles anew, twice, whenever a unit saw one more of them. In a skirmish it also closes again (soft.as).
 function Shroud(parent)
 {
    this.parent = parent;
@@ -28,8 +28,8 @@ function Shroud(parent)
          this.MC._visible = on;
          this.parent.radar.MCshroud._visible = on;
       }
-      if(this.todo.length){ this.update(); }
       if(ccSkOn){ ccSoftDraw(this.parent.parent); }
+      if(this.todo.length){ this.update(); }
       if(this.blur && (this.count < 3 || !(this.count % 4)))
       {
          this.blur = false;
@@ -42,20 +42,36 @@ function Shroud(parent)
    {
       var l = this.todo;
       var t = this.tiles;
-      var R = this.parent.radar;
-      var s = R.tileSize;
       var mark = new Object();
       var i = l.length - 1;
       this.todo = new Array();
       this.blur = true;
+      // the radar's picture: first what has closed, then what is open there and round it
+      while(i > -1)
+      {
+         if(!t[l[i].x][l[i].y]){ this.spot(l[i].x,l[i].y,4278190080); }
+         i--;
+      }
+      i = l.length - 1;
       while(i > -1)
       {
          var tx = l[i].x;
          var ty = l[i].y;
          i--;
-         if(tx > 0 && ty > 0 && tx <= this.cols && ty <= this.rows)
+         if(t[tx][ty]){ this.spot(tx,ty,0); }
+         else
          {
-            R.raw.fillRect(new flash.geom.Rectangle((tx - 1.5) * s + R.marginX,(ty - 1.5) * s + R.marginY,s * 2,s * 2),0);
+            var qx = tx - 1;
+            while(qx <= tx + 1)
+            {
+               var qy = ty - 1;
+               while(qy <= ty + 1)
+               {
+                  if(t[qx][qy]){ this.spot(qx,qy,0); }
+                  qy++;
+               }
+               qx++;
+            }
          }
          var x = max(1,tx - 1);
          while(x <= tx + 1 && x <= this.cols)
@@ -77,8 +93,8 @@ function Shroud(parent)
                   }
                   if(v != this.codes[x][y])
                   {
+                     this.paint(x,y,v,this.codes[x][y]);
                      this.codes[x][y] = v;
-                     this.paint(x,y,v);
                   }
                }
                y++;
@@ -87,7 +103,29 @@ function Shroud(parent)
          }
       }
    };
-   this.paint = function(x, y, v)
+   this.spot = function(x, y, c)
+   {
+      var R = this.parent.radar;
+      var s = R.tileSize;
+      if(x > 0 && y > 0 && x <= this.cols && y <= this.rows)
+      {
+         R.raw.fillRect(new flash.geom.Rectangle((x - 1.5) * s + R.marginX,(y - 1.5) * s + R.marginY,s * 2,s * 2),c);
+      }
+   };
+   this.open = function(x, y)
+   {
+      var c = this.tiles[x];
+      if(!c || c[y] || y < 0 || y > this.rows + 1){ return undefined; }
+      c[y] = true;
+      this.todo.push({x:x,y:y});
+   };
+   this.cover = function(x, y)
+   {
+      if(!this.tiles[x][y]){ return undefined; }
+      this.tiles[x][y] = false;
+      this.todo.push({x:x,y:y});
+   };
+   this.paint = function(x, y, v, old)
    {
       var bx = Math.floor((x - 1) / 6);
       var by = Math.floor((y - 1) / 8);
@@ -95,12 +133,13 @@ function Shroud(parent)
       var o = this.b[k];
       if(!o)
       {
-         // until now this block was plain black
-         o = new flash.display.BitmapData(min(6,this.cols - bx * 6) * 48,min(8,this.rows - by * 8) * 24,true,4278190080);
+         // until now this block was plain black, or all of it in the open
+         o = new flash.display.BitmapData(min(6,this.cols - bx * 6) * 48,min(8,this.rows - by * 8) * 24,true,this.left[k] ? 4278190080 : 0);
          this.b[k] = o;
          this.c[k].attachBitmap(o,1,"auto",true);
          this.c[k]._xscale = 200;
          this.c[k]._yscale = 200;
+         this.c[k]._visible = true;
       }
       this.p.x = (x - 1 - bx * 6) * 48;
       this.p.y = (y - 1 - by * 8) * 24;
@@ -113,8 +152,10 @@ function Shroud(parent)
             // all of it is in the open
             this.c[k]._visible = false;
             o.dispose();
+            this.b[k] = false;
          }
       }
+      else if(old == 15){ this.left[k]++; }
    };
    this.reset = function()
    {
@@ -190,7 +231,10 @@ function Shroud(parent)
    };
    this.free = function()
    {
-      for(var i in this.b){ this.b[i].dispose(); }
+      for(var i in this.b)
+      {
+         if(this.b[i]){ this.b[i].dispose(); }
+      }
       this.parent.radar.raw.dispose();
       this.parent.radar.shroudBitmap.dispose();
       this.parent.radar.tileBitmap.dispose();
