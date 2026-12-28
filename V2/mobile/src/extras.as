@@ -17,7 +17,9 @@ ccXU = {
    UC:{speed:6},
    // the fighter: cheaper, and it lives through its strike. Two at first, more with a Technology Centre (ccXMore)
    UG:{max:2,maxHealth:300,cost:1000},
-   // the engineer takes two places in a transport
+   // the transport: quicker, tougher and cheaper, and a landing strip is all it needs (ccXNeed)
+   UH:{speed:8,maxHealth:400,cost:800},
+   // the engineer takes two places in it
    UB:{seats:2}
 };
 ccXB = {

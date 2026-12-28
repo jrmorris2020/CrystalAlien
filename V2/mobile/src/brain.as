@@ -1200,7 +1200,7 @@ function cbPost(L, B, us, x, y, tol, G)
    }
 }
 // map 5: everybody starts with a transport, so for this many turns the first soldiers wait between the buildings behind the
-// headquarters and not in front of it: engineers may come down there
+// headquarters and not in front of it: engineers may come down there. Unless a second headquarters is due, which they have to hold
 cbDoor = 3000;
 function cbAtDoor(L, B, V, guns)
 {
@@ -1295,7 +1295,7 @@ function cbMil(L, B, P)
       }
       else if(!(B.n % 5) || P.mil > 20)
       {
-         if(ccBig && P.hold && L.count < cbDoor){ cbAtDoor(L,B,V,guns); }
+         if(ccBig && P.hold && L.count < cbDoor && !(B.site && B.siteC)){ cbAtDoor(L,B,V,guns); }
          else { cbPost(L,B,V.pool,B.fx,B.fy,3,guns); }
       }
    }

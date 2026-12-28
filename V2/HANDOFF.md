@@ -12,7 +12,7 @@
 
 Both phone versions are the same game: one build, packed twice. `V2/pc` has not started. The phone is an iPhone 12 on iOS 15.6.1.
 
-**Newest change, phone only,** from the owner's patch notes of 27 December: skirmish map 5 with rules of its own, a box for every miner, miners that obey at once, blue ground that shows where a building may stand, an ARMY key, 16-bit pictures, and a Lunatic that no longer cheats on maps 3, 4 and 5. `V2/mobile/README.md` describes all of it. With them came a bin for unwanted buildings, no cancelling past 75%, and a debug mode for testing (code `beeblebrox`). PC has none of this yet.
+**Newest change, phone only,** from the owner's patch notes of 27 December: skirmish map 5 with rules of its own, a box for every miner, miners that obey at once, blue ground that shows where a building may stand, an ARMY key, 16-bit pictures, and a Lunatic that no longer cheats on maps 3, 4 and 5. `V2/mobile/README.md` describes all of it. On 28 December, after the owner had played it: map 5 starts with a troop transport instead of a landing strip, a bar shows how full a transport is, an engineer takes two places, aircraft are worth their money, and lines that only announced something are gone. With them came a bin for unwanted buildings, no cancelling past 75%, and a debug mode for testing (code `beeblebrox`). PC has none of this yet.
 
 **The change before, both versions:** cheap ways to win a skirmish, above all turrets walked up to the enemy or round the crystals in the middle, no longer work. New building borders, starting places and a smarter computer; `V2/balance-notes.md` says what was found and how. The rules live twice, in `V1/pc/src` and in `V2/mobile/src`, because the versions share no code.
 
@@ -57,7 +57,9 @@ It pays full prices and follows the same building borders. `ccSkCheat` in `skirm
 - The first browser version lost units from the screen in battle although every rule was right. `shown.js` checks that everything is drawn, also in the engine of Safari 15.4.
 - A picture or sound can be wrong although every rule is right. After a change, look at the screen while something is selected, built, dragged and dropped, in the browser version and in Ruffle.
 - A vehicle that is shot in the turn it steps on to the next tile kept that tile for the rest of the match, a fault of the original. Repaired on the phone (`setBlock` in `edits.py`), still there on PC.
-- What a side owns from the start must also be on the computer's building list, or it never builds it again. That is how it went without landing strips on map 5.
+- What a side owns from the start must also be on the computer's building list, or it never builds it again. That is how it went with the landing strips that map 5 used to start with.
+- A function in the sources must not have the name of one in `solo.as`: the simulator does not load that file, and the browser version stays black without an error. So start a real build after adding functions.
+- What stands first in the building tree decides more than any number. Jet troopers that came with the Radar Station won 45 of 48 matches on map 4 by flying straight at the headquarters; behind the Technology Centre the same flight wins 1 of 24.
 - Never give a clip on the map the name of a command of movie clips, such as "clear": the browser version cannot reach it then.
 - Flash cannot remove a clip that lies below depth 0. Things above the upper edge of a map used to land there and stayed on the screen, invisible or not (`getZ`).
 - When a timeline jumps back, both players keep a clip that a later frame put there, unless its frame number is written down. `stamp` in `build.py` writes it for all of them.
