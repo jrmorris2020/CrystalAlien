@@ -1318,7 +1318,20 @@ function cbFear(L, B, P, V)
       if(V.foes[i].isUnit && V.foes[i].stats.weapon){ a.push(V.foes[i]); }
       i--;
    }
-   if(cbSum(a) < P.few){ return undefined; }
+   var sum = cbSum(a);
+   if(ccBig && sum > 1500)
+   {
+      // the way is long on the big map: a scout that sees more fighters than we have, wherever they are, sees them early enough
+      var own = cbSum(V.pool);
+      i = B.g.length - 1;
+      while(i >= 0)
+      {
+         if(V.by["g" + B.g[i].id]){ own += cbSum(V.by["g" + B.g[i].id]); }
+         i--;
+      }
+      if(sum > own){ B.fear = max(B.fear,L.count + 460); }
+   }
+   if(sum < P.few){ return undefined; }
    var c = cbCentre(a);
    if(B.dh.d[c.tx][c.ty] > P.watch){ return undefined; }
    var us = V.pool.concat(V.guns);

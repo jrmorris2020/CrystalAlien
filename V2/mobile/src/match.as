@@ -370,7 +370,7 @@ function ccBeyond(L, side, type, x, y)
    var A = D[side].d;
    var B = D[side == "good" ? "evil" : "good"].d;
    var st = L.construction.shortcuts[type];
-   var n = st.refinery ? ccOursOre : ccBig ? ccBigOurs : st.weapon ? ccOursGun : ccOurs;
+   var n = st.refinery ? ccOursOre : ccBig ? ccBigOurs : st.weapon ? L.ccGun : ccOurs;
    var i = x + f[0];
    while(i < x + f[0] + f[2])
    {

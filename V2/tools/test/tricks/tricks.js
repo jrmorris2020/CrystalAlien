@@ -65,6 +65,10 @@ module.exports={
  base2:{plan:['BB1','BC1','UD4','UA3','BA2','UD6','BE1','US1','UA5','BD1','BF1','UF3','UR2','UF5','BB2','BG1','BD3','UE5','UC3','BB3','BD4','BH1','UP2','UG2'],P:{raid:0}},
  // three engineers by transport to the enemy's landing strip, which stands there from the start: taken, sold, and he has no ClawTanks for a while
  stripair:{prey:'BF',load:3,sell:true,plan:['BB1','BC1','UB3','UH1','UD4','UA4','UB3','BE1','UR2','US1','UF5','BB2','UE5','BL1','BG1','BA2','UD6','UC3','BD2','UP2','UG2','BD4','BB3','BH1'],P:{}},
+ // the first soldiers, Reapers and ClawTanks all at the landing strip, about minute 1.6, shooting at nothing else on the way; then like Hard
+ striptank:{prey:'BF',mil:'hq',go:4500,pack:2500,plan:['BB1','BC1','UD4','UA5','BE1','UR3','UF5','UE5','BE1','UR2','US1','UF5','BB2','UE5','BL1','BG1','BA2','UD6','UC3','BD2','UP2','UG2','BD4','BB3','BH1'],P:{}},
+ // the same order without that attack, to compare
+ striphome:{plan:['BB1','BC1','UD4','UA5','BE1','UR3','UF5','UE5','BE1','UR2','US1','UF5','BB2','UE5','BL1','BG1','BA2','UD6','UC3','BD2','UP2','UG2','BD4','BB3','BH1'],P:{}},
  // the strongest honest ways the searches came up with: ClawTanks with Speeders, Reapers, and nothing but ClawTanks as fast as they come
  mix:{plan:['BB1','UF4','BC1','UD3','UC1','BE1','US2','UF5','BF1','UG2','--','UP2','UE1','UF2','UD4','BG1','UA2','UR1','UA5','UE5','BD1','UD2','BB2','UC3','BD2','BB3','BH1','BB4','BD4','UC2'],taste:{UF:10,UA:8,UE:6,UG:12,UR:9,UC:6,UP:12}},
  reapers:{plan:['BB1','UF4','BC1','UD3','UC1','BE1','UR1','US2','BF1','UF2','UD4','UR3','UA2','UA5','UF5','UE5','--','BD1','UD2','UG2','BB2','BG1','UC3','BD2','BB3','BH1','BB4','BD4','UP2','UC2'],taste:{UF:10,UA:8,UE:6,UG:6,UR:14,UC:6,UP:7}},

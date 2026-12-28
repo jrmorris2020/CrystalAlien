@@ -6,6 +6,8 @@ ccBig = false;
 ccBigU = {UG:{max:2}};
 ccBigB = {BA:{max:3,maxHealth:4500},BF:{power:0}};
 ccBigHome = {UH:"BF"};
+// the two landing strips that stand there from the start are so many times as tough as one that is built
+ccBigStrip = 3;
 // the strip brings the transport at once, the fighter waits for the Technology Centre
 ccBigNeed = {BA:["BA","BC"],UH:["BF"],UG:["BF","BG"]};
 // miners: so many with one base, and so many more for every further one
