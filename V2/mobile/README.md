@@ -23,9 +23,17 @@ It starts from V1's phone version and shares no code with V1 or with the PC vers
 - **Headquarters** have 9,000 health (was 6,000). An engineer gives one back 1,500 of them, not everything.
 - **Own ground:** a building has to stand clearly nearer to its own headquarters than to the enemy's, at most 0.8 times as many steps away over the ground. Turrets stay further back, 0.6 times, so that their reach ends about half way. Only drillers may go a little past half way, up to 1.25 times. Further out the squares turn red: "Too close to the enemy". Without this rule a row of turrets walks up to any base, or shuts the enemy off from the crystals in the middle.
 - **Miners** unload at the headquarters. One that finds its road closed tries for a quarter of a minute before it unloads where it stands.
-- **A miner has a box.** Sent to a crystal it works in the three by three tiles round it and comes back there; when nothing in the box has grown, the box becomes five by five. A selected miner shows its box in yellow with hash marks. Several miners sent together get a box each. Before, a miner wandered up to sixteen tiles, often enough over to the enemy. The computer's miners follow the same rule, and all of them earn 7 to 60 percent more with it. Rules and drawing are in `miner.as`.
+- **A miner has a box.** Sent to a crystal it works in the three by three tiles round it and comes back there; when nothing in the box has grown, the box becomes five by five. A selected miner shows its box in yellow with hash marks. Several miners sent to the same crystals, together or one after the other, get a box each. Before, a miner wandered up to sixteen tiles, often enough over to the enemy. The computer's miners follow the same rule, and all of them earn 7 to 60 percent more with it. Rules and drawing are in `miner.as`.
 - **Starting places** give two equal commanders about the same chance on every map.
 - **The computer** uses all of it by the same rules. On Hard and Lunatic it picks one of four ways to play that suit the map: soldiers first where the bases are close, vehicles first where they are far apart. It attacks after about two minutes if it sees no defence. It keeps its units and miners out of the reach of turrets until it is strong enough for them, opens a road closed by turrets with the superweapon, puts everything into turrets and fighters when its base is overrun, and leaves single scouts to a few units. `V2/balance-notes.md` has the tricks it was tested against.
+
+**Skirmish map 5, Twin Ridges.** Larger than the others, 40 by 40 tiles, after a drawing of the owner's, and with rules of its own, which are to make it more like a classic strategy game. They are in `bases.as` and only count there (`ccBig`); the map itself is written down in `map5.py`.
+- **Both sides start with a landing strip.** It needs no power, gives the radar from the first second and brings the transport at once. The fighter waits for the Technology Centre, and a side has two at most.
+- **More headquarters:** $3,000, 4,500 health, three at most, once a Training Camp stands. Miners unload at the nearest one, and every new one allows two more miners. Tap one, and new miners come out there. A side has lost when its last one falls.
+- **Building next to troops:** a building may lie in the four by four tiles round one of your fighters or engineers, however far from home. It may also go on top of your own troops and miners, who step aside; enemy troops block it. Turrets and landing strips are left out of both, or they could walk to the enemy again.
+- **Turrets need warm ground:** every building warms the ground up to eight tiles round it, the more the dearer it was, and turrets warm nothing (`ccHeat`). The blue ground shows where that is enough.
+- **Own ground** ends at 0.85 times as many steps to your first headquarters as to the enemy's first, for the whole match and for every building. So nobody creeps forward from base to base.
+- **Crystals run out:** a tile at home grows back six times, one in the middle fifteen times, then the ground is bare. Drillers use them up too. A miner whose crystals are gone says so and waits at home.
 
 **Everywhere.**
 - A finished building in hand can go into the bin in the lower right corner: its whole price comes back. What is more than three quarters done can no longer be cancelled, the superweapon included (`ccLate` in `match.as`); before that all the money put into it comes back.
@@ -60,6 +68,7 @@ As in V1 (see the table in the main README), and:
 | `miner.as` | The miners' boxes: which crystals belong to whom, the next bite, the yellow picture |
 | `site.as`, `control.as` | The building in hand with its blue ground; the ARMY key and everything else fingers do on the map |
 | `skirmish.as` | Maps, starting places, first attack |
+| `bases.as`, `map5.py` | Skirmish map 5: its rules, how the computer plays with them, and its ground |
 | `brain.as` | The computer commander, with scouts, drillers and its ways to play (`cbPlansX`, `cbTaste`; `ccMaps` in `skirmish.as` says which suit a map). What each skill does is in `cbLv` |
 | `debug.as` | The debug mode |
 | `cc.as` | Sliders and the keys on the map |

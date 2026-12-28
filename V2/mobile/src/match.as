@@ -171,6 +171,10 @@ function ccExec(L, o)
    {
       if(g && g.team == o.s && g.isBuilding){ g.repairing = true; }
    }
+   else if(o.k == "main")
+   {
+      if(g && g.team == o.s && g.stats.isHQ && L.ccMain){ L.ccMain[o.s] = g.ccId; }
+   }
    else if(o.k == "rally")
    {
       if(o.n == "*"){ L.ccRally[o.s] = new Object(); }
@@ -244,7 +248,9 @@ function ccExecPlace(L, o, me)
       y.bDone = false;
    }
    if(o.s == L.parent.team){ L.outcomeFutures++; }
-   L.buildings.push(new Building(L,o.n,o.x,o.y,o.s));
+   var b = new Building(L,o.n,o.x,o.y,o.s);
+   L.buildings.push(b);
+   if(ccBig){ ccAside(L,b); }
 }
 function ccExecStrike(L, o, me)
 {
@@ -299,7 +305,7 @@ function ccMay(L, side, type)
    var k = type.substr(0,2);
    if(!ccHas(L,side,"BA")){ return false; }
    if(k == "BB" || k == "UD"){ return true; }
-   if(ccSkOn && ccXNeed[k]){ return ccXMay(L,side,type); }
+   if(ccSkOn && ccXNeeds(k)){ return ccXMay(L,side,type); }
    if(k == "BC"){ return ccHas(L,side,"BB"); }
    if(k == "BE"){ return ccHas(L,side,"BC"); }
    if(k == "UE"){ return ccHas(L,side,"BE"); }
@@ -341,7 +347,8 @@ function ccCanPlace(L, side, type, x, y, past)
          {
             if(!a.baits[i][j] || typeof v == "object" || a.tiles[i][j]){ return false; }
          }
-         else if(v && !(past && v.isUnit && !v.stats.pickup)){ return false; }
+         // troops: on the big map our own step aside
+         else if(v && !(v.isUnit && !v.stats.pickup && (past || ccBig && v.team == side))){ return false; }
          j++;
       }
       i++;
@@ -359,17 +366,19 @@ function ccBeyond(L, side, type, x, y)
 {
    if(!L.ccD){ return false; }
    var f = ccFoot[type.substr(0,2)];
-   var A = L.ccD[side].d;
-   var B = L.ccD[side == "good" ? "evil" : "good"].d;
+   var D = ccBig ? L.ccD0 : L.ccD;
+   var A = D[side].d;
+   var B = D[side == "good" ? "evil" : "good"].d;
    var st = L.construction.shortcuts[type];
-   var n = st.refinery ? ccOursOre : st.weapon ? ccOursGun : ccOurs;
+   var n = st.refinery ? ccOursOre : ccBig ? ccBigOurs : st.weapon ? ccOursGun : ccOurs;
    var i = x + f[0];
    while(i < x + f[0] + f[2])
    {
-      var j = y + f[1];
+      // on the big map the row of its door counts: the docks all point south, and a side would else have to build further back
+      var j = y + (ccBig ? f[1] + f[3] - 1 : f[1]);
       while(j < y + f[1] + f[3])
       {
-         if(A[i][j] && B[i][j] && A[i][j] > B[i][j] * n){ return true; }
+         if(A[i][j] && B[i][j] ? A[i][j] > B[i][j] * n : ccBig){ return true; }
          j++;
       }
       i++;
@@ -380,6 +389,7 @@ function ccBeyond(L, side, type, x, y)
 // quarter of a minute before it unloads there, so closing its road does not bring the headquarters to the crystals
 function ccAway(h, u)
 {
+   if(ccBig && !h.active){ return true; }
    var x = u.tilePos.x - h.stats.dockPos.x;
    var y = u.tilePos.y - h.stats.dockPos.y;
    u.ccTry = x * x + y * y > 20 ? (u.ccTry ? u.ccTry : 0) + 1 : 0;
@@ -403,7 +413,12 @@ function ccFar(L, side, type, x, y)
    var f = ccFoot[type.substr(0,2)];
    var U = cfUsed(L);
    var st = L.construction.shortcuts[type];
-   if(!st.power){ return false; }
+   if(ccBig)
+   {
+      if(st.weapon){ return ccCold(L,side,x,y); }
+      if(st.power && ccTroops(L,side,x + f[0],y + f[1],f[2],f[3])){ return false; }
+   }
+   if(!st.power && !(ccBig && st.isRadar)){ return false; }
    var i = x + f[0] - st.powerMargin;
    var j;
    var v;
@@ -413,7 +428,7 @@ function ccFar(L, side, type, x, y)
       while(j < y + f[1] + f[3] + st.powerMargin)
       {
          v = U[i][j];
-         if(v.isBuilding && v.team == side && v.stats.power){ return false; }
+         if(v.isBuilding && v.team == side && (v.stats.power || ccBig && v.stats.isRadar)){ return false; }
          j++;
       }
       i++;

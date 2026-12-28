@@ -36,7 +36,16 @@
          var t = l[i];
          var c = this.baits[t.x];
          var v = c[t.y];
-         if(v < 100)
+         if(ccBig)
+         {
+            if(!ccOreTurn(this,t,v,g))
+            {
+               l.splice(i,1);
+               i--;
+               continue;
+            }
+         }
+         else if(v < 100)
          {
             c[t.y] = v + g;
          }
@@ -129,6 +138,8 @@
       }
       this.width = cols * 96;
       this.height = rows * 48;
+      // the picture of the ground is thirty tiles wide
+      if(cols > 30){ this.terrainMC.attachMovie("terrain","ccMore",5)._x = 2878; }
       this.pathFinder = new PathFinder(this,this.tiles,this.baits);
       this.radar = new Radar(this);
       this.shroud = new Shroud(this);

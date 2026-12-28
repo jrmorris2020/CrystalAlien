@@ -23,7 +23,7 @@ const have={};let asking=false;
 // 0: the original's pictures, 1: the upscaled ones, 2: 16-bit. Only this player can do the last; it draws other pictures by itself
 P.host.ccArt=k=>{P.retro=k===2;P.dirty=true;return 1};
 // the other two sets come when they are first switched on; the game waits for them
-async function getSet(set,show){if(have[set]||asking)return;asking=true;try{const b=await load(set+'.bin',show);P.more(set,b);have[set]=true;P.dirty=true}catch(e){P.fail('pictures: '+set,e);P.retro=false;const r=P.root;if(r&&r.CC){r.CC.hd=r.CC.px=false;r.cfArtSet(false);P.flush()}P.want=false;P.dirty=true}asking=false}
+async function getSet(set,show){if(have[set]||asking)return;asking=true;try{const b=await load(set+'.bin',show);P.more(set,b);have[set]=true;P.dirty=true}catch(e){P.fail('pictures: '+set,e);P.retro=false;const r=P.root;if(r&&r.CC){r.ccArtLost();P.flush()}P.want=false;P.dirty=true}asking=false}
 (async()=>{layout();try{const b=await load('game.bin',bar('#bar'));P.boot(b);const set=wants();if(set)await getSet(set,bar('#bar'));
   // the pictures the first screens need, so that nothing pops up late
   layout();cover.className='ready';

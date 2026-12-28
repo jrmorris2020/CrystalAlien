@@ -1,7 +1,7 @@
 // Random taps on the keys of the debug mode, free placing and long runs in between, 160 steps: any errors, and does everything still
 // belong to the right side?  SEED=3 node browser.js /tmp/t mash.js      MIS=10: in that mission instead of a skirmish
 module.exports=async h=>{const {w,cc,ev,f}=h;const SEED=+(process.env.SEED||1),MIS=+(process.env.MIS||0);await w(2500);await cc('code','beeblebrox');
-if(MIS)await h.mission(MIS,2);else{await cc('sk',SEED%2?'good':'evil',SEED%4,SEED%4,undefined,SEED+50);await h.until(s=>s.mode==='battle')}await w(500);await cc('freeze',true);
+if(MIS)await h.mission(MIS,2);else{await cc('sk',SEED%2?'good':'evil',SEED%5,SEED%4,undefined,SEED+50);await h.until(s=>s.mode==='battle')}await w(500);await cc('freeze',true);
 const out=await ev(async([seed,mis])=>{let r=seed*7919+13;const R=n=>{r=(r*16807)%2147483647;return r%n};const G=()=>P.root.panel.game,log=[],cnt={};let made=0,swaps=0,t0=performance.now(),turns=0,ends=0;const bad=new Set();
  const check=m=>{const g=G(),L=g.level;const b=(c,t)=>{if(!c)bad.add(m+': '+t)};b(g.team!==g.oppo,'team');for(const u of L.units)if(u.active){b(u.friend===(u.team===g.team),'friend '+u.type);b(isFinite(u.posX)&&isFinite(u.posY),'pos '+u.type);b(!!u.ccC===!!(L.ccB[u.team]&&L.ccB[u.team].yard)||mis,'ccC '+u.type);if(!u.friend)b(u.hal,'hal '+u.type)}for(const u of L.buildings)if(u.active)b(u.friend===(u.team===g.team),'friend '+u.type);
   b(isFinite(L.cash)&&isFinite(L.cashOppo),'cash');b(!L.ccB[g.team],'brain on my side');if(!mis){b(L.ccB[g.oppo],'no brain');b(L.ccEye[g.team].seen&&L.ccEye[g.oppo].seen,'eyes');b(L.ccB[g.oppo].s===g.oppo,'brain side')}b(g.hud.MC._currentframe===(g.team==='good'?1:2),'panel frame');

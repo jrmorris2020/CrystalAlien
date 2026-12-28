@@ -4,7 +4,7 @@ const BOT=`(function(T,RND){
  var _r=12345+(T.rs||0);RND=function(){_r=(_r*48271)%2147483647;return _r/2147483647};var side=T.side,foe=side==='good'?'evil':'good',D={eng:{},sold:0,taken:0,log:[]};
  var _spot=cbSpotNew,_want=cbWant,_mil=cbMil,_wing=cbWing,_run=cbBrainRun,_ore=cbOre,_mend=cbMend;
  var tile=function(v){return Math.ceil(v/96)};
- function base(){var B=game.level.ccB[side],P={},k;var src=typeof cbLvH!=='undefined'?cbLvH:cbLv[2];for(k in src)P[k]=src[k];for(k in (T.P||{}))P[k]=T.P[k];cbLv[1.5]=P;B.lv=1.5;var pl=T.plan;if(pl){cbPlans[90]=pl;if(typeof cbPlansX!=='undefined'){cbPlansX[90]=pl;cbTaste[90]=T.taste||cbTaste[0]}B.plan=90}if(T.taste)B.taste=T.taste}
+ function base(){var B=game.level.ccB[side],P={},k;var src=typeof cbLvH!=='undefined'?cbLvH:cbLv[2];for(k in src)P[k]=src[k];for(k in (T.P||{}))P[k]=T.P[k];cbLv[1.5]=P;B.lv=1.5;B.how=1.5;var pl=T.plan;if(pl){cbPlans[90]=pl;if(typeof cbPlansX!=='undefined'){cbPlansX[90]=pl;cbTaste[90]=T.taste||cbTaste[0]}B.plan=90}if(T.taste)B.taste=T.taste}
  function seen(B,x,y){return !B.seen||B.sat||B.seen[x]&&B.seen[x][y]}
  function mid(b){return {x:(b.stats.dockX/96),y:(b.stats.dockY/96)}}
  function guns(L,s,x,y,r){var n=0;for(var i=0;i<L.buildings.length;i++){var b=L.buildings[i];if(b.active&&b.team===s&&b.stats.weapon&&Math.hypot(b.posX-x,b.posY-y)<r)n++}return n}

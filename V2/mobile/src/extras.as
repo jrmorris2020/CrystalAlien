@@ -35,7 +35,15 @@ function ccXUnit(s)
    var k = s.type.substr(0,2);
    var n = ccXU[k];
    for(var i in n){ s[i] = n[i]; }
-   if(ccXHome[k]){ s.home = s.parent.parent.findBuilding(ccXHome[k] + "_" + s.team,s.parent.team); }
+   var h = ccXHome[k];
+   if(ccBig)
+   {
+      n = ccBigU[k];
+      for(var i in n){ s[i] = n[i]; }
+      if(ccBigHome[k]){ h = ccBigHome[k]; }
+      if(s.miner){ s.home = ccHome(s.parent.parent,s.parent.team); }
+   }
+   if(h){ s.home = s.parent.parent.findBuilding(h + "_" + s.team,s.parent.team); }
    if(s.type == "UR_evil"){ s.altitude = 20; }
 }
 function ccXBuild(s)
@@ -43,12 +51,18 @@ function ccXBuild(s)
    var k = s.type.substr(0,2);
    var n = ccXB[k];
    for(var i in n){ s[i] = n[i]; }
+   if(ccBig)
+   {
+      n = ccBigB[k];
+      for(var i in n){ s[i] = n[i]; }
+   }
    if(k == "BL"){ s.children = ["UA_" + s.type.substr(3),"UB_" + s.type.substr(3)]; }
 }
 // ---- what a side may order: its own things, and those of a captured building ----
+function ccXNeeds(k){ return ccBig && ccBigNeed[k] ? ccBigNeed[k] : ccXNeed[k]; }
 function ccXMay(L, side, type)
 {
-   var n = ccXNeed[type.substr(0,2)];
+   var n = ccXNeeds(type.substr(0,2));
    var i = 0;
    while(i < n.length)
    {
@@ -71,6 +85,17 @@ function ccXMenu(C)
          L.ccMet[k] = true;
          if(!CC.met[k]){ L.parent.hud.showMessage(dialogue("int_" + k + "_" + t + "_title") + ": " + dialogue("int_cc_new_" + k)); }
       }
+   }
+   if(!ccBig){ return undefined; }
+   for(var k in ccBigNeed)
+   {
+      C.shortcuts[k + "_good"].active = ccXMay(L,t,k + "_good");
+      C.shortcuts[k + "_evil"].active = ccXMay(L,t,k + "_evil");
+   }
+   if(C.shortcuts["BA_" + t].active && !L.ccMet.BA)
+   {
+      L.ccMet.BA = true;
+      L.parent.hud.showMessage(dialogue("int_cc_new_BA"));
    }
 }
 function ccXKnown(type)
@@ -102,7 +127,7 @@ function ccXOre(L, side, x0, y0)
       var j = y0;
       while(j < y0 + 3)
       {
-         if(i < 1 || j < 1 || i > a.cols || j > a.rows || a.tiles[i][j] || typeof U[i][j] == "object" || e && !e[i][j]){ return 0; }
+         if(i < 1 || j < 1 || i > a.cols || j > a.rows || (a.tiles[i][j] || typeof U[i][j] == "object") && !(ccBig && U[i][j].isUnit && U[i][j].team == side) || e && !e[i][j]){ return 0; }
          if(a.baits[i][j]){ n++; }
          j++;
       }
@@ -139,6 +164,7 @@ function ccXPay(ore){ return Math.round(100 * ore / 6); }
 function ccXRevenue(b)
 {
    if(!ccSkOn){ return b.stats.revenue; }
+   if(ccBig){ return ccDrill(b); }
    if(b.ccOre == undefined)
    {
       var a = b.parent.arena.baits;

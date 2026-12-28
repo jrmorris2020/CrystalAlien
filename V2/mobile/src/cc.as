@@ -481,13 +481,25 @@ function ccArtNext()
    CC.px = k == 2;
    cfArtSet(CC.hd);
 }
+// the pictures asked for cannot be had (no connection): back to the original's, on the button too
+function ccArtLost()
+{
+   CC.hd = false;
+   CC.px = false;
+   cfArtSet(false);
+   if(ccArtB.message){ ccArtB.message = ccLabel("hd"); }
+}
 // the films start their music here, so that it follows the music slider
 function ccFilm(n){ panel.sfx.play("music_movies_start" + n); }
 function ccSnd(n, o){ var s = CC.snd ? n : o; if(s){ panel.sfx.play(s); } }
 function ccToggle(k, b)
 {
    if(k.substr(0,5) == "cheat"){ panel[k] = !panel[k]; }
-   else if(k == "hd"){ ccArtNext(); }
+   else if(k == "hd")
+   {
+      ccArtB = b;
+      ccArtNext();
+   }
    else if(k == "diff"){ CC.diff = (CC.diff + 1) % 4; }
    else if(k == "speed"){ CC.speed = (CC.speed + 1) % 3; }
    else { CC[k] = !CC[k]; }

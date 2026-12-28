@@ -1,4 +1,6 @@
-import re,os
+import re,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import map5
 SC=1.2;VX=46+int(150*SC);W=866
 def tok(s): return s.replace('@VX@',str(VX)).replace('@S@',str(SC))
 def run(S,D,cc):
@@ -407,7 +409,7 @@ def run(S,D,cc):
     here=os.path.dirname(cc)
     fast(F,r,cut,here,'(TOUCHING || CCLINGER) && this.MC.hitTest(PX,PY,true)','{x:PX,y:PY}')
     debug(F,r,cut)
-    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
+    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','bases.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
     for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(tok(s))
 def sound(F,r):
     """Music and effects each on a clip of their own, so that each has its own volume."""
@@ -439,7 +441,7 @@ def debug(F,r,cut):
     r('_12','         item.MC.progress.gotoAndStop(100);\n         return undefined;\n      }\n','         item.MC.progress.gotoAndStop(100);\n         return undefined;\n      }\n      if(this.parent.ccStop)\n      {\n         return undefined;\n      }\n')
 def extras(F,r):
     """The skirmish extras: every hook asks ccSkOn first, so the story missions run as before. See extras.as."""
-    r('_22','   this.level = level;\n','   this.level = level;\n   ccSkOn = level > 40;\n')
+    r('_22','   this.level = level;\n','   this.level = level;\n   ccSkOn = level > 40;\n   ccBig = ccSkOn && ccMaps[level - 41].big == true;\n')
     # numbers of units and buildings
     r('_17','   this.constructionTime = this.cost;\n','   if(ccSkOn)\n   {\n      ccXUnit(this);\n   }\n   this.constructionTime = this.cost;\n')
     r('_14','   if(this.parent.friend)\n   {\n      if(this.parent.parent.parent.parent.cheatFirepower','   if(ccSkOn)\n   {\n      ccXBuild(this);\n   }\n   if(this.parent.friend)\n   {\n      if(this.parent.parent.parent.parent.cheatFirepower')
@@ -453,7 +455,7 @@ def extras(F,r):
     r('_18','               if(this.parent.friend)\n               {\n                  this.checkCollect();\n','               if(this.parent.friend || ccSkOn)\n               {\n                  this.checkCollect();\n')
     r('_19','         this.parent.cash += _loc3_;\n','         if(ccSkOn)\n         {\n            ccXGift(collectee,_loc3_);\n         }\n         else\n         {\n            this.parent.cash += _loc3_;\n         }\n')
     # the driller pays by the crystals under it and leaves bare ground bare
-    r('_15','this.parent.cashUp(this.stats.revenue,this);','this.parent.cashUp(ccXRevenue(this),this);')
+    r('_15','            this.parent.cashUp(this.stats.revenue,this);\n            this.refine();\n','            var pay = ccXRevenue(this);\n            if(pay)\n            {\n               this.parent.cashUp(pay,this);\n               this.refine();\n            }\n')
     r('_15','            this.parent.arena.baits[_loc3_][_loc2_] = 10;\n','            if(!ccSkOn || this.parent.arena.baits[_loc3_][_loc2_])\n            {\n               this.parent.arena.baits[_loc3_][_loc2_] = 10;\n            }\n')
 def core(F,r):
     """Rules shared by every mode: repeatable random numbers, ids, one order list, the computer commander."""
@@ -522,6 +524,23 @@ def core(F,r):
     # an engineer cannot take a headquarters in skirmish: it has to be destroyed
     r('_18','            if(this.target.team != this.parent.team)\n            {\n','            if(this.target.team != this.parent.team && this.parent.parent.ccSkirmish && this.target.stats.isHQ)\n            {\n               this.parent.target = false;\n               return true;\n            }\n            if(this.target.team != this.parent.team)\n            {\n')
     r('_23','               if(this.activeTarget.isBuilding)\n               {\n                  for(_loc2_ in this.selected)','               if(this.activeTarget.isBuilding && !(this.parent.ccSkirmish && this.activeTarget.stats.isHQ))\n               {\n                  for(_loc2_ in this.selected)')
+    # ---- the big map and its rules (map5.py, bases.as) ----
+    s=map5.text(F['_26'],F['_3']).replace('\\','\\\\').replace("'","\\'").replace('"','\\"')
+    r('_26',',ending:0}',',map50:"'+s+'".split("",10000),ending:0}')
+    # its lowest rows lie deeper than Flash lets a clip be taken away again
+    r('_11','      var _loc2_ = Math.ceil((x + y * 2880) / 10);\n','      var _loc2_ = ccBig ? Math.ceil((x + y * 3840) / 16) : Math.ceil((x + y * 2880) / 10);\n')
+    # home bases come last in the build menu, so that nothing moves when they can be had
+    r('_12','   this.gap = 5;\n','   if(ccBig)\n   {\n      this.options.push(this.options.shift());\n      this.options.push(this.options.shift());\n   }\n   this.gap = 5;\n')
+    # more than one base: each knows its way to the crystals, and only the last one ends the match
+    r('_15','   this.pain();\n}','   if(ccBig && this.stats.isHQ && this.parent.ccBase)\n   {\n      ccBaseNew(this.parent,this);\n   }\n   this.pain();\n}')
+    r('_15','      if(this.friend && this.stats.isHQ)\n      {\n         this.parent.lose();\n','      if(ccBig && this.stats.isHQ && ccBaseGone(this.parent,this))\n      {\n         return undefined;\n      }\n      if(this.friend && this.stats.isHQ)\n      {\n         this.parent.lose();\n')
+    r('_18','   this.returnHome = function()\n   {\n','   this.returnHome = function()\n   {\n      if(ccBig && this.stats.miner)\n      {\n         ccNear(this.parent);\n      }\n')
+    r('_18','               if(!this.parent.stats.home.active ||','               if(ccBig)\n               {\n                  ccNear(this.parent);\n               }\n               if(!this.parent.stats.home.active ||')
+    # crystals can be eaten up
+    r('_18','- _loc2_,1,100);','- _loc2_,ccBig ? 0 : 1,100);')
+    # a building may be put down on our own troops: they do not take its tiles away when they leave
+    r('_19','         this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n         this.parent.arena.tiles[x][y] = this;\n','         if(!ccBig || this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] == this)\n         {\n            this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n         }\n         if(!ccBig || !this.parent.arena.tiles[x][y].isBuilding)\n         {\n            this.parent.arena.tiles[x][y] = this;\n         }\n')
+    r('_19','      if(this.stats.obstruct)\n      {\n         this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n','      if(this.stats.obstruct && (!ccBig || this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] == this))\n      {\n         this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n')
     # the map data moves into a function, so the setup screen can draw a map before a match starts
     i=F['_26'].index('   this.data = {');j=F['_26'].index('};\n',i)+3
     lit=F['_26'][i+len('   this.data = '):j]
@@ -627,7 +646,15 @@ WORDS={'US_good_title': 'Pathfinder Scout',
  'cc_new_BL': 'PUT IT ON CRYSTALS FOR A STEADY INCOME',
  'cc_new_UP': 'FLIES AND FIGHTS OUT OF REACH OF LASERS',
  'cc_crate': 'SUPPLIES COLLECTED: $500',
- 'cc_dry': 'IT NEEDS CRYSTALS UNDER IT', 'cc_road': 'IT WOULD BLOCK THE WAY'}
+ 'cc_dry': 'IT NEEDS CRYSTALS UNDER IT', 'cc_road': 'IT WOULD BLOCK THE WAY',
+ # skirmish map 5
+ 'level50_start': '"TWIN RIDGES"',
+ 'cc_new_BA': 'YOU CAN BUILD ANOTHER HEADQUARTERS NOW',
+ 'cc_main': 'NEW MINERS COME OUT HERE',
+ 'cc_basegone': 'A HEADQUARTERS HAS FALLEN',
+ 'cc_spent': 'A MINER HAS NO CRYSTALS LEFT',
+ 'cc_drilled': 'A DRILLER HAS NO CRYSTALS LEFT',
+ 'cc_cold': 'TURRETS HAVE TO STAND CLOSE TO YOUR BUILDINGS'}
 XML={
  'deselect':'TAP WITH TWO FINGERS TO DESELECT','buildingsite_deselect':'LET GO TO BUILD, OR DROP IT IN THE BIN FOR A REFUND',
  'construction_hint':'tap the icon, wait for it to build, then drag it into your base','construction_complete':'DRAG TO DEPLOY',

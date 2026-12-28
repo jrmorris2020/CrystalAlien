@@ -3,14 +3,30 @@
 // best crystals after every bite and wandered up to sixteen tiles, often enough over to the enemy. When nothing in the box has
 // grown, the box becomes five by five, and stays so until the miner is sent somewhere else. The same for both sides
 ccRipe = 25;
-// the crystals under an order for miners: each gets a box of its own, the first one round the tile that was tapped
+// the crystals under an order for miners: each gets a box of its own, the first one round the tile that was tapped. The boxes of
+// the side's other miners count as taken, so three miners sent there one after the other do not share one either
 function ccBoxes(L, us, x, y)
 {
    var taken = new Array();
-   var i = 0;
+   var go = new Object();
+   var i = us.length - 1;
+   var u;
+   while(i > -1)
+   {
+      go["u" + us[i].ccId] = true;
+      i--;
+   }
+   i = L.units.length - 1;
+   while(i > -1)
+   {
+      u = L.units[i];
+      if(u.active && u.stats.miner && u.ccBox && u.team == us[0].team && !go["u" + u.ccId]){ taken.push(u.ccBox); }
+      i--;
+   }
+   i = 0;
    while(i < us.length)
    {
-      var u = us[i];
+      u = us[i];
       i++;
       if(u.stats.miner)
       {
@@ -21,13 +37,20 @@ function ccBoxes(L, us, x, y)
 }
 function ccBoxNew(L, side, x, y, taken)
 {
-   if(!taken.length){ return {x:x,y:y,r:1}; }
+   var i = taken.length - 1;
+   while(i > -1)
+   {
+      // one row of tiles in common is no harm, more is
+      if(Math.abs(taken[i].x - x) < 2 && Math.abs(taken[i].y - y) < 2){ break; }
+      i--;
+   }
+   if(i < 0){ return {x:x,y:y,r:1}; }
    var a = L.arena;
    var l = a.baitList;
    var D = L.ccD[side].d;
    var best = false;
    var bs = -9999;
-   var i = l.length - 1;
+   i = l.length - 1;
    while(i > -1)
    {
       var tx = l[i].x;
@@ -105,6 +128,11 @@ function ccGraze(n)
       t = ccBoxBest(L,u,ccRipe);
    }
    if(!t){ t = ccBoxBest(L,u,10); }
+   if(!t && ccBig && ccDry(L,u.ccBox))
+   {
+      ccSpent(n);
+      return undefined;
+   }
    if(!t)
    {
       if(u.cargo >= 60)

@@ -113,7 +113,7 @@ function BuildingSite(parent, type, free)
          var x = x0 + i % f[2];
          var y = y0 + Math.floor(i / f[2]);
          var v = U[x][y];
-         bad[i] = x < 1 || y < 1 || x > a.cols || y > a.rows || (this.stats.refinery ? !dig && !a.baits[x][y] || typeof v == "object" || a.tiles[x][y] || seen && !seen[x][y] : v);
+         bad[i] = x < 1 || y < 1 || x > a.cols || y > a.rows || (this.stats.refinery ? !dig && !a.baits[x][y] || typeof v == "object" || a.tiles[x][y] || seen && !seen[x][y] : v && !(ccBig && v.isUnit && v.team == L.parent.team));
          i++;
       }
       if(dig)
@@ -155,7 +155,7 @@ function BuildingSite(parent, type, free)
       var L = this.parent.parent;
       if(!this.valid)
       {
-         L.parent.hud.showMessage(dialogue(this.foe ? "int_cc_foe" : this.far ? "int_cc_far" : this.dry ? this.road ? "int_cc_road" : "int_cc_dry" : this.stats.refinery && !ccSkOn ? "int_cc_crystals" : "int_cc_room"));
+         L.parent.hud.showMessage(dialogue(this.foe ? "int_cc_foe" : this.far ? ccBig && this.stats.weapon ? "int_cc_cold" : "int_cc_far" : this.dry ? this.road ? "int_cc_road" : "int_cc_dry" : this.stats.refinery && !ccSkOn ? "int_cc_crystals" : "int_cc_room"));
          return undefined;
       }
       if(this.free && ccDbLost(L,this.type,L.parent.team))

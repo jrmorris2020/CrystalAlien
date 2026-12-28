@@ -228,7 +228,7 @@ function ccDbSwap(L)
    if(L.ccSkirmish)
    {
       B = cbBrainNew(L,was,ccSk.lv,true);
-      if(ccSk.lv == 3){ B.yard.speed = ccSkCheat.yard; }
+      if(ccSkCheats()){ B.yard.speed = ccSkCheat.yard; }
       B.seen = L.ccEye[was].seen;
       L.ccEye[was] = B;
       L.ccEye[now] = {seen:old.seen};

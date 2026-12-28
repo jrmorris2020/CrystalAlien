@@ -42,7 +42,13 @@ cbPlansX = [
    // roads in between: all four miners and three or four soldiers first; then ClawTanks, crystals, or ClawTanks with more infantry
    ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
    ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","UF4","BL1","UG2","BG1","UF5","BL2","UP2","UA5","UE4","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2"],
-   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"]
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
+   // the big map: a second headquarters with two more miners when the crystals at home run low. With a driller first, with the
+   // Technology Centre first, with an army first, or with soldiers flown round the front
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR2","US1","UD4","UF3","BL1","BA2","UD6","UF5","BB2","BL2","BG1","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","US1","UR1","BG1","UG2","UF3","UP2","BA2","UD6","BB2","UC3","UF5","BD2","UE5","BH1","BB3","BD4","BL1","BL2"],
+   ["BB1","BC1","UD3","UA5","!!","BE1","--","UE3","UR3","US1","UD4","UF4","UC2","BA2","UD6","BB2","UF5","BD2","BG1","UE5","UG2","UP2","BD4","BB3","BH1","BL1","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR2","US1","UD4","UF3","BA2","UD6","UF5","BB2","BD2","BG1","UE5","UC3","BD4","BB3","UP2","UG2","BL1","BH1","BL2"]
 ];
 // how much each of them likes what, once its list is done
 cbTaste = [
@@ -58,8 +64,31 @@ cbTaste = [
    {UF:10,UA:8,UE:10,UG:12,UR:9,UC:6,UP:12},
    {UF:14,UA:8,UE:6,UG:6,UR:9,UC:6,UP:7},
    {UF:14,UA:8,UE:6,UG:6,UR:9,UC:10,UP:7},
+   {UF:14,UA:8,UE:6,UG:6,UR:9,UC:6,UP:7},
+   {UF:14,UA:8,UE:6,UG:6,UR:9,UC:6,UP:7},
+   {UF:12,UA:8,UE:6,UG:8,UR:9,UC:9,UP:9},
+   {UF:14,UA:8,UE:8,UG:6,UR:9,UC:6,UP:7},
    {UF:14,UA:8,UE:6,UG:6,UR:9,UC:6,UP:7}
 ];
+// habits that belong to one of these ways to play, as changes to Hard's. They get the number of the way in cbLv
+cbOwn = [];
+cbOwn[16] = {drop:9000,dropGap:4500};
+function cbHabits()
+{
+   var i = 0;
+   while(i < cbOwn.length)
+   {
+      if(cbOwn[i])
+      {
+         var o = new Object();
+         for(var k in cbLv[2]){ o[k] = cbLv[2][k]; }
+         for(var k in cbOwn[i]){ o[k] = cbOwn[i][k]; }
+         cbLv[i] = o;
+      }
+      i++;
+   }
+}
+cbHabits();
 cbDisc = [[],[[0,0]],[[0,0],[1,0],[-1,0],[0,1],[0,-1]],[],[]];
 cbRing = [];
 function cbDiscs()
@@ -101,13 +130,15 @@ function cbDiscs()
 cbDiscs();
 function cbBrainNew(L, side, lv, full)
 {
-   var B = {s:side,f:side == "good" ? "evil" : "good",lv:lv,n:ccRnd(40),yard:false,seen:false,todo:new Array(),g:new Array(),gn:1,last:0,waves:0,raidT:0,plan:0,bT:0,uT:0,spot:false,at:-9999,top:new Object(),hot:-9999,shutT:-9999,war:0,fear:0,fail:0,warX:1,warY:1,ax:0,ay:0,strikeT:0,hx:1,hy:1,ex:1,ey:1,fx:1,fy:1,df:false,dh:false,job:false};
+   var B = {s:side,f:side == "good" ? "evil" : "good",lv:lv,how:lv,n:ccRnd(40),yard:false,seen:false,todo:new Array(),g:new Array(),gn:1,last:0,waves:0,raidT:0,plan:0,bT:0,uT:0,spot:false,at:-9999,top:new Object(),hot:-9999,shutT:-9999,war:0,fear:0,fail:0,warX:1,warY:1,ax:0,ay:0,strikeT:0,hx:1,hy:1,ex:1,ey:1,fx:1,fy:1,df:false,dh:false,job:false};
    if(full)
    {
       B.yard = ccYardNew();
-      // the two higher levels pick from what suits the map
-      var pl = lv > 1 && L.ccSkirmish ? ccMaps[L.level - 41].ways : cbLv[lv].plans;
+      // the two higher levels pick from what suits the map, Lunatic from its own where it does not cheat
+      var M = L.ccSkirmish ? ccMaps[L.level - 41] : false;
+      var pl = lv > 1 && M ? (lv > 2 && M.fair ? M.fair : M.ways) : cbLv[lv].plans;
       B.plan = pl[ccRnd(pl.length)];
+      if(M && cbOwn[B.plan]){ B.how = B.plan; }
    }
    L.ccB[side] = B;
    return B;
@@ -343,7 +374,7 @@ function cbWorth(o){ return o.stats.cost * o.health / o.stats.maxHealth; }
 function cbThreat(u, e)
 {
    var s = e.stats;
-   var P = cbLv[u.parent.ccB[u.team].lv];
+   var P = cbLv[u.parent.ccB[u.team].how];
    if(!P.aim){ return s.threat; }
    if(s.weapon){ return 20 + P.wD * cbDps(e) + P.wH * (1 - e.health / s.maxHealth) + (e.health <= 50 ? P.wK : 0) - P.wS * e.health / 1000; }
    if((s.repair || s.carrier) && u.parent.count - e.ccNear < 60){ return 70; }
@@ -398,7 +429,8 @@ function cbBrainRun(L, B)
    }
    if(B.spot && !B.spot.done){ cbSpotRun(L,B,B.spot,24); }
    else if(B.ore && !B.ore.done){ cbSpotRun(L,B,B.ore,12); }
-   var P = cbLv[B.lv];
+   else if(B.site && !B.site.done){ cbSpotRun(L,B,B.site,24); }
+   var P = cbLv[B.how];
    if(B.m)
    {
       cmTurn(L,B,P);
@@ -474,6 +506,7 @@ function cbEco(L, B, P)
 {
    var y = B.yard;
    var C = cbCount(L,B.s);
+   if(ccBig){ cbBases(L,B,P); }
    B.sat = C.BH && !ccLowPower(L,B.s);
    cbMiners(L,B,P,C);
    cbMend(L,B,P);
@@ -489,6 +522,12 @@ function cbEco(L, B, P)
          {
             ccOrder(L,B.s,"place",{n:y.b,x:B.spot.x,y:B.spot.y});
             B.bT = L.count + P.bGap;
+            if(y.b.substr(0,2) == "BA"){ cbSiteEnd(B,0); }
+         }
+         else if(y.b.substr(0,2) == "BA")
+         {
+            // nobody of ours stands there yet
+            cbSiteWait(L,B,y.b);
          }
          else if(y.b.substr(0,2) == "BL" && !(B.spot.s > -9999))
          {
@@ -507,7 +546,7 @@ function cbEco(L, B, P)
                B.bT = L.count + 700;
             }
          }
-         B.spot = false;
+         if(y.b.substr(0,2) != "BA" || !y.bDone || !B.site){ B.spot = false; }
          B.ore = false;
       }
       if(!B.spot && y.bDone){ B.spot = cbSpotNew(L,B,y.b); }
@@ -527,7 +566,7 @@ function cbEco(L, B, P)
       if(cash >= bc * 0.35)
       {
          ccOrder(L,B.s,"build",{n:want.b + "_" + B.s});
-         B.spot = cbSpotNew(L,B,want.b + "_" + B.s);
+         B.spot = want.b == "BA" ? B.site : cbSpotNew(L,B,want.b + "_" + B.s);
       }
    }
    if(!y.u.length && L.count >= B.uT && want.u.length)
@@ -550,7 +589,8 @@ function cbMend(L, B, P)
    while(i < L.buildings.length)
    {
       var b = L.buildings[i];
-      if(b.active && b.team == B.s && !b.repairing && b.health < b.stats.maxHealth * P.fix && cash > (b.stats.isHQ ? 50 : 400))
+      if(b.ccSpent && b.active && b.team == B.s){ ccOrder(L,B.s,"sell",{g:b.ccId}); }
+      else if(b.active && b.team == B.s && !b.repairing && b.health < b.stats.maxHealth * P.fix && cash > (b.stats.isHQ ? 50 : 400))
       {
          ccOrder(L,B.s,"repair",{g:b.ccId});
       }
@@ -583,9 +623,10 @@ function cbWant(L, B, P, C, spare)
       // "!!": what stands in front of it comes first, all of it
       if(k == "!!" && look){ break; }
       var n = Number(plan[i].substr(2));
-      if(k == "UD"){ n = min(n,P.mine); }
+      if(k == "UD"){ n = min(n,P.mine + (ccBig ? ccBigMine[1] * (C.BA - 1) : 0)); }
       if(k == "US"){ n = B.eyes > 5 ? 0 : min(n,P.eyes); }
       if(k == "BL" && n > (C.BL ? C.BL : 0) && !cbOreReady(L,B,C)){ n = 0; }
+      if(k == "BA" && n > C.BA && y.b.substr(0,2) != k && (!ccBig || !cbSiteReady(L,B))){ n = 0; }
       var have = C[k] ? C[k] : 0;
       if(y.b.substr(0,2) == k || y.u.substr(0,2) == k){ have++; }
       var top = B.top[k] ? B.top[k] : 0;
@@ -595,7 +636,7 @@ function cbWant(L, B, P, C, spare)
          B.top[k] = have;
       }
       // the base is being overrun: only guns, fighters and what they need
-      if(fear && (k == "BL" || k == "BG" || k == "BH" || k == "US") || war && k == "UD" && have > 1){ n = 0; }
+      if(fear && (k == "BL" || k == "BA" || k == "BG" || k == "BH" || k == "US") || war && k == "UD" && have > 1){ n = 0; }
       if(have < n && P.hold && k.charAt(0) == "U" && k != "UD" && top >= n)
       {
          // fighters that were there and fell are bought again, but nothing waits for them
@@ -622,6 +663,7 @@ function cbWant(L, B, P, C, spare)
       i++;
    }
    if(fear && !W.b.length && (C.BD ? C.BD : 0) < cbAnswer[war ? 1 : 0] && ccMay(L,B.s,"BD_" + B.s)){ W.b = "BD"; }
+   if(ccBig && !fear && y.b.substr(0,2) != "BD" && cbBare(L,B) && ccMay(L,B.s,"BD_" + B.s)){ W.b = "BD"; }
    // turrets shut the road: the superweapon opens it, before anything else is bought
    var ram = L.count - B.shutT < 900;
    if(ram && !fear && L.ccSuper && C.BB && !C.BH && y.b.substr(0,2) != "BG" && y.b.substr(0,2) != "BH")
@@ -645,6 +687,12 @@ function cbWant(L, B, P, C, spare)
    {
       var nu = cbNextUnit(L,B,P,C);
       if(nu.length){ W.u = nu; }
+   }
+   if(B.lift && !fear && !W.first)
+   {
+      // a transport, and soldiers to fill it
+      k = C.UH ? "UA" : "UH";
+      if(ccMay(L,B.s,k + "_" + B.s) && (C[k] ? C[k] : 0) < L.construction.shortcuts[k + "_" + B.s].max){ W.u = k; }
    }
    if(L.ccSuper && C.BH && B.lv > 0 && !C.UKwait && L.count - B.strikeT > (B.lv > 2 ? 1400 : B.lv > 1 ? 2100 : 3600) && ccCash(L,B.s) > (ram ? 1100 : 4200) && y.u.substr(0,2) != "UK"){ W.u = "UK"; }
    return W;
@@ -713,6 +761,17 @@ function cbMiners(L, B, P, C)
       var u = C.miners[i];
       var n = u.nav;
       var danger = P.flee && u.ccHurtT && L.count - u.ccHurtT < 60;
+      if(P.safe && danger)
+      {
+         B.badOreX = u.tilePos.x;
+         B.badOreY = u.tilePos.y;
+         B.badOreT = L.count + 1400;
+      }
+      if(P.shy && B.foes.length && !(u.ccShyT > L.count) && cbShy(L,B,P,u))
+      {
+         i++;
+         continue;
+      }
       if(danger && !n.headingHome && u.cargo > 20)
       {
          ccOrder(L,B.s,"home",{u:[u.ccId]});
@@ -733,9 +792,35 @@ function cbMiners(L, B, P, C)
       i++;
    }
 }
+// fighters come at a miner and there is less of ours round it than of theirs: home with what it has, or behind the headquarters
+function cbShy(L, B, P, u)
+{
+   var n = u.nav;
+   var x = u.posX;
+   var y = u.posY;
+   var g = cbNear(B.foes,x,y,P.shy);
+   if(!g.length && u.ccBox)
+   {
+      // or they stand where it wants to go
+      g = cbNear(B.foes,(u.ccBox.x - 0.5) * 96,(u.ccBox.y - 0.5) * 96,P.shy * 0.8);
+   }
+   if(!g.length){ return false; }
+   var us = cbNear(B.pals,x,y,520);
+   if(cbStrength(us,g) > cbStrength(g,us) * 0.8){ return false; }
+   B.badOreX = u.ccBox ? u.ccBox.x : u.tilePos.x;
+   B.badOreY = u.ccBox ? u.ccBox.y : u.tilePos.y;
+   B.badOreT = L.count + 900;
+   u.ccShyT = L.count + 60;
+   u.ccWaitT = L.count + 140;
+   if(n.headingHome){ return true; }
+   if(u.cargo > 20){ ccOrder(L,B.s,"home",{u:[u.ccId]}); }
+   else if(B.dh.d[u.tilePos.x][u.tilePos.y] > 3){ cbGo(B,u,B.hx,B.hy); }
+   return true;
+}
 // a rich patch of crystals near home, away from the other miners
 function cbOre(L, B, u, C)
 {
+   var P = B.lv ? cbLv[B.how] : cbLv[1];
    var l = L.arena.baitList;
    var b = L.arena.baits;
    var best = false;
@@ -758,6 +843,11 @@ function cbOre(L, B, u, C)
             k++;
          }
          if(L.arena.tiles[x][y]){ v -= 12; }
+         if(P.safe)
+         {
+            v -= max(0,P.safeR - B.df.d[x][y]) * P.safe;
+            if(B.badOreT > L.count && Math.abs(x - B.badOreX) < 5 && Math.abs(y - B.badOreY) < 5){ v -= 12; }
+         }
          if(C.guns.length && cbHot(C.guns,(x - 0.5) * 96,(y - 0.5) * 96,340)){ v -= 500; }
          k = 0;
          while(k < C.miners.length)
@@ -779,7 +869,7 @@ function cbOre(L, B, u, C)
 // ---- where to put a building ----
 function cbSpotNew(L, B, type)
 {
-   var S = {n:type,i:0,x:0,y:0,s:-9999,done:false,ax:B.hx,ay:B.hy,r:9};
+   var S = {n:type,i:0,x:0,y:0,s:-9999,done:false,ax:B.hx,ay:B.hy,r:9,hx:B.hx,hy:B.hy};
    if(type.substr(0,2) == "BD")
    {
       // towers cover the way in first, then the generators, the crystals and the headquarters
@@ -826,6 +916,7 @@ function cbSpotNew(L, B, type)
          S.ax = Math.round(B.hx + (tx - B.hx) * q);
          S.ay = Math.round(B.hy + (ty - B.hy) * q);
       }
+      else if(ccBig){ cbSiteGun(L,B,S); }
    }
    return S;
 }
@@ -833,7 +924,7 @@ function cbSpotNew(L, B, type)
 function cbOreReady(L, B, C)
 {
    var n = C.BL ? C.BL : 0;
-   if(n > cbLv[B.lv].dig - 1 || B.oreT > L.count){ return false; }
+   if(n > cbLv[B.how].dig - 1 || B.oreT > L.count){ return false; }
    if(!B.ore){ B.ore = cbSpotNew(L,B,"BL_" + B.s); }
    if(!B.ore.done){ return false; }
    if(B.ore.s > -9999){ return true; }
@@ -884,6 +975,11 @@ function cbSpotRun(L, B, S, n)
       cbOreRun(L,B,S,n);
       return undefined;
    }
+   if(k == "BA")
+   {
+      cbSiteRun(L,B,S,n);
+      return undefined;
+   }
    var f = ccFoot[k];
    var a = L.arena;
    var U = cfUsed(L);
@@ -894,8 +990,8 @@ function cbSpotRun(L, B, S, n)
          S.done = true;
          return undefined;
       }
-      var x = B.hx - S.r + S.i % side;
-      var y = B.hy - S.r + Math.floor(S.i / side);
+      var x = S.hx - S.r + S.i % side;
+      var y = S.hy - S.r + Math.floor(S.i / side);
       S.i++;
       n--;
       if(x >= 1 && y >= 1 && x <= a.cols && y <= a.rows && !U[x][y] && ccCanPlace(L,B.s,S.n,x,y))
@@ -903,7 +999,7 @@ function cbSpotRun(L, B, S, n)
          var cx = x + f[0] + f[2] / 2;
          var cy = y + f[1] + f[3] / 2;
          var d = Math.sqrt((cx - S.ax) * (cx - S.ax) + (cy - S.ay) * (cy - S.ay));
-         var hd = Math.sqrt((cx - B.hx) * (cx - B.hx) + (cy - B.hy) * (cy - B.hy));
+         var hd = Math.sqrt((cx - S.hx) * (cx - S.hx) + (cy - S.hy) * (cy - S.hy));
          var s;
          if(k == "BD"){ s = - d * 2 - Math.abs(hd - 4) * 0.3; }
          else
@@ -962,7 +1058,7 @@ function cbLook(L, B)
          }
          else if(cbSees(L,B,u))
          {
-            if(u.stats.weapon || u.stats.repair || u.stats.carrier && cbLv[B.lv].hold){ V.foes.push(u); }
+            if(u.stats.weapon || u.stats.repair || u.stats.carrier && cbLv[B.how].hold){ V.foes.push(u); }
             else { V.marks.push(u); }
          }
       }
@@ -1070,6 +1166,12 @@ function cbPost(L, B, us, x, y, tol, G)
 function cbMil(L, B, P)
 {
    var V = cbLook(L,B);
+   if(P.shy)
+   {
+      B.foes = V.foes;
+      B.pals = V.pool.concat(V.guns);
+   }
+   if(P.guard && B.n % 240 < P.mil){ cbGuard(L,B,P,V); }
    // 1. home under attack? And the garrison does not wait where turrets reach it
    var alarm = cbIntruders(L,B,V);
    var i = 0;
@@ -1101,7 +1203,7 @@ function cbMil(L, B, P)
    if(P.fear && B.n % 48 < P.mil){ cbFear(L,B,P,V); }
    if(cbHot(guns,(B.fx - 0.5) * 96,(B.fy - 0.5) * 96,390) || B.fOut && B.n % 240 < P.mil)
    {
-      cbFront(L,B,9,guns);
+      cbAhead(L,B,guns);
       B.fOut = guns.length > 0;
    }
    // 2. groups already out
@@ -1116,6 +1218,11 @@ function cbMil(L, B, P)
       }
       else { cbGroup(L,B,P,V,G,us); }
       i--;
+   }
+   if(ccBig)
+   {
+      cbSettle(L,B,V);
+      if(P.drop){ cbDrop(L,B,P,V); }
    }
    // a serious attack at home outweighs one of ours that has not landed yet
    if(P.back && alarm.length && !few && cbStrength(alarm,V.pool) > cbStrength(V.pool,alarm) * 1.3 + 200)
@@ -1148,6 +1255,52 @@ function cbMil(L, B, P)
    }
    if(!alarm.length || few){ cbLaunch(L,B,P,V,guns); }
    if(V.eyes.length){ cbScouts(L,B,P,V); }
+}
+// the garrison waits between the crystals its miners work in and the enemy, not just on the road to him
+function cbGuard(L, B, P, V)
+{
+   var x = 0;
+   var y = 0;
+   var n = 0;
+   var i = 0;
+   while(i < V.dig.length)
+   {
+      var b = V.dig[i].ccBox;
+      if(b)
+      {
+         x += b.x;
+         y += b.y;
+         n++;
+      }
+      i++;
+   }
+   if(!n){ return undefined; }
+   if(!B.gx)
+   {
+      B.gx = B.fx;
+      B.gy = B.fy;
+   }
+   // two steps from the middle of the crystals towards the enemy
+   var p = {x:Math.round(x / n),y:Math.round(y / n)};
+   i = 0;
+   while(i < 25 && !B.df.d[p.x + cbRing[i].x][p.y + cbRing[i].y]){ i++; }
+   if(i == 25){ return undefined; }
+   p = cbDescend(B.df,p.x + cbRing[i].x,p.y + cbRing[i].y,2);
+   p.x = Math.round(B.gx + (p.x - B.gx) * P.guard);
+   p.y = Math.round(B.gy + (p.y - B.gy) * P.guard);
+   i = 0;
+   while(i < 25)
+   {
+      x = p.x + cbRing[i].x;
+      y = p.y + cbRing[i].y;
+      if(L.arena.tiles[x][y] === false && !L.arena.baits[x][y] && B.dh.d[x][y])
+      {
+         B.fx = x;
+         B.fy = y;
+         return undefined;
+      }
+      i++;
+   }
 }
 // so many dollars of them count as somebody alone
 cbLone = 500;
@@ -1422,7 +1575,7 @@ function cbUnseen(L, B, u)
 function cbIntruders(L, B, V)
 {
    var o = new Array();
-   var own = cbLv[B.lv].hold ? V.home.concat(V.dig) : V.home;
+   var own = cbLv[B.how].hold ? V.home.concat(V.dig) : V.home;
    var i = 0;
    while(i < V.foes.length)
    {
@@ -1468,6 +1621,11 @@ function cbEngage(L, B, P, us, foes, mark, F)
    while(i < us.length)
    {
       var u = us[i];
+      if(P.save && us.length > 2 && cbSave(L,B,P,u,foes) || P.kite && u.stats.weaponRange > 290 && cbKite(L,B,P,u,foes))
+      {
+         i++;
+         continue;
+      }
       var r = u.stats.weaponRange;
       var best = false;
       var bs = -999999;
@@ -1508,10 +1666,101 @@ function cbEngage(L, B, P, us, foes, mark, F)
       i++;
    }
 }
+// whoever shoots further keeps out of reach of those who do not, and fires on the way
+function cbKite(L, B, P, u, foes)
+{
+   if(u.ccKiteT > L.count){ return true; }
+   var air = cbAir(u);
+   var l = new Array();
+   var m = 9999;
+   var j = 0;
+   while(j < foes.length)
+   {
+      var e = foes[j];
+      j++;
+      if(e.isUnit && e.stats.weapon && e.stats.weaponRange < u.stats.weaponRange - 30 && !(air && e.stats.weapon == "laser"))
+      {
+         var d = distance(u.posX,u.posY,e.posX,e.posY) - e.stats.weaponRange;
+         if(d < 500)
+         {
+            l.push(e);
+            if(d < m){ m = d; }
+         }
+      }
+   }
+   if(m > P.kite){ return false; }
+   // two tiles in one of eight directions
+   var best = -1;
+   var bs = m + 25;
+   var k = 0;
+   while(k < 8)
+   {
+      var x = u.tilePos.x + cbEight[k][0];
+      var y = u.tilePos.y + cbEight[k][1];
+      if(x >= 1 && y >= 1 && x <= L.arena.cols && y <= L.arena.rows && !L.arena.tiles[x][y] && (u.stats.flying || B.dh.d[x][y] && !L.arena.tiles[u.tilePos.x + cbEight[k][0] / 2][u.tilePos.y + cbEight[k][1] / 2]))
+      {
+         var s = 9999;
+         j = 0;
+         while(j < l.length)
+         {
+            d = distance((x - 0.5) * 96,(y - 0.5) * 96,l[j].posX,l[j].posY) - l[j].stats.weaponRange;
+            if(d < s){ s = d; }
+            j++;
+         }
+         if(s > bs)
+         {
+            bs = s;
+            best = k;
+         }
+      }
+      k++;
+   }
+   if(best < 0){ return false; }
+   cbGo(B,u,u.tilePos.x + cbEight[best][0],u.tilePos.y + cbEight[best][1]);
+   u.ccKiteT = L.count + P.kiteT;
+   return true;
+}
+cbEight = [[2,0],[2,2],[0,2],[-2,2],[-2,0],[-2,-2],[0,-2],[2,-2]];
+function cbSave(L, B, P, u, foes)
+{
+   if(u.ccSaveT > L.count){ return true; }
+   if(u.stats.boomerang || u.health > u.stats.maxHealth * P.save || !(L.count - u.ccHurtT < 30) || u.ccSaveT && L.count - u.ccSaveT < 200){ return false; }
+   var e = false;
+   var bd = 600;
+   var j = 0;
+   while(j < foes.length)
+   {
+      var d = distance(u.posX,u.posY,foes[j].posX,foes[j].posY);
+      if(d < bd)
+      {
+         bd = d;
+         e = foes[j];
+      }
+      j++;
+   }
+   if(!e){ return false; }
+   var k = 330 / max(60,bd);
+   var x = Math.ceil((u.posX + (u.posX - e.posX) * k) / 96);
+   var y = Math.ceil((u.posY + (u.posY - e.posY) * k) / 96);
+   j = 0;
+   while(j < 21)
+   {
+      var tx = x + cbRing[j].x;
+      var ty = y + cbRing[j].y;
+      if(tx >= 1 && ty >= 1 && tx <= L.arena.cols && ty <= L.arena.rows && !L.arena.tiles[tx][ty])
+      {
+         cbGo(B,u,tx,ty);
+         u.ccSaveT = L.count + P.saveT;
+         return true;
+      }
+      j++;
+   }
+   return false;
+}
 // rockets fly to where the target was, so keep moving while firing
 function cbDance(L, B, u, e, r)
 {
-   var P = cbLv[B.lv];
+   var P = cbLv[B.how];
    u.ccStepT = L.count + P.dI + ccRnd(14);
    var k = 1 + ccRnd(P.dR);
    var n = 0;
@@ -1552,7 +1801,7 @@ function cbApproach(L, B, u, e, F)
       }
    }
    var d = distance(u.posX,u.posY,e.posX,e.posY);
-   var r = u.stats.weaponRange * cbLv[B.lv].near;
+   var r = u.stats.weaponRange * cbLv[B.how].near;
    var k = d > r ? r / d : 1;
    var x = Math.ceil((e.posX + (u.posX - e.posX) * k) / 96);
    var y = Math.ceil((e.posY + (u.posY - e.posY) * k) / 96);
@@ -1585,7 +1834,7 @@ function cbPick(L, B, P, V, us, kind)
       var k = e.type.substr(0,2);
       var v = 0;
       if(e.ccId == B.no || !fly && !cbFoot(B,e)){ v = 0; }
-      else if(kind == "raid"){ v = e.stats.miner ? 60 : k == "BL" ? 30 : k == "BB" ? 22 : 0; }
+      else if(kind == "raid" || kind == "drop"){ v = e.stats.miner ? 60 : k == "BL" ? 30 : k == "BB" ? 22 : 0; }
       else
       {
          v = e.stats.miner ? 26 : k == "BA" ? 34 : k == "BB" ? 26 : k == "BD" ? 16 : k == "BE" ? 28 : k == "BC" ? 24 : k == "BG" ? 24 : k == "BL" ? 30 : k == "BF" ? 20 : k == "BH" ? 24 : 8;
@@ -1812,6 +2061,12 @@ function cbUphill(us, near)
 }
 function cbGroup(L, B, P, V, G, us)
 {
+   if(G.k == "site" || G.k == "drop")
+   {
+      if(G.k == "site"){ cbEscort(L,B,P,V,G,us); }
+      else { cbDropRun(L,B,P,V,G,us); }
+      return undefined;
+   }
    var c = cbCentre(us);
    var near = cbNear(V.foes,c.x,c.y,G.st == "fight" ? 780 : 580);
    var mark = G.mk ? L.ccAll[G.mk] : false;
@@ -1821,7 +2076,7 @@ function cbGroup(L, B, P, V, G, us)
    if(G.st == "plan")
    {
       B.no = G.no;
-      var e = cbPick(L,B,P,V,us,G.k);
+      var e = cbPick(L,B,P,V,us,G.bold ? "drop" : G.k);
       B.no = 0;
       if(e)
       {
@@ -1835,9 +2090,15 @@ function cbGroup(L, B, P, V, G, us)
          G.mk = 0;
          G.x = B.ex;
          G.y = B.ey;
+         var o = B.lost ? cbUnseen(L,B,us[0]) : false;
+         if(o)
+         {
+            G.x = o.x;
+            G.y = o.y;
+         }
          if(G.k == "raid")
          {
-            var o = cbFoeOre(L,B);
+            o = cbFoeOre(L,B);
             if(o)
             {
                G.x = o.x;
@@ -1899,7 +2160,7 @@ function cbGroup(L, B, P, V, G, us)
    var close = tight >= us.length * 0.7;
    if(G.st == "march")
    {
-      if(P.hold && cbUphill(us,near))
+      if(P.hold && !G.bold && cbUphill(us,near))
       {
          cbState(G,L,"back");
          return undefined;
@@ -1994,7 +2255,7 @@ function cbGroup(L, B, P, V, G, us)
       }
       var mine = cbStrength(us,near);
       var his = cbStrength(near,us);
-      if(P.back && !B.brave && his > 0 && mine < his * P.back && !(mark.stats.isHQ && mark.health < 900))
+      if(P.back && !B.brave && !G.bold && his > 0 && mine < his * P.back && !(mark.stats.isHQ && mark.health < 900))
       {
          cbState(G,L,"back");
          return undefined;

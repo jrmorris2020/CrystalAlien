@@ -54,6 +54,11 @@
                }
                t.selected = !t.selected;
                L.parent.sfx.play("INT_cursor_select");
+               if(ccBig && t.stats.isHQ && t.friend && L.ccMain[t.team] != t.ccId)
+               {
+                  ccSend(L,"main",[],t,0,0);
+                  L.parent.hud.showMessage(dialogue("int_cc_main"));
+               }
             }
             if(s == "target")
             {
