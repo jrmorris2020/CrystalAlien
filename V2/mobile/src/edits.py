@@ -448,7 +448,8 @@ def extras(F,r):
     r('_17','      this.disabled = total >= this.max;','      this.disabled = total >= this.max + (this.ccUp ? this.ccUp : 0);')
     # an engineer takes two places in a transport, and a loaded one shows how full it is
     r('_19','         if(this.target.stats.contents.length >= this.target.stats.capacity)\n','         if(!ccFits(this.target,this))\n')
-    r('_23','this.activeTarget.stats.contents.length < this.activeTarget.stats.capacity)','ccAboard(this.activeTarget) < this.activeTarget.stats.capacity)')
+    r('_23','this.activeTarget.stats.carrier && this.activeTarget.stats.contents.length < this.activeTarget.stats.capacity)','this.activeTarget.stats.carrier)')
+    r('_23','if(this.selected[_loc2_].stats.carriable)','if(this.selected[_loc2_].stats.carriable && ccFits(this.activeTarget,this.selected[_loc2_]))')
     # the build menu: the scout right after the first soldiers
     r('_12','new Array("A","B","C",','new Array("A","S","B","C",')
     r('_12','      this.shortcuts.BL_evil.active = false;\n','      this.shortcuts.BL_evil.active = false;\n      if(ccSkOn)\n      {\n         ccXMenu(this);\n      }\n')

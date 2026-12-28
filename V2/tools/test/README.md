@@ -11,6 +11,7 @@ Build a test copy first; it has the hooks from `V2/mobile/src/hooks.as`:
 |---|---|
 | `sim.js` | Plays the game's own rules without drawing, a hundred times faster than real time |
 | `mix.js "name" "ccXU.UF.cost=1100" 10` | How matches between two equal commanders go, with a change to the numbers: length, winners, what gets built, what does the damage |
+| `worth.js /tmp/sim 8 "ccXU.UG={max:2,cost:900};"` | What does every fighting unit give back for a dollar, how many are lost and how soon? |
 | `ladder.js 5` | Does a higher skill still beat a lower one? A folder behind the number tests other rules |
 | `missions.js /tmp/before /tmp/sim 2500 missions` | Are the story missions still the same, turn by turn? Make `/tmp/before` with `gen.py` from the older sources |
 | `browser.js /tmp/t match.js` | Does the browser version give the same match as the simulator? |
