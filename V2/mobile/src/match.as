@@ -471,14 +471,14 @@ function ccYardStop(L, side, y, type)
    var st = L.construction.shortcuts[type];
    if(y.u == type && !y.uDone && !ccTooLate(y.up,st))
    {
-      ccPay(L,side,- Math.floor(y.up / st.constructionTime * st.cost));
+      ccYardBack(L,side,type,y.up);
       y.u = "";
       y.up = 0;
       return undefined;
    }
    if(y.b != type){ return undefined; }
    if(!y.bDone && ccTooLate(y.bp,st)){ return undefined; }
-   ccPay(L,side,- Math.floor(y.bp / st.constructionTime * st.cost));
+   ccYardBack(L,side,type,y.bp);
    y.b = "";
    y.bp = 0;
    y.bDone = false;
@@ -496,11 +496,22 @@ function ccYardStep(L, side, y, type, p)
    ccPay(L,side,c);
    return p + n;
 }
+function ccYardBack(L, side, type, p)
+{
+   var st = L.construction.shortcuts[type];
+   ccPay(L,side,- Math.floor(p / st.constructionTime * st.cost));
+}
+// what an item needs may fall while it is in the works: then it is off and its money comes back, as in the player's sidebar
 function ccYardRun(L, side, y)
 {
    if(y.b.length && !y.bDone)
    {
-      if(!ccMay(L,side,y.b)){ y.b = ""; }
+      if(!ccMay(L,side,y.b))
+      {
+         ccYardBack(L,side,y.b,y.bp);
+         y.b = "";
+         y.bp = 0;
+      }
       else
       {
          y.bp = ccYardStep(L,side,y,y.b,y.bp);
@@ -509,7 +520,12 @@ function ccYardRun(L, side, y)
    }
    if(y.u.length && !y.uDone)
    {
-      if(!ccMay(L,side,y.u)){ y.u = ""; }
+      if(!ccMay(L,side,y.u))
+      {
+         ccYardBack(L,side,y.u,y.up);
+         y.u = "";
+         y.up = 0;
+      }
       else
       {
          y.up = ccYardStep(L,side,y,y.u,y.up);

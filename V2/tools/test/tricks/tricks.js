@@ -4,6 +4,8 @@
 //   UP Switch Fighter, UR Reaper, US scout)
 // where: places of buildings (creep = as near to the enemy headquarters as allowed, ring = round the crystals, foeore = at the enemy's crystals, cut = closing all roads)
 // P: changes to the commander's habits. mil, go, pack: armies led in other ways. eng, load, pest: engineers on foot, engineers by air, one fast unit as a bait
+// lift: a transport flown by hand: who and how many, which buildings the engineers take (best first), how many flights
+// jets: all fighters at the first kind on that list that stands
 // prey: the building all of them go for first. fwd: the garrison stands that far forward (big map). gate: camps and power plants shut the roads into the base
 const late=t=>({wave0:t*1380,waveGap:300,raid:0});
 module.exports={
@@ -63,7 +65,8 @@ module.exports={
  bank:{plan:['BB1','UF4','BC1','UD3','BD1','UA4','BD3','UD4','BB2','BD6','UA5','BE1','BB3','BF1','BL1','BG1','UF5','BD8','BL2','UP2','UR3','UE5','UG4','BH1','UC5','BB5','BD12'],taste:{UF:10,UA:7,UE:6,UG:9,UR:9,UC:6,UP:12},P:{raid:0,wave0:16000,wave:9000,odds:1.4}},
  // for the big map (Skirmish Map 5): the second headquarters before anything else
  base2:{plan:['BB1','BC1','UD4','UA3','BA2','UD6','BE1','US1','UA5','BD1','BF1','UF3','UR2','UF5','BB2','BG1','BD3','UE5','UC3','BB3','BD4','BH1','UP2','UG2'],P:{raid:0}},
- // three engineers by transport to the enemy's landing strip, which stands there from the start: taken, sold, and he has no ClawTanks for a while
+ // three engineers by transport to the enemy's landing strip: taken, sold, and he has no ClawTanks for a while. Until 28 December 2026 the strip
+ // of map 5 stood there from the start, and so it does in the numbers in balance-notes.md for this trick and the next
  stripair:{prey:'BF',load:3,sell:true,plan:['BB1','BC1','UB3','UH1','UD4','UA4','UB3','BE1','UR2','US1','UF5','BB2','UE5','BL1','BG1','BA2','UD6','UC3','BD2','UP2','UG2','BD4','BB3','BH1'],P:{}},
  // the first soldiers, Reapers and ClawTanks all at the landing strip, about minute 1.6, shooting at nothing else on the way; then like Hard
  striptank:{prey:'BF',mil:'hq',go:4500,pack:2500,plan:['BB1','BC1','UD4','UA5','BE1','UR3','UF5','UE5','BE1','UR2','US1','UF5','BB2','UE5','BL1','BG1','BA2','UD6','UC3','BD2','UP2','UG2','BD4','BB3','BH1'],P:{}},
@@ -77,4 +80,22 @@ module.exports={
  mix:{plan:['BB1','UF4','BC1','UD3','UC1','BE1','US2','UF5','BF1','UG2','--','UP2','UE1','UF2','UD4','BG1','UA2','UR1','UA5','UE5','BD1','UD2','BB2','UC3','BD2','BB3','BH1','BB4','BD4','UC2'],taste:{UF:10,UA:8,UE:6,UG:12,UR:9,UC:6,UP:12}},
  reapers:{plan:['BB1','UF4','BC1','UD3','UC1','BE1','UR1','US2','BF1','UF2','UD4','UR3','UA2','UA5','UF5','UE5','--','BD1','UD2','UG2','BB2','BG1','UC3','BD2','BB3','BH1','BB4','BD4','UP2','UC2'],taste:{UF:10,UA:8,UE:6,UG:6,UR:14,UC:6,UP:7}},
  tanks:{plan:['BB1','UF4','BC1','UD3','UC1','BE1','US2','UF5','UF5','BF1','UG2','UP2','UE1','UA2','UA5','UF5','UE5','BD1','UD2','UG2','BB2','BG1','UC3','BD2','BB3','BB3','BH1','BB4','BD4','UP2','UC2'],taste:{UF:10,UA:7,UE:6,UG:9,UR:9,UC:6,UP:12},P:{grow:285}},
+ // Lunatic's own way 24 for map 5, played by the person, to compare
+ own24:{plan:['BB1','BC1','UD4','UA5','!!','BE1','UR3','UE4','!!','BF1','US1','UF3','!!','BA2','UD6','UF5','BB2','BL1','BG1','BL2','BD2','UE5','UC3','UP2','UG2','BD4','BB3','BH1'],taste:{UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},P:{wD:13,raid:6325,hold:0.58}},
+ // two engineers right after the camp, flown out by the first transport: camp and power plant at about second 60, sold; then own24
+ engtwo:{lift:{who:'UB',n:2,min:2,sell:true,max:1,prey:['BC','BB','BE','BF']},plan:['BB1','BC1','UB2','UD4','UA5','!!','BE1','UR3','UE4','!!','BF1','US1','UF3','!!','BA2','UD6','UF5','BB2','BL1','BG1','BL2','BD2','UE5','UC3','UP2','UG2','BD4','BB3','BH1'],taste:{UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},P:{wD:13,raid:6325,hold:0.58}},
+ // three engineers, all aboard: factory, camp and power plant; then own24
+ engthree:{lift:{who:'UB',n:3,min:3,sell:true,max:1,prey:['BE','BC','BB','BF']},plan:['BB1','BC1','UB3','UD4','UA5','!!','BE1','UR3','UE4','!!','BF1','US1','UF3','!!','BA2','UD6','UF5','BB2','BL1','BG1','BL2','BD2','UE5','UC3','UP2','UG2','BD4','BB3','BH1'],taste:{UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},P:{wD:13,raid:6325,hold:0.58}},
+ // own24 with five soldiers flown to the miners, once
+ landmen:{lift:{who:'UA',n:5,at:'UD',max:1,fight:0},plan:['BB1','BC1','UD4','UA5','!!','BE1','UR3','UE4','!!','BF1','US1','UF3','!!','BA2','UD6','UF5','BB2','BL1','BG1','BL2','BD2','UE5','UC3','UP2','UG2','BD4','BB3','BH1'],taste:{UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},P:{wD:13,raid:6325,hold:0.58}},
+ // Lunatic's own way 20 for map 4, played by the person, to compare
+ own20:{plan:['BB1','BC1','UD3','UA4','!!','BE1','--','UR3','UA5','UE3','!!','BF1','US1','UF5','UG2','UD4','BG1','UE5','BD1','UD2','BB2','UC3','BD2','BB3','BH1','BB4','BD4','UC2','BL1','UP2','BL2'],taste:{UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},P:{wave:3347,few:932,waveGap:950,counter:0.86,dK:0.44,fear:1.24,dN:0.52,odds:1.09}},
+ // own20 with the strip as far forward as allowed and two fighters at power plants
+ jetpower:{plan:['BB1','BC1','UD3','UA4','!!','BF1','UG2','BE1','--','UR3','UA5','UE3','!!','BF1','US1','UF5','UG2','UD4','BG1','UE5','BD1','UD2','BB2','UC3','BD2','BB3','BH1','BB4','BD4','UC2','BL1','UP2','BL2'],taste:{UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},P:{wave:3347,few:932,waveGap:950,counter:0.86,dK:0.44,fear:1.24,dN:0.52,odds:1.09},jets:{at:['BB','BC','BA'],n:2},where:{BF:'creep'}},
+ // the same at miners
+ jetmine:{plan:['BB1','BC1','UD3','UA4','!!','BF1','UG2','BE1','--','UR3','UA5','UE3','!!','BF1','US1','UF5','UG2','UD4','BG1','UE5','BD1','UD2','BB2','UC3','BD2','BB3','BH1','BB4','BD4','UC2','BL1','UP2','BL2'],taste:{UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},P:{wave:3347,few:932,waveGap:950,counter:0.86,dK:0.44,fear:1.24,dN:0.52,odds:1.09},jets:{at:['UD','BB','BA'],n:2},where:{BF:'creep'}},
+ // the same at the headquarters
+ jethq:{plan:['BB1','BC1','UD3','UA4','!!','BF1','UG2','BE1','--','UR3','UA5','UE3','!!','BF1','US1','UF5','UG2','UD4','BG1','UE5','BD1','UD2','BB2','UC3','BD2','BB3','BH1','BB4','BD4','UC2','BL1','UP2','BL2'],taste:{UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},P:{wave:3347,few:932,waveGap:950,counter:0.86,dK:0.44,fear:1.24,dN:0.52,odds:1.09},jets:{at:['BA'],n:2},where:{BF:'creep'}},
+ // the same with the Technology Centre right after, four fighters at the headquarters
+ jetfour:{plan:['BB1','BC1','UD3','UA4','!!','BF1','UG2','BG1','UG4','BE1','--','UR3','UA5','UE3','!!','BF1','US1','UF5','UG2','UD4','UE5','BD1','UD2','BB2','UC3','BD2','BB3','BH1','BB4','BD4','UC2','BL1','UP2','BL2'],taste:{UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},P:{wave:3347,few:932,waveGap:950,counter:0.86,dK:0.44,fear:1.24,dN:0.52,odds:1.09},jets:{at:['BA'],n:4},where:{BF:'creep'}},
 };

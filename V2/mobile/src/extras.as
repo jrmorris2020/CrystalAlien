@@ -15,8 +15,8 @@ ccXU = {
    // the Trike and the Explorer: worth their money now
    UE:{cost:450},
    UC:{speed:6},
-   // the fighter: two at first, more with a Technology Centre (ccXMore)
-   UG:{max:2},
+   // the fighter: cheaper, and it lives through its strike. Two at first, more with a Technology Centre (ccXMore)
+   UG:{max:2,maxHealth:300,cost:1000},
    // the engineer takes two places in a transport
    UB:{seats:2}
 };

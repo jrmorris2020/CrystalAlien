@@ -44,8 +44,7 @@ cbPlansX = [
    ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","UF4","BL1","UG2","BG1","UF5","BL2","UP2","UA5","UE4","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2"],
    ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
    // the big map: a second headquarters with two more miners in the first minutes, usually at the crystals in the middle. Right
-   // after the factory, after three ClawTanks, after an early attack with them, or right after the first soldiers. The landing strip
-   // stands there from the start; it is in the lists so that a lost one is built again
+   // after the factory, after three ClawTanks, after an early attack with them, or right after the first soldiers
    ["BB1","BC1","UD3","UA4","!!","BE1","BF1","BA2","UD6","--","UR2","US1","UF3","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
    ["BB1","BC1","UD3","UA4","!!","BE1","BF1","--","UR2","US1","UD4","UF3","BA2","UD6","BG1","UG2","UF5","BB2","UC3","UP2","BL1","BD2","UE5","BH1","BB3","BD4","BL2"],
    ["BB1","BC1","UD3","UA3","!!","BE1","BF1","UF2","US1","UF4","UD4","UA5","UR2","BA2","UD6","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
@@ -741,7 +740,7 @@ function cbWant(L, B, P, C, spare)
       i++;
    }
    if(fear && !W.b.length && (C.BD ? C.BD : 0) < cbAnswer[war ? 1 : 0] && ccMay(L,B.s,"BD_" + B.s)){ W.b = "BD"; }
-   if(ccBig && !fear && y.b.substr(0,2) != "BD" && cbBare(L,B) && ccMay(L,B.s,"BD_" + B.s)){ W.b = "BD"; }
+   if(ccBig && !fear && C.BC && C.BE && y.b.substr(0,2) != "BD" && cbBare(L,B) && ccMay(L,B.s,"BD_" + B.s)){ W.b = "BD"; }
    // turrets shut the road: the superweapon opens it, before anything else is bought
    var ram = L.count - B.shutT < 900;
    if(ram && !fear && L.ccSuper && C.BB && !C.BH && y.b.substr(0,2) != "BG" && y.b.substr(0,2) != "BH")
@@ -1200,6 +1199,21 @@ function cbPost(L, B, us, x, y, tol, G)
       }
    }
 }
+// map 5: everybody starts with a transport, so for this many turns the first soldiers wait between the buildings behind the
+// headquarters and not in front of it: engineers may come down there
+cbDoor = 3000;
+function cbAtDoor(L, B, V, guns)
+{
+   var l = new Array();
+   var i = 0;
+   while(i < V.home.length)
+   {
+      if(!V.home[i].stats.isHQ){ l.push(V.home[i]); }
+      i++;
+   }
+   var c = l.length ? cbCentre(l) : {x:(B.fx - 0.5) * 96,y:(B.fy - 0.5) * 96};
+   cbPost(L,B,V.pool,Math.ceil(c.x / 96),Math.ceil(c.y / 96),1,guns);
+}
 function cbMil(L, B, P)
 {
    var V = cbLook(L,B);
@@ -1281,7 +1295,8 @@ function cbMil(L, B, P)
       }
       else if(!(B.n % 5) || P.mil > 20)
       {
-         cbPost(L,B,V.pool,B.fx,B.fy,3,guns);
+         if(ccBig && P.hold && L.count < cbDoor){ cbAtDoor(L,B,V,guns); }
+         else { cbPost(L,B,V.pool,B.fx,B.fy,3,guns); }
       }
    }
    if(!alarm.length || few){ cbLaunch(L,B,P,V,guns); }
@@ -2271,7 +2286,8 @@ function cbWing(L, B, P)
    }
    if(ready.length && ready.length >= min(V.wing.length,B.lv > 1 ? 4 : 2) && !(B.m && L.count < (B.wT ? B.wT : 0) + B.m.a))
    {
-      var dmg = ready.length * 250;
+      var st = ready[0].stats;
+      var dmg = ready.length * st.maxWeaponPayload * 25;
       var best = false;
       var bs = 300;
       // with money to burn, losing a fighter matters less, and they never sit idle for long
@@ -2310,7 +2326,7 @@ function cbWing(L, B, P)
             if(cbOver(guns[j],from.x,from.y,e.posX,e.posY) < 320){ aa += 4; }
             j--;
          }
-         v -= min(ready.length,aa * 45 / 150) * 1300 * care;
+         v -= min(ready.length,aa * 45 / st.maxHealth) * (st.cost + 100) * care;
          if(v > bs)
          {
             bs = v;
