@@ -34,7 +34,7 @@ It starts from V1's phone version and shares no code with V1 or with the PC vers
 - **Building next to troops:** a building may lie in the four by four tiles round one of your fighters or engineers, however far from home. It may also go on top of your own troops and miners, who step aside; enemy troops block it. Turrets and landing strips are left out of both, or they could walk to the enemy again.
 - **Turrets need warm ground:** every building warms the ground up to eight tiles round it, the more the dearer it was, and turrets warm nothing (`ccHeat`). The blue ground shows where that is enough.
 - **Own ground** ends at 0.85 times as many steps to your first headquarters as to the enemy's first, for the whole match and for every building. So nobody creeps forward from base to base.
-- **The computer** founds its second headquarters behind its first soldiers and its factory, at about minute two: the garrison goes there first, and two turrets follow. What it loses, a landing strip too, it builds again. When its scout sees more fighters than it has itself, wherever that is, it arms before it grows.
+- **The computer** founds its second headquarters behind its first soldiers and its factory, at about minute two (Lunatic only when its first army stands): the garrison goes there first, and two turrets follow. What it loses, a landing strip too, it builds again. When its scout sees more fighters than it has itself, wherever that is, it arms before it grows.
 - **Crystals run out:** a tile at home grows back six times, one in the middle fifteen times, then the ground is bare. Drillers use them up too. A miner whose crystals are gone says so and waits at home.
 
 **Everywhere.**

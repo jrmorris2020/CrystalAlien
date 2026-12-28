@@ -469,8 +469,15 @@ function ccTooLate(p, st){ return p > st.constructionTime * ccLate; }
 // taken back, with the money that has gone into it so far, as in the player's sidebar
 function ccYardStop(L, side, y, type)
 {
-   if(y.b != type){ return undefined; }
    var st = L.construction.shortcuts[type];
+   if(y.u == type && !y.uDone && !ccTooLate(y.up,st))
+   {
+      ccPay(L,side,- Math.floor(y.up / st.constructionTime * st.cost));
+      y.u = "";
+      y.up = 0;
+      return undefined;
+   }
+   if(y.b != type){ return undefined; }
    if(!y.bDone && ccTooLate(y.bp,st)){ return undefined; }
    ccPay(L,side,- Math.floor(y.bp / st.constructionTime * st.cost));
    y.b = "";

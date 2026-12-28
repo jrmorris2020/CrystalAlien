@@ -67,8 +67,12 @@ module.exports={
  stripair:{prey:'BF',load:3,sell:true,plan:['BB1','BC1','UB3','UH1','UD4','UA4','UB3','BE1','UR2','US1','UF5','BB2','UE5','BL1','BG1','BA2','UD6','UC3','BD2','UP2','UG2','BD4','BB3','BH1'],P:{}},
  // the first soldiers, Reapers and ClawTanks all at the landing strip, about minute 1.6, shooting at nothing else on the way; then like Hard
  striptank:{prey:'BF',mil:'hq',go:4500,pack:2500,plan:['BB1','BC1','UD4','UA5','BE1','UR3','UF5','UE5','BE1','UR2','US1','UF5','BB2','UE5','BL1','BG1','BA2','UD6','UC3','BD2','UP2','UG2','BD4','BB3','BH1'],P:{}},
+ // and the same at the training camp
+ tankcamp:{prey:'BC',mil:'hq',go:4500,pack:2500,plan:['BB1','BC1','UD4','UA5','BE1','UR3','UF5','UE5','BE1','UR2','US1','UF5','BB2','UE5','BL1','BG1','BA2','UD6','UC3','BD2','UP2','UG2','BD4','BB3','BH1'],P:{}},
  // the same order without that attack, to compare
  striphome:{plan:['BB1','BC1','UD4','UA5','BE1','UR3','UF5','UE5','BE1','UR2','US1','UF5','BB2','UE5','BL1','BG1','BA2','UD6','UC3','BD2','UP2','UG2','BD4','BB3','BH1'],P:{}},
+ // for map 4, found by the search: an early strip, wings and ClawTanks, everybody stays at home until minute 9
+ jump:{"plan":["BB1","UF4","BC1","UD3","UA2","UG2","UC1","BE1","UF5","BF2","BD2","UP2","UE1","UF2","UD4","BG1","UA2","BD1","UR1","UA5","UD2","UP3","UE3","BD1","UC2","US2","BB2","UD6","UC3","BD2","BB3","BH1","BB4","BD4"],"taste":{"UF":0,"UA":8,"UE":6,"UG":0,"UR":9,"UC":6,"UP":12},"P":{"keep":0.16,"early":1000,"fear":0.9,"near":0.7},"army":"turrets","go":2600,"packn":4,"where":{"BD":"ring"},"mil":"sit","sell":true,"until":9},
  // the strongest honest ways the searches came up with: ClawTanks with Speeders, Reapers, and nothing but ClawTanks as fast as they come
  mix:{plan:['BB1','UF4','BC1','UD3','UC1','BE1','US2','UF5','BF1','UG2','--','UP2','UE1','UF2','UD4','BG1','UA2','UR1','UA5','UE5','BD1','UD2','BB2','UC3','BD2','BB3','BH1','BB4','BD4','UC2'],taste:{UF:10,UA:8,UE:6,UG:12,UR:9,UC:6,UP:12}},
  reapers:{plan:['BB1','UF4','BC1','UD3','UC1','BE1','UR1','US2','BF1','UF2','UD4','UR3','UA2','UA5','UF5','UE5','--','BD1','UD2','UG2','BB2','BG1','UC3','BD2','BB3','BH1','BB4','BD4','UP2','UC2'],taste:{UF:10,UA:8,UE:6,UG:6,UR:14,UC:6,UP:7}},

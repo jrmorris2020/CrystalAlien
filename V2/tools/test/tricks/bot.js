@@ -57,7 +57,7 @@ const BOT=`(function(T,RND){
  function worth(l){var n=0;for(var i=0;i<l.length;i++)n+=l[i].stats.cost*l[i].health/l[i].stats.maxHealth;return n}
  function gather(L,B,us){cbPost(L,B,us,B.fx,B.fy,3)}
  var M={
-  hq:function(L,B,P){var us=mine(L),h=L.findBuilding((T.prey||'BA')+'_'+foe,foe),V=cbLook(L,B),alarm=cbIntruders(L,B,V);if(!h&&T.prey){for(var z=0;z<us.length;z++)us[z].trG=0;D.pre=D.pre||L.count;T.mil=null;return}if(!h)return;
+  hq:function(L,B,P){var us=mine(L),h=L.findBuilding((T.prey||'BA')+'_'+foe,foe),V=cbLook(L,B),alarm=cbIntruders(L,B,V);if(h)D.had=1;if(!h&&T.prey&&!D.had){if(us.length){if(alarm.length)cbEngage(L,B,P,us,alarm,false);else if(!(B.n%5))gather(L,B,us)}return}if(!h&&T.prey){for(var z=0;z<us.length;z++)us[z].trG=0;D.pre=D.pre||L.count;T.mil=null;return}if(!h)return;
    // go when there is enough; those made later go in packs too
    var home=[],out=[];for(var i=0;i<us.length;i++)(us[i].trG?out:home).push(us[i]);
    if(worth(home)>=(D.went?(T.pack||T.go*.6):T.go)||D.went&&home.length>=(T.packn||4)){for(i=0;i<home.length;i++)home[i].trG=1;out=out.concat(home);home=[];if(!D.went){D.went=L.count}}
