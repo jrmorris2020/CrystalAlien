@@ -25,7 +25,12 @@ function ccTurn(L)
    if(L.ccB.good){ cbBrainRun(L,L.ccB.good); }
    if(L.ccB.evil){ cbBrainRun(L,L.ccB.evil); }
    ccRunOrders(L);
-   if(ccSkOn){ ccXCrates(L); }
+   if(ccSkOn)
+   {
+      ccXCrates(L);
+      ccSoft(L);
+      ccTraps(L);
+   }
    if(L.ccStrikes.length){ ccRunStrikes(L); }
 }
 function ccSkSetup()
@@ -47,6 +52,7 @@ function ccSkSetup()
    var i = 0;
    var a = ["good","evil"];
    this.ccEye = new Object();
+   ccSoftNew(this);
    this.ccD = new Object();
    while(i < 2)
    {
@@ -103,6 +109,7 @@ function ccSkSurvey(L, side, p, r)
          {
             if(me){ L.arena.shroud.reveal(x,y,1); }
             if(V.seen){ cbSee(V,x,y,1); }
+            ccStamp(L,side,x,y,1);
          }
          y++;
       }

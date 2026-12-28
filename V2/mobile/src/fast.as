@@ -315,7 +315,7 @@ function cfBlips(g, R, L, team, col)
    while(i > -1)
    {
       var o = l[i];
-      if(o.team == team && o.active && o.posX > 0 && !(ccSkOn && o.stats.pickup))
+      if(o.team == team && o.active && o.posX > 0 && !(ccSkOn && o.stats.pickup) && ccShown(L,o))
       {
          x = o.posX * s + mx - 1;
          y = o.posY * s + my - 1;
@@ -332,7 +332,7 @@ function cfBlips(g, R, L, team, col)
    while(i > -1)
    {
       o = l[i];
-      if(o.team == team && o.active && o.posX > 0)
+      if(o.team == team && o.active && o.posX > 0 && ccShown(L,o))
       {
          var w = ts * o.stats.width;
          var h = ts * (o.stats.height - 1);
@@ -355,7 +355,7 @@ function cfBlipCrates(g, R, L)
    while(i > -1)
    {
       var o = L.units[i];
-      if(o.stats.pickup && o.active)
+      if(o.stats.pickup && o.active && ccShown(L,o))
       {
          var x = o.posX * R.scaler + R.marginX - 2;
          var y = o.posY * R.scaler + R.marginY - 2;
@@ -497,7 +497,7 @@ function cfHit(L, x, y)
    {
       var u = l[i];
       i--;
-      if(u.active && u.checkForHit(x,y))
+      if(u.active && u.checkForHit(x,y) && ccShown(L,u))
       {
          var dx = u.posX - x;
          var dy = u.posY - u.stats.altitudeT2 - u.stats.size2 - y;
@@ -526,7 +526,7 @@ function cfSnap(C, r, friends)
    {
       var u = l[i];
       i--;
-      if(u.active && !u.stats.pickup && (!u.friend || friends))
+      if(u.active && !u.stats.pickup && (!u.friend || friends) && ccShown(L,u))
       {
          var d = distance(u.posX,u.posY - u.stats.altitudeT2 - u.stats.size2,sx,sy) - u.stats.size;
          if(d < r / L.arena.ccZ && d < bd)
@@ -548,7 +548,7 @@ function cfSnap(C, r, friends)
       var b = l[i];
       var t = b.stats;
       i--;
-      if(b.active && (!b.friend || friends) && sx > (t.topLeftX - 1) * 96 && sx < (t.topLeftX + t.width - 1) * 96 && sy > (t.topLeftY - 1) * 96 && sy < (t.topLeftY + t.height - 1) * 96)
+      if(b.active && (!b.friend || friends) && ccShown(L,b) && sx > (t.topLeftX - 1) * 96 && sx < (t.topLeftX + t.width - 1) * 96 && sy > (t.topLeftY - 1) * 96 && sy < (t.topLeftY + t.height - 1) * 96)
       {
          best = b;
          C.posY = (t.topLeftY + t.height - 2) * 96 - 10;

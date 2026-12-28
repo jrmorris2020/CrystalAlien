@@ -409,7 +409,8 @@ def run(S,D,cc):
     here=os.path.dirname(cc)
     fast(F,r,cut,here,'(TOUCHING || CCLINGER) && this.MC.hitTest(PX,PY,true)','{x:PX,y:PY}')
     debug(F,r,cut)
-    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','bases.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
+    soft(F,r)
+    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
     for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(tok(s))
 def sound(F,r):
     """Music and effects each on a clip of their own, so that each has its own volume."""
@@ -423,6 +424,25 @@ def sound(F,r):
     # the films' own effects follow the effects slider; their music comes from the music clip (build.py)
     r('_27','         this.MC.movieholder.attachMovie(','         new Sound(this.MC.movieholder).setVolume(ccVolume("sfx"));\n         this.MC.movieholder.attachMovie(')
     r('_24','   this.MC._x = 46;\n','   this.MC._x = 46;\n   ccKeysNew(this);\n')
+def soft(F,r):
+    """Soft fog, the satellite's pulse and the bear trap: soft.as and trap.as. All of it asks for a skirmish first."""
+    # whoever moves or is built looks round
+    r('_19','         cbSee(this.parent.ccEye[this.team],x,y,this.stats.spread);\n      }\n','         cbSee(this.parent.ccEye[this.team],x,y,this.stats.spread);\n      }\n      if(this.parent.ccFog && this.active)\n      {\n         ccStamp(this.parent,this.team,x,y,ccSoftEye(this));\n      }\n')
+    r('_15','               cbSee(this.parent.ccEye[this.team],_loc3_,_loc2_,this.stats.spread);\n            }\n','               cbSee(this.parent.ccEye[this.team],_loc3_,_loc2_,this.stats.spread);\n               ccStamp(this.parent,this.team,_loc3_,_loc2_,ccSoftEye(this));\n            }\n')
+    # a satellite does not lift a skirmish's fog
+    r('_22','      this.arena.shroud.active = !(_loc7_ && !this.powerLow);\n','      this.arena.shroud.active = ccSkOn || !(_loc7_ && !this.powerLow);\n')
+    # the picture of a lost building stays until somebody looks
+    r('_15','         this.parent.ccTally(this);\n      }\n      this.MC.removeMovieClip();\n','         this.parent.ccTally(this);\n      }\n      if(!ccSoftLost(this))\n      {\n         this.MC.removeMovieClip();\n      }\n')
+    # nothing to see and nothing to hear in the dark
+    r('_22','      if(!this.parent.arena.onDisplay(this))\n','      if(!this.parent.arena.onDisplay(this) || !ccShown(this.parent,this))\n')
+    r('_23','            if(this.parent.buildings[_loc2_].checkForHit(this.posX,this.posY))\n','            if(this.parent.buildings[_loc2_].checkForHit(this.posX,this.posY) && ccShown(this.parent,this.parent.buildings[_loc2_]))\n')
+    # a vehicle in a trap goes nowhere, whatever it is told; arriving on a tile springs one
+    r('_18','      this.target = this.parent.target;\n','      this.target = this.parent.target;\n      if(this.parent.ccHeld && ccHeld(this.parent))\n      {\n         return undefined;\n      }\n')
+    r('_18','      this.progress = 0;\n      this.path.shift();\n','      this.progress = 0;\n      this.path.shift();\n      if(this.parent.parent.ccTraps.length)\n      {\n         ccTrapStep(this.parent);\n      }\n')
+    # one Scout, tapped again, sets a trap; an engineer can be sent to a vehicle in one
+    r('_23','               if(this.activeTarget.selected)\n               {\n','               if(ccSkOn && this.selected.length == 1 && this.activeTarget == this.selected[0] && this.activeTarget.type.substr(0,2) == "US")\n               {\n                  this.cursorState = "deploy";\n                  return undefined;\n               }\n               if(this.activeTarget.selected)\n               {\n')
+    r('_23','this.activeTarget.stats.repairable && this.activeTarget.healthPerc < 100)','(this.activeTarget.stats.repairable && this.activeTarget.healthPerc < 100 || this.activeTarget.ccHeld))')
+    r('_23','               t.selected = !t.selected;\n               L.parent.sfx.play("INT_cursor_select");\n','               t.selected = !t.selected;\n               L.parent.sfx.play("INT_cursor_select");\n               ccTrapHint(L,t);\n')
 def debug(F,r,cut):
     """The debug mode behind the code beeblebrox: see debug.as."""
     r('_27','         this.MC.splash.bottom.code.result = "TESTMODE";\n         TESTMODE = true;\n','         TESTMODE = true;\n         CHEATMODE = true;\n')
@@ -650,6 +670,16 @@ WORDS={'US_good_title': 'Pathfinder Scout',
  'cc_new_UP': 'FLIES AND FIGHTS OUT OF REACH OF LASERS',
  'cc_crate': 'SUPPLIES COLLECTED: $500',
  'cc_dry': 'IT NEEDS CRYSTALS UNDER IT', 'cc_road': 'IT WOULD BLOCK THE WAY',
+ # the bear trap and the satellite's pulse
+ 'cc_trap': 'TAP THE SCOUT AGAIN TO SET A TRAP NEXT TO CRYSTALS',
+ 'cc_trap_no': 'A TRAP HAS TO LIE NEXT TO CRYSTALS',
+ 'cc_trap_set': 'TRAP SET. IT HOLDS FOR TWO MINUTES',
+ 'cc_trap_seen': 'TRAP FOUND. SOLDIERS CAN SHOOT IT',
+ 'cc_trap_miner': 'YOUR TRAP HAS CAUGHT A MINER',
+ 'cc_trap_hit': 'YOUR TRAP HAS CAUGHT A VEHICLE',
+ 'cc_trapped_miner': 'A MINER IS IN A TRAP. AN ENGINEER CAN FREE IT',
+ 'cc_trapped': 'A VEHICLE IS IN A TRAP. AN ENGINEER CAN FREE IT',
+ 'cc_pulse': 'SATELLITE READY: ONE PULSE EVERY MINUTE',
  # skirmish map 5
  'level50_start': '"TWIN RIDGES"',
  'cc_new_BA': 'YOU CAN BUILD ANOTHER HEADQUARTERS NOW',

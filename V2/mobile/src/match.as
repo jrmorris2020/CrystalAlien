@@ -33,6 +33,10 @@ function ccMatchInit(L)
    // what each side has explored; a skirmish puts one in for people too
    L.ccEye = L.ccB;
    L.ccStrikes = new Array();
+   // traps on the map and vehicles in them (trap.as), and what each side remembers of the ground (soft.as)
+   L.ccTraps = new Array();
+   L.ccCaught = new Array();
+   L.ccFog = false;
    L.ccRally = {good:new Object(),evil:new Object()};
 }
 // ---- orders ----
@@ -94,6 +98,13 @@ function ccExec(L, o)
    }
    var g = o.g ? L.ccAll[o.g] : false;
    if(!g.active){ g = false; }
+   // a Scout that is told anything else leaves its trap
+   i = us.length - 1;
+   while(i > -1)
+   {
+      us[i].ccLay = 0;
+      i--;
+   }
    if(o.k == "move")
    {
       i = 0;
@@ -161,7 +172,11 @@ function ccExec(L, o)
    }
    else if(o.k == "deploy")
    {
-      if(g && g.team == o.s){ g.deploy = true; }
+      if(g && g.team == o.s)
+      {
+         if(ccSkOn && g.type.substr(0,2) == "US"){ ccTrapOrder(L,g,me); }
+         else { g.deploy = true; }
+      }
    }
    else if(o.k == "sell")
    {
@@ -257,6 +272,7 @@ function ccExecStrike(L, o, me)
    if(me)
    {
       if(!L.construction.ccSpendStrike()){ return undefined; }
+      ccStamp(L,o.s,Math.ceil(o.x / 96),Math.ceil(o.y / 96),4);
       L.launchSuperweapon(o.x,o.y);
       return undefined;
    }
@@ -279,6 +295,7 @@ function ccRunStrikes(L)
       {
          var s = L.ccStrikes[i];
          L.ccStrikes.splice(i,1);
+         ccStamp(L,s.s,Math.ceil(s.x / 96),Math.ceil(s.y / 96),4);
          L.launchSuperweapon(s.x,s.y);
       }
       else { i++; }

@@ -194,6 +194,7 @@ function cbSee(B, x, y, spread)
 }
 function cbSees(L, B, o)
 {
+   if(L.ccFog){ return ccSpot(L,B.s,o); }
    if(!B.seen || B.sat){ return true; }
    if(o.isBuilding){ return B.seen[o.stats.topLeftX][o.stats.topLeftY] || B.seen[o.stats.topLeftX][o.stats.topLeftY + 1]; }
    return B.seen[o.tilePos.x][o.tilePos.y];
@@ -331,6 +332,7 @@ function cbFelt(o, g)
 {
    var B = o.parent.ccB[o.team];
    if(B.seen && g.isBuilding && g.team != o.team){ cbSee(B,g.stats.topLeftX,g.stats.topLeftY,1); }
+   ccSoftFelt(o,g);
 }
 // ---- enemy turrets: what they reach is theirs, until there is enough to break them ----
 // those this side knows of
@@ -343,6 +345,14 @@ function cbGuns(L, B)
       var b = L.buildings[i];
       if(b.active && b.team == B.f && b.stats.weapon && cbSees(L,B,b)){ o.push(b); }
       i++;
+   }
+   // and those it does not know to be gone
+   i = L.ccFog ? L.ccFog[B.s].gh.length - 1 : -1;
+   while(i > -1)
+   {
+      b = L.ccFog[B.s].gh[i];
+      if(b.stats.weapon){ o.push(b); }
+      i--;
    }
    return o;
 }
@@ -1027,6 +1037,8 @@ function cbLook(L, B)
       var u = L.units[i];
       if(u.active && !u.stats.pickup)
       {
+         // enemies: those in sight, and those it remembers, where they were (soft.as)
+         if(L.ccFog && u.team != B.s){ u = ccSoftSee(L,B.s,u); }
          if(u.team == B.s)
          {
             if(u.ccC && u.stats.weapon)
@@ -1043,7 +1055,7 @@ function cbLook(L, B)
             if(u.ccPost){ V.def.push(u); }
             if(u.stats.miner){ V.dig.push(u); }
          }
-         else if(cbSees(L,B,u))
+         else if(u && (L.ccFog || cbSees(L,B,u)))
          {
             if(u.stats.weapon || u.stats.repair || u.stats.carrier && cbLv[B.how].hold){ V.foes.push(u); }
             else { V.marks.push(u); }
@@ -1069,6 +1081,14 @@ function cbLook(L, B)
          }
       }
       i++;
+   }
+   i = L.ccFog ? L.ccFog[B.s].gh.length - 1 : -1;
+   while(i > -1)
+   {
+      u = L.ccFog[B.s].gh[i];
+      if(u.stats.weapon){ V.foes.push(u); }
+      V.marks.push(u);
+      i--;
    }
    return V;
 }
@@ -1236,6 +1256,7 @@ function cbMil(L, B, P)
    }
    if(!alarm.length || few){ cbLaunch(L,B,P,V,guns); }
    if(V.eyes.length){ cbScouts(L,B,P,V); }
+   if(L.ccCaught.length){ cbTrapHelp(L,B); }
 }
 // so many dollars of them count as somebody alone
 cbLone = 500;
@@ -1420,9 +1441,11 @@ function cbScouts(L, B, P, V)
             cbGo(B,u,p.x,p.y);
             u.ccWaitT = L.count + 60;
             u.ccCr = 0;
+            u.ccTr = false;
          }
          continue;
       }
+      if(ccSkOn && cbTrapRun(L,B,V,u)){ continue; }
       var c = cbCrate(L,B,V,u);
       if(c)
       {
@@ -1488,7 +1511,7 @@ function cbUnseen(L, B, u)
       n--;
       var x = 1 + ccRnd(a.cols);
       var y = 1 + ccRnd(a.rows);
-      if(B.dh.d[x][y] && !B.seen[x][y] && !a.tiles[x][y] && !cbBad(L,B,{x:x,y:y}))
+      if(B.dh.d[x][y] && !(L.ccFog ? ccClear(L,B.s,x,y) : B.seen[x][y]) && !a.tiles[x][y] && !cbBad(L,B,{x:x,y:y}))
       {
          var s = - max(Math.abs(x - u.tilePos.x),Math.abs(y - u.tilePos.y));
          var k = 1;
@@ -1673,7 +1696,7 @@ function cbPick(L, B, P, V, us, kind)
       var k = e.type.substr(0,2);
       var v = 0;
       if(e.ccId == B.no || !fly && !cbFoot(B,e)){ v = 0; }
-      else if(kind == "raid" || kind == "drop"){ v = e.stats.miner ? 60 : k == "BL" ? 30 : k == "BB" ? 22 : 0; }
+      else if(kind == "raid" || kind == "drop"){ v = e.stats.miner ? e.ccHeld ? 90 : 60 : k == "BL" ? 30 : k == "BB" ? 22 : 0; }
       else
       {
          v = e.stats.miner ? 26 : k == "BA" ? 34 : k == "BB" ? 26 : k == "BD" ? 16 : k == "BE" ? 28 : k == "BC" ? 24 : k == "BG" ? 24 : k == "BL" ? 30 : k == "BF" ? 20 : k == "BH" ? 24 : 8;
@@ -1908,7 +1931,7 @@ function cbGroup(L, B, P, V, G, us)
    }
    var c = cbCentre(us);
    var near = cbNear(V.foes,c.x,c.y,G.st == "fight" ? 780 : 580);
-   var mark = G.mk ? L.ccAll[G.mk] : false;
+   var mark = G.mk ? ccSoftAt(L,B.s,G.mk) : false;
    if(!mark.active){ mark = false; }
    var dt = L.count - G.t;
    var i;

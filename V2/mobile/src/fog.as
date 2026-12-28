@@ -29,6 +29,7 @@ function Shroud(parent)
          this.parent.radar.MCshroud._visible = on;
       }
       if(this.todo.length){ this.update(); }
+      if(ccSkOn){ ccSoftDraw(this.parent.parent); }
       if(this.blur && (this.count < 3 || !(this.count % 4)))
       {
          this.blur = false;

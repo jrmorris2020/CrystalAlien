@@ -290,7 +290,7 @@ function ccAside(L, b)
    {
       var u = L.units[i];
       i++;
-      if(u.active && u.team == b.team && !u.stats.flying && !u.stats.pickup && !(u.posX < 0))
+      if(u.active && !u.ccHeld && u.team == b.team && !u.stats.flying && !u.stats.pickup && !(u.posX < 0))
       {
          var p = u.nav.npath ? u.nav.npath : u.nav.path;
          p = p.length > 1 ? p[p.length - 1] : u.tilePos;

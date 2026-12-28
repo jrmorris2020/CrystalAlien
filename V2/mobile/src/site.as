@@ -113,7 +113,7 @@ function BuildingSite(parent, type, free)
          var x = x0 + i % f[2];
          var y = y0 + Math.floor(i / f[2]);
          var v = U[x][y];
-         bad[i] = x < 1 || y < 1 || x > a.cols || y > a.rows || (this.stats.refinery ? !dig && !a.baits[x][y] || typeof v == "object" || a.tiles[x][y] || seen && !seen[x][y] : v && !(ccBig && v.isUnit && v.team == L.parent.team));
+         bad[i] = x < 1 || y < 1 || x > a.cols || y > a.rows || (this.stats.refinery ? !dig && !a.baits[x][y] || typeof v == "object" || a.tiles[x][y] || seen && !seen[x][y] : v && !(ccBig && v.isUnit && !v.ccHeld && v.team == L.parent.team));
          i++;
       }
       if(dig)

@@ -277,6 +277,7 @@ function ccDbSwap(L)
    L.indicators = new Array();
    L.indicator = false;
    ccDbFog(L,see);
+   ccSoftSwap(L);
    ccDbHud(g,L.cash);
    L.cleanup();
    C.scrollBuildings = 0;

@@ -107,11 +107,11 @@ function ccXKnown(type)
    ccSave();
 }
 // ---- the driller ----
-// the tiles a side has seen, or false when it sees everything: with a satellite up, or the clear-skies cheat
+// the tiles a side has seen, or false when it sees everything, with the clear-skies cheat. A satellite uncovers no ground (soft.as)
 function ccXSeen(L, side)
 {
    var e = L.ccEye[side].seen;
-   if(!e || !L.ccB[side] && L.parent.parent.cheatShroud || ccHas(L,side,"BH") && !ccLowPower(L,side)){ return false; }
+   if(!e || !L.ccB[side] && L.parent.parent.cheatShroud){ return false; }
    return e;
 }
 // how many of the six tiles from x0,y0 on hold crystals; 0 where it cannot stand or where the side has not been yet
@@ -127,7 +127,7 @@ function ccXOre(L, side, x0, y0)
       var j = y0;
       while(j < y0 + 3)
       {
-         if(i < 1 || j < 1 || i > a.cols || j > a.rows || (a.tiles[i][j] || typeof U[i][j] == "object") && !(ccBig && U[i][j].isUnit && U[i][j].team == side) || e && !e[i][j]){ return 0; }
+         if(i < 1 || j < 1 || i > a.cols || j > a.rows || (a.tiles[i][j] || typeof U[i][j] == "object") && !(ccBig && U[i][j].isUnit && !U[i][j].ccHeld && U[i][j].team == side) || e && !e[i][j]){ return 0; }
          if(a.baits[i][j]){ n++; }
          j++;
       }

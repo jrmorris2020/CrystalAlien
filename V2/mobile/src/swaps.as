@@ -271,7 +271,7 @@
       var x = Math.round(this.posX);
       var y = Math.round(this.posY / 2);
       var up = 0;
-      var see = x + a.ccX > -160 && y + a.ccY > -60 && x + a.ccX < a.viewWidth + 160 && y + a.ccY < a.viewHeight + 240;
+      var see = x + a.ccX > -160 && y + a.ccY > -60 && x + a.ccX < a.viewWidth + 160 && y + a.ccY < a.viewHeight + 240 && ccShown(this.parent,this);
       if(see != this.ccSee)
       {
          this.ccSee = see;
@@ -434,7 +434,7 @@
             }
          }
       }
-      var see = cfNear(a,this.posX,this.posY / 2,280);
+      var see = cfNear(a,this.posX,this.posY / 2,280) && ccShown(this.parent,this);
       if(see != this.ccSee)
       {
          this.ccSee = see;
