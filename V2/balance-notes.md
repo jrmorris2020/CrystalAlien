@@ -92,8 +92,8 @@ So it lost nothing. It still chooses its crystals without looking at the fog, as
 | Map | Beats Hard | As astronauts / aliens | Known tricks beat it |
 |---|---|---|---|
 | 3 | 65% of 208 | 57% / 73% | 4% of 64 |
-| 4 | 73% of 244 | 75% / 71% | 2% of 64 |
-| 5 | 62% of 156 | 67% / 56% | 6% of 48 |
+| 4 | 73% of 244, with the later ways 74% of 80 | 75% / 71% | 2% of 64 |
+| 5 | 62% of 156, with the later ways 79% of 80 | 67% / 56% | 6% of 48 |
 
 The last matches of these, played after the ways had been chosen, gave 64% of 64, 76% of 64 and 58% of 48.
 
@@ -112,13 +112,18 @@ The last matches of these, played after the ways had been chosen, gave 64% of 64
 | before there is an army | 32% |
 | only when the crystals at home run low | 14% |
 
-So whoever never expands falls behind, and whoever expands without an army is punished, as the owner wants it. The computer first did it the last way, and a player who simply expanded early beat it 15 times in 16. It sends its garrison to the place first, founds when it holds it, and puts two turrets there. Landing soldiers from the transport costs the computer more than it brings (33 to 46% against the same play without), so only one of its ways does it, late. Crystals at home last about ten minutes.
+(Later matches changed the first line, see "army first" below.) So whoever never expands falls behind, and whoever expands without an army is punished, as the owner wants it. The computer first did it the last way, and a player who simply expanded early beat it 15 times in 16. It sends its garrison to the place first, founds when it holds it, and puts two turrets there. Landing soldiers from the transport costs the computer more than it brings (33 to 46% against the same play without), so only one of its ways does it, late. Crystals at home last about ten minutes.
 
 **Two faults the playtest found there.** The landing strip stood on nobody's building list because it is there from the start, so the computer never built a lost one again. Three engineers flown in at minute 1.3 took it and won 24 of 32 matches against Hard; with the strip on the lists they win none of 12. And a vehicle shot in the very turn it steps on to the next tile kept that tile for the rest of the match, a fault of the original that is on every map: 12 tiles in 6 matches on map 5, 8 in 8 on map 3. Now none.
 
 **Two cheap wins the playtest found in the finished state.**
 - Map 4 as aliens, turrets on the crystals (`starve`): 11 of 12 against Lunatic, 14 of 14 against Hard. The turrets stood on the aliens' own ground, about 6 steps from their base and 12 from the other, and still reached 57% of what the astronauts live from. A computer that attacks such turrets at once changed nothing. With turrets at 0.45 instead of 0.6 of the way they reach 15%, and the trick wins 3 of 28. Map 3 is near the limit too (41%), but there it does not work.
 - Map 5, the first $4,500 of fighters all at the landing strip (`striptank`): 65 to 70%, against 38% for the same army without that. The scout saw them half a minute before they arrived, and nothing came of it. Arming at that sight brought it to 49%, a strip three times as tough to 42%, both together to 36% of 136. Tried and dropped, because they changed nothing: no early attack of its own, a garrison closer to home, waiting at the headquarters, calling the attack group back into the garrison, no new strip while the attack lasts.
+
+**And two more, against Lunatic, after those were closed.**
+- Map 4 (`jump`): soldiers, three Reapers and five Trikes that stay at home and never buy a landing strip, 37 of 40 for both sides. There is only one field of crystals. Lunatic bought strip, turrets and ClawTanks too early, lost the fight for the field and then its miners, and stayed at $0 for good, with two half paid orders that it never took back. Now its three ways hold the field first (a second "!!" before `BF1`), and a side without a miner takes orders back or sells a building for a new one (`cbBroke`). The trick wins 54% of 80, an even fight. Against Hard it still wins 21 of 24. Tried and dropped: miners that flee (51% against 46% without), other tastes, later attacks.
+- Map 5, army first (`tankcamp`, like `striptank` at the training camp): about 70%. The second headquarters right behind the factory cost Lunatic $3,000 just before the attack came, $5,000 of fighters against $11,000. With "!!" before `BA2` it founds only when its first army stands. Then the rush wins 5 of 32 at the camp and 2 of 32 at the strip, and Hard's plain play 21% of 80 (it was 40%). Two turrets first stop the rush too (15%), but lose to plain play (69%), so greed still beats a wall there.
+- Hard keeps its plans: it is the level below, and those two ways are honest play.
 
 ## Soft fog, the pulse and the bear trap (28 December 2026, phone, a trial)
 Built because the owner wants longer matches in which tactics can turn the middle of the game. Two computers at Hard, all five maps, 200 matches each:
@@ -140,6 +145,7 @@ So between computers nothing changed. They do not plan an attack round a caught 
 - Speed: the rules take as long as before. A picture with dim ground on it took about 3 ms more on a computer without a graphics chip (11 instead of 8); without dim ground on the screen the layer is off.
 - The computer still picks its crystals without looking at the fog (`cbOre`), as before.
 - With the two fixes above merged in: `striptank` on map 5 wins 37% of 142 against Lunatic, with the fog and without it, and `starve` on map 4 3 of 28 (4 of 28 without). `cbFear` counts fighters it only remembers, for up to three minutes; leaving out those not seen for 20 seconds, or all of them, changed nothing (37% and 36% of 142), so it stays as it is.
+- With `jump` and `tankcamp` closed as well: Lunatic beats Hard's plain play in 71 of 100 matches on map 4 and 72 of 100 on map 5; without fog, pulse and trap in 66 and 77. `jump` wins 49% of 80 (48% without), `tankcamp` 21% of 48 (14%), `striptank` 13% of 48 (9%). None of these differences is larger than chance.
 
 ## Correction
 Earlier notes gave income five times too low, because the game multiplies what a miner or driller brings by five. A miner really brings $1,100 to $1,400 a minute and has paid for itself after about one minute, not five or six. A driller on full crystals brings $2,300 a minute and pays for itself in 80 seconds, not six and a half minutes. That is why drillers now cost $3,000, come late, stop at two and earn by the crystals under them.

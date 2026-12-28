@@ -55,14 +55,16 @@ cbPlansX = [
    ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
    ["BB1","BC1","UD4","UA5","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
    ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
-   // map 4: more soldiers and Trikes, or Reapers, or Trikes first
-   ["BB1","BC1","UD3","UA4","!!","BE1","UA5","UE3","US1","BF1","UF5","UR3","UG1","UD4","BG1","UE5","BD1","UD2","BB2","UC3","UF5","BD2","BB3","BH1","BB4","BD4","UC2","BL1","UP2","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","US1","BF1","UF5","UP1","UG2","UD4","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","UP2","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UE3","UR3","UA5","US1","UE5","BF1","UG3","UD4","BG1","UP2","UF3","UG4","UC3","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
-   // map 5: ClawTanks and an early attack before the second headquarters, the headquarters right behind the factory, or soldiers in between
-   ["BB1","BC1","UD3","UA3","!!","BE1","BF1","UF2","US1","UF4","UD4","UA5","UR2","BA2","UD6","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","BA2","UD6","--","UR2","US1","UF3","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","UA5","BA2","UD6","UE3","US1","UF5","UR3","BB2","BG1","BL1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"]
+   // map 4: there is only one field of crystals, and whoever holds it after the first fights has won. So Reapers, Trikes and soldiers
+   // before the landing strip; then ClawTanks, a fourth miner and ClawTanks, or Trikes and wings
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","!!","BF1","US1","UF5","UG2","UD4","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","UP2","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE4","!!","US1","UD4","BF1","UF5","UP1","UG2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","UP2","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UE3","UR3","UA5","!!","US1","UE5","BF1","UG3","UD4","BG1","UP2","UF3","UG4","UC3","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
+   // map 5: the army first, the second headquarters when it stands: Reapers and ClawTanks, Trikes, or ClawTanks first. With the
+   // headquarters first an early rush of ten fighters won two matches in three
+   ["BB1","BC1","UD4","UA5","!!","BE1","BF1","UR3","UF4","!!","BA2","UD6","US1","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD4","UA5","!!","BE1","UR3","UE4","!!","BF1","US1","UF3","!!","BA2","UD6","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","BF1","UF4","US1","UA5","UR2","!!","BA2","UD6","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"]
 ];
 // how much each of them likes what, once its list is done
 cbTaste = [
@@ -596,6 +598,7 @@ function cbEco(L, B, P)
       B.spot = false;
       B.ore = false;
    }
+   if(ccSkOn && P.hold && !C.UD && cbBroke(L,B,C)){ return undefined; }
    var want = cbWant(L,B,P,C,spare);
    B.want = want.b + "," + want.u;
    if(!y.b.length && L.count >= B.bT && want.b.length)
@@ -618,6 +621,52 @@ function cbEco(L, B, P)
          B.uT = L.count + P.uGap + L.construction.shortcuts[want.u + "_" + B.s].constructionTime / 8;
       }
    }
+}
+// no miner left: the next one comes before everything else. Where the money does not reach, half paid orders give theirs back,
+// and if that is not enough, something that can be done without is sold. True as long as nothing else may be bought
+cbSpare = ["BH","BG","BF","BD","BE"];
+function cbBroke(L, B, C)
+{
+   var y = B.yard;
+   var k = "UD_" + B.s;
+   var st = L.construction.shortcuts[k];
+   if(!y.u.length){ ccOrder(L,B.s,"build",{n:k}); }
+   else if(y.u != k)
+   {
+      ccOrder(L,B.s,"unbuild",{n:y.u});
+      return true;
+   }
+   if(ccCash(L,B.s) >= st.cost * (1 - (y.u == k ? y.up / st.constructionTime : 0))){ return false; }
+   if(y.b.length)
+   {
+      if(y.b.substr(0,2) == "BA"){ cbSiteEnd(B,L.count + 460); }
+      ccOrder(L,B.s,y.bDone ? "scrap" : "unbuild",{n:y.b});
+      B.spot = false;
+      B.ore = false;
+      return true;
+   }
+   if(L.count - B.soldT < 240){ return true; }
+   B.soldT = L.count;
+   var i = 0;
+   while(i < cbSpare.length)
+   {
+      if(C[cbSpare[i]])
+      {
+         var j = L.buildings.length - 1;
+         while(j > -1)
+         {
+            var b = L.buildings[j];
+            if(b.active && b.team == B.s && b.type.substr(0,2) == cbSpare[i])
+            {
+               ccOrder(L,B.s,"sell",{g:b.ccId});
+               return true;
+            }
+            j--;
+         }
+      }
+      i++;
+   }
+   return true;
 }
 // repairs, with the same wrench and the same bill as yours
 function cbMend(L, B, P)
