@@ -40,6 +40,12 @@ const wipe=(s,L)=>{for(const u of L.units.slice())u.destroy(true);s.tick(2)};
  const T={};for(const sd of ['good','evil'])for(const p of [0,1,4,7])for(const low of [0,1])T[sd+p+(low?'low':'')]=turns(p,low,sd);
  for(const p of [0,1,4,7]){const want=800/(8*(1+.05*p));ok(p+' plants',Math.abs(T['good'+p]-want)<3&&Math.abs(T['evil'+p]-want)<3,`${T['good'+p]} ${T['evil'+p]} turns, wanted ${want.toFixed(1)}; low power ${T['good'+p+'low']} ${T['evil'+p+'low']}`)}
 }
+{ // the price is the price, however slow the work, for both sidebars
+ const off=[];for(const t of ['BG','UK','BB','BE','UA','UF','UD'])for(const p of [1,3,6]){const s=mk(0),L=s.level;wipe(s,L);for(const sd of ['good','evil'])for(let i=0;i<p;i++)G.B('BB_'+sd,2+i*2,3,sd);const y=s.run('ccYardNew()'),e=L.construction.shortcuts[t+'_evil'],g=L.construction.shortcuts[t+'_good'],unit=g.isUnit;
+  L.powerLow=L.powerLowOppo=false;L.cash=L.cashOppo=1e5;let q=0,n=0;while(q<e.constructionTime&&n++<9e3){q=s.run('ccYardStep')(L,'evil',y,t+'_evil',q);L.count++}g.inProgress=true;g.progress=0;g.isUnit=false;n=0;while(g.inProgress&&n++<9e3){s.run('game.level.construction').construct(g);L.count++}g.isUnit=unit;
+  if(1e5-L.cashOppo!==e.cost||1e5-L.cash!==g.cost)off.push(`${t} with ${p} plants: ${1e5-L.cashOppo} and ${1e5-L.cash} instead of ${e.cost}`)}
+ ok('everything costs its price',!off.length,off.join('; '));
+}
 { // pulses
  const s=mk(0),L=s.level;wipe(s,L);const ev=(bf,bh)=>{const l=[];for(let i=0;i<bf;i++)l.push(G.B('BF_good',3,3,'good'));for(let i=0;i<bh;i++)l.push(G.B('BH_good',3,3,'good'));const r=s.run('ccPulseEvery(game.level,"good")');for(const b of l)b.destroy(true);s.tick(1);return (r/23).toFixed(1)};
  const t=[[1,1],[2,1],[3,1],[1,2],[3,5]].map(a=>ev(...a));ok('seconds between pulses',t.join()==='60.0,54.6,50.0,54.6,37.5',t.join(' '));ok('three Radar Stations at most',L.construction.shortcuts.BF_good.max===3);

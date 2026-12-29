@@ -438,6 +438,7 @@ def soft(F,r):
     # power plants speed up the player's sidebar as they do the computer's (match.as)
     r('_12','      var _loc3_ = this.speed;\n','      var _loc3_ = ccSpeed(this.parent,this.parent.parent.team,this.speed);\n')
     r('_12','      _loc3_ = Math.ceil(_loc3_);\n','      _loc3_ = ccWhole(this.parent,_loc3_);\n')
+    r('_12','Math.ceil(_loc3_ / item.constructionTime * item.cost)','ccDue(item,item.progress,_loc3_)')
     # nothing to see and nothing to hear in the dark
     r('_22','      if(!this.parent.arena.onDisplay(this))\n','      if(!this.parent.arena.onDisplay(this) || !ccShown(this.parent,this))\n')
     r('_23','            if(this.parent.buildings[_loc2_].checkForHit(this.posX,this.posY))\n','            if(this.parent.buildings[_loc2_].checkForHit(this.posX,this.posY) && ccShown(this.parent,this.parent.buildings[_loc2_]))\n')

@@ -524,13 +524,20 @@ function ccYardStep(L, side, y, type, p)
    if(ccLowPower(L,side)){ n *= 0.5; }
    n = ccWhole(L,n);
    if(p + n > st.constructionTime){ n = st.constructionTime - p; }
-   var c = Math.ceil(n / st.constructionTime * st.cost);
+   var c = ccDue(st,p,n);
    if(ccCash(L,side) < c){ return p; }
    ccPay(L,side,c);
    return p + n;
 }
 // whole steps only: the fraction of a step comes out as one more in some turns, so 5% are 5% and not rounded up to a step
 function ccWhole(L, n){ return ccSkOn ? Math.floor(n * (L.count + 1) + 0.0001) - Math.floor(n * L.count + 0.0001) : Math.ceil(n); }
+// what n more steps cost after the first p. Rounded over the whole of it and not at every step: the original rounds each step up,
+// which does no harm where a step is a dollar, but would make a slow building a fifth dearer than its price
+function ccDue(st, p, n)
+{
+   var k = st.cost / st.constructionTime;
+   return ccSkOn ? Math.floor((p + n) * k + 0.0001) - Math.floor(p * k + 0.0001) : Math.ceil(n / st.constructionTime * st.cost);
+}
 function ccYardBack(L, side, type, p)
 {
    var st = L.construction.shortcuts[type];
