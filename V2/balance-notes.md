@@ -214,7 +214,7 @@ The owner wants it to be like a new age in Age of Empires: dear, slow, worth it,
 | never | 11.1 min | 16.8 | 15.4 | 94% | 23 |
 
   Match by match, home is 0.9 minutes longer than anywhere (plus or minus 0.3, one standard error) and 0.8 shorter than never (0.4). Leads and comebacks do not differ beyond chance: none of this gives a side that is behind a better chance. Mending at home stayed because it makes pulling back worth something to a person; the computer does not plan for it. Taking it out is `heal:0` in `ccTech`.
-- The known tricks were last played with mending anywhere: none wins 60%. Map 4 stays the weak one: `jump` wins 8 of 8 against Hard there (21 of 24 before) and 6.5 of 8 against Lunatic (43 of 80 before), `own20` 11 of 12 and 6 of 12.
+- The known tricks, all 49 in 784 matches with mending at home: none wins 60%, the best is plain play with 5 of 16. Map 4 stays the weak one, `jump` won 3 of 4 there. More matches on it, played with mending anywhere: `jump` wins 8 of 8 against Hard there (21 of 24 before) and 6.5 of 8 against Lunatic (43 of 80 before), `own20` 11 of 12 and 6 of 12.
 
 **Everything together** (`b431f93`: the rules above and the Technology Centre as a second age, at its true price of $3,500; the matches in the section on the Centre were played while it took up to $4,231). Hard against Hard, 200 matches without and 200 with the new Centre, same seeds:
 - Median length 11.4 minutes without, 9.9 with it; on map 5 16.2 and 11.5 (the one map where it is clearly shorter), map 2 13.3 and 10.8, map 4 4.8 and 5.2.
