@@ -35,9 +35,10 @@ def letters(script):
     return [x.replace("\\'", "'").replace('\\"', '"').replace('\\\\', '\\') for x in re.findall(r'"((?:\\.|[^"\\])*)"', a)]
 
 
-def text(data, script):
-    """The map as the game stores maps. Which picture goes where is learned from the original's maps: the one they use most often
-    for a rock or a pool with the same kind of neighbours."""
+def text(data, script, rows=None):
+    """The map as the game stores maps: this one, or the rows of another one (map4.py). Which picture goes
+    where is learned from the original's maps: the one they use most often for a rock or a pool with the same kind of neighbours."""
+    ROWS = rows or globals()['ROWS']
     asc = letters(script)
     num = {c: i for i, c in enumerate(asc)}
     seen = {}

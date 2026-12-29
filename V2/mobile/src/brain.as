@@ -54,11 +54,11 @@ cbPlansX = [
    ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF3","BG1","BL1","UF5","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
    ["BB1","BC1","UD4","UA5","!!","BE1","--","UR2","US1","BF1","UF5","BG1","BL1","UF7","UG2","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
    ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF3","BG1","BL1","UF5","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
-   // map 4: there is only one field of crystals, and whoever holds it after the first fights has won. So Reapers, Trikes and soldiers
-   // before the landing strip; then ClawTanks, a fourth miner and ClawTanks, or Trikes and wings
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","!!","BF1","US1","UF3","BG1","BL1","UF5","UF7","UG2","UD4","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","UP2","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE4","!!","US1","UD4","BF1","UF5","BG1","BL1","UF7","UP1","UG2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","UP2","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UE3","UR3","UA5","!!","US1","UE5","BF1","UG3","UD4","UF3","BG1","BL1","UF5","UF7","UP2","UG4","UC3","BD1","UD2","BB2","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   // map 4: crystals at home for both and a pass between the bases, so four miners pay from the start. Then the Technology Centre
+   // and a driller first, five ClawTanks first, or the driller before the ClawTanks
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","BG1","BL1","UF5","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","BH1"],
+   ["BB1","BC1","UD4","UA5","!!","BE1","--","UR2","US1","BF1","UF5","BG1","BL1","UF7","UG2","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   ["BB1","BC1","UD4","UA3","!!","BE1","BF1","BL1","UF3","US1","UF5","BL2","BB2","BG1","UF7","UR2","UA5","UG2","UP2","UE5","BD2","BB3","UC3","BH1"],
    // map 5: the army first, the second headquarters when it stands: Reapers and ClawTanks, Trikes, or ClawTanks first. With the
    // headquarters first an early rush of ten fighters won two matches in three
    ["BB1","BC1","UD4","UA5","!!","BE1","BF1","UR3","UF3","UF5","!!","BA2","UD6","BG1","UF7","BL1","US1","BB2","BD2","BL2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
@@ -87,9 +87,9 @@ cbTaste = [
    {UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},
    {UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},
    {UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},
-   {UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},
-   {UF:15,UA:4,UE:6,UG:6,UR:2,UC:6,UP:7},
-   {UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},
+   {UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},
+   {UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},
+   {UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},
    {UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7},
    {UF:14,UA:8,UE:6,UG:6,UR:0,UC:8,UP:7},
    {UF:15,UA:1,UE:6,UG:6,UR:2,UC:6,UP:7}
@@ -99,8 +99,10 @@ cbOwn = [];
 cbOwn[15] = {wave0:3000,early:2600,waveGap:600};
 cbOwn[16] = {drop:9000,ferry:true};
 cbOwn[17] = cbOwn[18] = {wD:13,raid:6325,hold:0.58};
-cbOwn[19] = cbOwn[20] = cbOwn[22] = cbOwn[24] = cbOwn[25] = {wave:3347,few:932,waveGap:950,counter:0.86,dK:0.44,fear:1.24,dN:0.52,odds:1.09};
-cbOwn[21] = {wave:4026,few:932,waveGap:950,counter:0.86,dK:0.44,fear:1.24,back:0.59,watch:11};
+cbOwn[19] = cbOwn[24] = cbOwn[25] = {wave:3347,few:932,waveGap:950,counter:0.86,dK:0.44,fear:1.24,dN:0.52,odds:1.09};
+cbOwn[20] = {wD:13,raid:6325,hold:0.58,waveGap:950};
+cbOwn[21] = {wD:13,raid:6325,hold:0.58};
+cbOwn[22] = {wD:13,raid:6325,hold:0.58,few:932,waveGap:950};
 cbOwn[23] = {wave0:3000,early:2600,wave:3347,few:932,waveGap:600,counter:0.86,dK:0.44,fear:1.24,dN:0.52,odds:1.09};
 function cbHabits()
 {

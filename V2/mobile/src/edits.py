@@ -1,6 +1,6 @@
 import re,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import map5
+import map4,map5
 SC=1.2;VX=46+int(150*SC);W=866
 def tok(s): return s.replace('@VX@',str(VX)).replace('@S@',str(SC))
 def run(S,D,cc):
@@ -556,8 +556,8 @@ def core(F,r):
     r('_18','            if(this.target.team != this.parent.team)\n            {\n','            if(this.target.team != this.parent.team && this.parent.parent.ccSkirmish && this.target.stats.isHQ)\n            {\n               this.parent.target = false;\n               return true;\n            }\n            if(this.target.team != this.parent.team)\n            {\n')
     r('_23','               if(this.activeTarget.isBuilding)\n               {\n                  for(_loc2_ in this.selected)','               if(this.activeTarget.isBuilding && !(this.parent.ccSkirmish && this.activeTarget.stats.isHQ))\n               {\n                  for(_loc2_ in this.selected)')
     # ---- the big map and its rules (map5.py, bases.as) ----
-    s=map5.text(F['_26'],F['_3']).replace('\\','\\\\').replace("'","\\'").replace('"','\\"')
-    r('_26',',ending:0}',',map50:"'+s+'".split("",10000),ending:0}')
+    q=lambda s:s.replace('\\','\\\\').replace("'","\\'").replace('"','\\"')
+    r('_26',',ending:0}',',map50:"'+q(map5.text(F['_26'],F['_3']))+'".split("",10000),map51:"'+q(map5.text(F['_26'],F['_3'],map4.ROWS))+'".split("",10000),ending:0}')
     # its lowest rows lie deeper than Flash lets a clip be taken away again
     # above the upper edge of the map this went below 0, and Flash never removes a clip from down there: rockets and explosions stayed
     r('_11','      var _loc2_ = Math.ceil((x + y * 2880) / 10);\n','      var _loc2_ = max(1,ccBig ? Math.ceil((x + y * 3840) / 16) : Math.ceil((x + y * 2880) / 10));\n')
@@ -685,7 +685,8 @@ WORDS={'US_good_title': 'Pathfinder Scout',
  'cc_trap_hit': 'YOUR TRAP HAS CAUGHT A VEHICLE',
  'cc_trapped_miner': 'A MINER IS IN A TRAP. AN ENGINEER CAN FREE IT',
  'cc_trapped': 'A VEHICLE IS IN A TRAP. AN ENGINEER CAN FREE IT',
- # skirmish map 5
+ # skirmish maps 4 and 5
+ 'level51_start': '"PIRATES OF THE SKY"',
  'level50_start': '"TWIN RIDGES"',
  'cc_main': 'NEW MINERS COME OUT HERE',
  'cc_basegone': 'A HEADQUARTERS HAS FALLEN',

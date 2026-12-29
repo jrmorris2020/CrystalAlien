@@ -222,6 +222,27 @@ The owner wants it to be like a new age in Age of Empires: dear, slow, worth it,
 - A side has a Centre in 172 of 200, the first at minute 4.3 (map 4: 17 of 40). Whoever has the first wins 82%, but it mostly goes to the side that leads already; if both get one, the first wins 46 of 74. A side that is behind when its Centre stands wins 20 of 46, with the old one 9 of 30.
 - Lunatic beats Hard in 29 of 48 on maps 3 to 5.
 
+## Skirmish map 4, a new ground (29 December 2026, phone)
+The owner won there at once after one early fight and a dead miner, on Lunatic too. The cause was the ground: 25 crystals in one field on the only road. Hard against Hard, the same 120 matches on the old and the new ground, both with the new fog, towers and Technology Centre:
+
+| | Old | New |
+|---|---|---|
+| Length, median | 5.0 min | 12.6 min |
+| Over within 5 minutes | 61 | 4 |
+| Whoever leads at minute 3 wins | 114 of 120 | 81 of 119 |
+| Whoever leads at half time wins | 118 of 120 | 99 of 119 |
+| Won from more than 10% / 20% behind | 3 / 0 | 45 / 4 |
+| Behind on losses at minute 3 (fighters by $1,000 and half as much again, or miners) and still won | 6 of 81 | 21 of 51 |
+| A Technology Centre stood | 46 | 119 |
+| Astronauts win | 76 | 71 of 119; 61 of 119 in other matches, so 55% together |
+
+- **What did it:** crystals at home alone made matches longer, but the leader at minute 3 still won 80 to 95%. The pass through the ridge brought that down to about 60 to 70%. About 60 layouts were tried.
+- **A narrow win still snowballs late:** only 4 of 120 came back from more than 20% behind.
+- **Nearly all early losers there are astronauts** (46 of 50; 21 of them still won). The four aliens all lost. Nobody lost fighters and a miner by minute 3, so that case is not tested on the new ground.
+- **Touchy:** one tile more or less for a headquarters, or a few crystals at home, moved the astronauts from 30% to 60% and further. Play 120 matches after every change.
+- **Lunatic** has new ways there (20 to 22 in `cbPlansX`): four miners first. With its old ones a person who only made money at first (`boom`, `pester`) won 28 of 32 as astronauts, now 20 of 48. `jump` wins 1 of 48, `starve` none. What is left: its own former way 20 played by a person (`own20`) wins 62 of 96 as astronauts, 11 of 96 as aliens.
+- A miner can stand still for a minute or more when its own buildings and units block its way at home; before the last changes that happened in 13 of 120 matches (2 on the old ground).
+
 ## Correction
 Earlier notes gave income five times too low, because the game multiplies what a miner or driller brings by five. A miner really brings $1,100 to $1,400 a minute and has paid for itself after about one minute, not five or six. A driller on full crystals brings $2,300 a minute and pays for itself in 80 seconds, not six and a half minutes. That is why drillers now cost $3,000, come late, stop at two and earn by the crystals under them.
 

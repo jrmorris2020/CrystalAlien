@@ -18,6 +18,8 @@ Both phone versions are the same game: one build, packed twice. `V2/pc` has not 
 
 **Also on trial, phone only, branch `claude/tech-center`:** the Technology Centre as a second age, `tech.as`. Built on `claude/trap-fog-pulse`. Not live, and the owner has not played it yet.
 
+**Also new, phone only, not live:** skirmish map 4 has a ground of its own, `map4.py`, because one lost fight used to decide it. Not played by the owner yet.
+
 **The change before, both versions:** cheap ways to win a skirmish, above all turrets walked up to the enemy or round the crystals in the middle, no longer work. New building borders, starting places and a smarter computer; `V2/balance-notes.md` says what was found and how. The rules live twice, in `V1/pc/src` and in `V2/mobile/src`, because the versions share no code.
 
 **Not proven yet:** a real iPhone cannot be tested from here. The browser version of 26 December ran in the engine of Safari 15.4 on a computer; that of 27 December only in Chromium, because Safari's engine could not be downloaded. The file for FlashArch now runs in Ruffle, the player inside FlashArch, on a computer (`tools/test/ruffle.js`). Before the browser version, the game ran in Ruffle, and Safari on the owner's phone threw that page out after a minute. So ask how the new one does on the phone: does it stay open through a long match, does it lag, does it get hot?

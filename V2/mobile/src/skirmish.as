@@ -5,8 +5,8 @@ ccMaps = [
    {m:10,good:[5,23],evil:[26,7],grow:0.02,see:7,ways:[0,1,2,3]},
    {m:7,good:[5,27],evil:[18,11],grow:0.07,see:9,ways:[8,10,11,12]},
    {m:3,good:[6,7],evil:[17,9],grow:0.1,see:7,ways:[6,10,11,12],fair:[17,18,19]},
-   // gun: turrets stay even further back here (ccOursGun). The only field lies near the aliens: six turrets of theirs took all of it
-   {m:5,good:[3,6],evil:[18,4],grow:0.1,see:9,ways:[6,7,8,9],fair:[20,21,22],gun:0.45},
+   // a ground of its own (map4.py): crystals at home for both, a second field in the south, a pass through the ridge
+   {m:51,good:[4,6],evil:[17,3],grow:0.1,see:8,ways:[6,7,8,9],fair:[20,21,22]},
    // the big one with its own rules (bases.as); lift: where the first transports stand
    {m:50,good:[21,35],evil:[20,4],grow:0.1,see:8,ways:[13,14,15,16],fair:[23,24,25],big:true,lift:{good:[24,37],evil:[17,4]}}
 ];
