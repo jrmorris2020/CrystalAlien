@@ -17,7 +17,7 @@ addEventListener('resize',()=>{layout();draw()});addEventListener('orientationch
 // ---- loading ----
 async function load(url,show){const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);const all=+r.headers.get('x-size')||SIZE[url]||0;if(!r.body||!r.body.getReader)return r.arrayBuffer();
  const g=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await g.read();if(done)break;parts.push(value);n+=value.length;if(all)show(Math.min(1,n/all))}const o=new Uint8Array(n);let p=0;for(const x of parts){o.set(x,p);p+=x.length}return o.buffer}
-const SIZE={'game.bin':/*GAME*/6628853,'fine.bin':/*FINE*/10139122,'retro.bin':/*RETRO*/1734596},bar=s=>f=>{$(s+' i').style.width=Math.round(f*100)+'%'};
+const SIZE={'game.bin':/*GAME*/6629435,'fine.bin':/*FINE*/10139122,'retro.bin':/*RETRO*/1734596},bar=s=>f=>{$(s+' i').style.width=Math.round(f*100)+'%'};
 const wants=()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('cactest:')){const d=JSON.parse(localStorage.getItem(k));if(d&&d.cc&&(d.cc.px||d.cc.hd))return d.cc.px?'retro':'fine'}}}catch(e){}return ''};
 const have={};let asking=false;
 // 0: the original's pictures, 1: the upscaled ones, 2: 16-bit. Only this player can do the last; it draws other pictures by itself
