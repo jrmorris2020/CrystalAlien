@@ -205,7 +205,16 @@ The owner wants it to be like a new age in Age of Empires: dear, slow, worth it,
 - In 100 matches with the new building lists it stood for at least one side in 87, first at about minute 4.7; the median match lasts 9.9 minutes. On map 4 it stood in only 8 of 20. 38 of 121 were lost again. The winner had it first in 71 of 87, partly because whoever is ahead gets to finish it.
 - One number changed at a time (price $4,500, 8,000 or 14,000 turns of work, no mending, only the fighters' limit, drillers without it), 30 matches each: 58 to 70%, nothing that stands out from chance.
 - The new lists win 51% of 120 against the old ones under the same rules. Lunatic beats Hard in 67% of 48 on maps 3 to 5.
-- The known tricks: none wins 60%. Map 4 stays the weak one: `jump` wins 8 of 8 against Hard there (21 of 24 before) and 6.5 of 8 against Lunatic (43 of 80 before), `own20` 11 of 12 and 6 of 12.
+- **Mending only at home.** At first machines mended themselves anywhere, and matches got shorter. Of the upgrades only that one had a clear effect; the higher limits had none. Hard against Hard, 200 matches each with the same seeds:
+
+| Machines mend themselves | Median, all maps | Map 3 | Map 5 | Half-time leader wins | Won from more than 10% behind |
+|---|---|---|---|---|---|
+| anywhere, as at first | 9.9 min | 12.6 | 12.0 | 93% | 25 |
+| near own buildings, as now | 10.5 min | 13.4 | 14.9 | 96% | 22 |
+| never | 11.1 min | 16.8 | 15.4 | 94% | 23 |
+
+  Match by match, home is 0.9 minutes longer than anywhere (plus or minus 0.3, one standard error) and 0.8 shorter than never (0.4). Leads and comebacks do not differ beyond chance: none of this gives a side that is behind a better chance. Mending at home stayed because it makes pulling back worth something to a person; the computer does not plan for it. Taking it out is `heal:0` in `ccTech`.
+- The known tricks were last played with mending anywhere: none wins 60%. Map 4 stays the weak one: `jump` wins 8 of 8 against Hard there (21 of 24 before) and 6.5 of 8 against Lunatic (43 of 80 before), `own20` 11 of 12 and 6 of 12.
 
 **Everything together** (`b431f93`: the rules above and the Technology Centre as a second age, at its true price of $3,500; the matches in the section on the Centre were played while it took up to $4,231). Hard against Hard, 200 matches without and 200 with the new Centre, same seeds:
 - Median length 11.4 minutes without, 9.9 with it; on map 5 16.2 and 11.5 (the one map where it is clearly shorter), map 2 13.3 and 10.8, map 4 4.8 and 5.2.

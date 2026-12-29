@@ -19,7 +19,7 @@ It starts from V1's phone version and shares no code with V1 or with the PC vers
 **The Technology Centre is the step into a second age** (`tech.as`; the aliens' is the Experiment Lab). It costs $3,500 (was $2,000) and takes 60 seconds at the yard's bare speed (was 11), less with power plants, more while money is short. The yard can build nothing else meanwhile, no turret and no power plant: that minute is the enemy's chance. It still needs a Vehicle Factory and a Radar Station and has 1,200 health (was 500). While it stands,
 - jet troopers, Switch Fighters, the Satellite Uplink with the superweapon, and now drillers can be ordered,
 - the limits go up: ClawTanks 5 to 7, Reapers 3 to 4, soldiers 5 to 8, fighters 2 to 4 (`ccXMore`),
-- damaged machines that have not been hit for eight seconds mend themselves, 2% of their health a second, unless power is low. So pulling back what is hurt pays.
+- damaged machines near their own buildings (five tiles, turrets do not count) that have not been hit for eight seconds mend themselves, 2% of their health a second, unless power is low. So pulling back what is hurt pays.
 
 If it falls, all of that stops until the next one stands; troops above the old limits stay. Whoever has had one builds the next for $1,750 in half the time. The computer on Hard and Lunatic has ways that go for it at once, after three ClawTanks, or after an army of five has attacked, and it calls the building off only in the first fifth.
 

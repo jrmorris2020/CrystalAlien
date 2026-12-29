@@ -1,11 +1,13 @@
 // ---- the second age: what the Technology Centre is for in a skirmish ----
 // It is the big step of a match. It costs as much as three ClawTanks and keeps the yard busy for about a minute, in which no turret
 // and no power plant can be built: that minute is the enemy's chance. Once it stands it opens jet troopers, Switch Fighters, drillers
-// and the satellite (ccXNeed), lets a side have more troops (ccXMore), and machines that are left alone mend themselves.
+// and the satellite (ccXNeed), lets a side have more troops (ccXMore), and machines mend themselves at home. Not on the road:
+// an army that healed between two fights made matches shorter and helped whoever was ahead already.
 // All of that lasts as long as it stands. A side that has had one builds the next for half the price in half the time.
 // time: turns of work at the yard's normal speed of 8, 23 turns a second; again: price and time of every further one;
-// heal: part of its health a machine gets back every second, after so many turns without a hit (quiet)
-ccTech = {time:11000,again:0.5,heal:0.02,quiet:184};
+// heal: part of its health a machine gets back every second, after so many turns without a hit (quiet), at most so far from a
+// building of its side that is no turret (home; a tile is 96)
+ccTech = {time:11000,again:0.5,heal:0.02,quiet:184,home:480};
 function ccTechSetup(L)
 {
    L.ccAge = {good:false,evil:false};
@@ -21,7 +23,7 @@ function ccTechRun(L)
    while(i > -1)
    {
       var u = L.units[i];
-      if(u.active && up[u.team] && u.stats.repairable && u.stats.mechanical && u.health < u.stats.maxHealth && !(L.count - u.ccHurtT < ccTech.quiet)){ ccTechMend(u); }
+      if(u.active && up[u.team] && u.stats.repairable && u.stats.mechanical && u.health < u.stats.maxHealth && !(L.count - u.ccHurtT < ccTech.quiet) && ccTechHome(L,u)){ ccTechMend(u); }
       i--;
    }
 }
@@ -37,6 +39,17 @@ function ccTechOn(L, side)
       st.constructionTime = Math.round(st.constructionTime * ccTech.again);
    }
    return !ccLowPower(L,side);
+}
+function ccTechHome(L, u)
+{
+   var i = L.buildings.length - 1;
+   while(i > -1)
+   {
+      var b = L.buildings[i];
+      if(b.active && b.team == u.team && !b.stats.weapon && distance(u.posX,u.posY,b.posX,b.posY) < ccTech.home){ return true; }
+      i--;
+   }
+   return false;
 }
 function ccTechMend(u)
 {
