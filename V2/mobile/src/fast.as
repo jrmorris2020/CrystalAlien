@@ -611,6 +611,7 @@ function cfUsed(L)
    var a = L.arena;
    if(a.ccU){ return a.useds; }
    a.ccU = true;
+   a.ccUn = a.ccUn ? a.ccUn + 1 : 1;
    var U = new Array();
    var T = a.tiles;
    var i = 0;
@@ -634,7 +635,8 @@ function cfUsed(L)
       {
          // the crystals under it count as well, or a building could be put on both
          var w = U[u.tilePos.x][u.tilePos.y];
-         u.ccOre = w === true || w.isUnit && w.ccOre ? true : false;
+         u.ccOre = w === true || w.isUnit && w.ccOreN == a.ccUn && w.ccOre ? true : false;
+         u.ccOreN = a.ccUn;
          U[u.tilePos.x][u.tilePos.y] = u;
       }
       i++;
