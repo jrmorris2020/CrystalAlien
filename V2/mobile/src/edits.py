@@ -410,7 +410,7 @@ def run(S,D,cc):
     fast(F,r,cut,here,'(TOUCHING || CCLINGER) && this.MC.hitTest(PX,PY,true)','{x:PX,y:PY}')
     debug(F,r,cut)
     soft(F,r)
-    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
+    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','tech.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
     for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(tok(s))
 def sound(F,r):
     """Music and effects each on a clip of their own, so that each has its own volume."""

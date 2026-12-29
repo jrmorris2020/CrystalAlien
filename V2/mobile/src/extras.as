@@ -25,13 +25,15 @@ ccXU = {
 ccXB = {
    BL:{max:2,width:2,height:3,threat:1,isThreat:true,cost:3000,power:0,maxHealth:3000,refinery:true,revenue:100,revenueCount:300},
    // turrets: cheaper and tougher, now that armies are quicker, so that a base can hold out while it rebuilds
-   BD:{maxHealth:900,cost:1200}
+   BD:{maxHealth:900,cost:1200},
+   // the step into the second age (tech.as)
+   BG:{cost:3500,maxHealth:1200}
 };
 // where they come from, and what has to stand before they can be ordered
 ccXHome = {US:"BC",UR:"BE",UP:"BF",UH:"BF"};
-ccXNeed = {US:["BC"],UR:["BE"],BL:["BA","BE","BF"],UP:["BF","BG"],UG:["BF"],UH:["BF"]};
+ccXNeed = {US:["BC"],UR:["BE"],BL:["BA","BE","BF","BG"],UP:["BF","BG"],UG:["BF"],UH:["BF"]};
 // how many more of them a side may have once that building stands
-ccXMore = {UG:["BG",2]};
+ccXMore = {UG:["BG",2],UF:["BG",2],UR:["BG",1],UA:["BG",3]};
 // a driller earns by the crystals under its six tiles; this many at least. And it may not narrow a road: this many tiles of
 // open ground across it, itself included
 ccXOres = 2;

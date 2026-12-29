@@ -30,6 +30,7 @@ function ccTurn(L)
    {
       ccXCrates(L);
       ccSoft(L);
+      ccTechRun(L);
       ccTraps(L);
    }
    if(L.ccStrikes.length){ ccRunStrikes(L); }
@@ -47,6 +48,7 @@ function ccSkSetup()
    // the superweapon takes about a minute to charge, for both sides
    this.construction.shortcuts.UK_good.constructionTime = 12000;
    this.construction.shortcuts.UK_evil.constructionTime = 12000;
+   ccTechSetup(this);
    if(ccSk.both){ cbBrainNew(this,this.parent.team,ccSk.lv2,true); }
    var E = cbBrainNew(this,foe,ccSk.lv,true);
    if(ccSkCheats()){ E.yard.speed = ccSkCheat.yard; }
