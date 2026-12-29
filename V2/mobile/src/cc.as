@@ -504,7 +504,6 @@ function ccToggle(k, b)
    else if(k == "speed"){ CC.speed = (CC.speed + 1) % 3; }
    else { CC[k] = !CC[k]; }
    if(k == "rally" && !CC.rally && panel.game.level.ccQ){ ccOrder(panel.game.level,panel.game.team,"rally",{n:"*"}); }
-   if(k == "black"){ ccSoftFlip(panel.game.level); }
    ccSave();
    b.message = ccLabel(k);
 }
@@ -516,7 +515,6 @@ function ccLabel(k)
    if(k == "queue"){ return "BUILD QUEUE: " + ccOnOff(CC.queue); }
    if(k == "snd"){ return "NEW SOUNDS: " + ccOnOff(CC.snd); }
    if(k == "rally"){ return "RALLY POINTS: " + ccOnOff(CC.rally); }
-   if(k == "black"){ return "FOG: " + (CC.black ? "BLACK" : "DIM"); }
    var names = {cheatCashup:"FAT WALLET",cheatBuildspeed:"QUICK BUILD",cheatFirepower:"RAPID FIRE",cheatShields:"TRIPLE ARMOR",cheatShroud:"CLEAR SKIES"};
    return names[k] + ": " + ccOnOff(panel[k]);
 }
@@ -548,9 +546,7 @@ function ccPause()
    ccL.bg._height = 1;
    var a = ["speed","hd","queue","snd","rally","zoom"];
    var i = 0;
-   // the seventh key is on trial, see soft.as
-   if(ccSkOn){ a.push("black"); }
-   while(i < a.length){ ccButton(i == 6 ? 331 : i % 2 ? 460 : 202,(ccSkOn ? 98 : 108) + Math.floor(i / 2) * (ccSkOn ? 41 : 50),ccLabel(a[i]),ccToggle,a[i]); i++; }
+   while(i < a.length){ ccButton(i % 2 ? 460 : 202,108 + Math.floor(i / 2) * 50,ccLabel(a[i]),ccToggle,a[i]); i++; }
    ccSlider(212,292,"MUSIC","mus",true);
    ccSlider(470,292,"SOUND EFFECTS","sfx",true);
 }

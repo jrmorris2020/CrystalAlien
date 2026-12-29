@@ -25,7 +25,9 @@ ccXU = {
 ccXB = {
    BL:{max:2,width:2,height:3,threat:1,isThreat:true,cost:3000,power:0,maxHealth:3000,refinery:true,revenue:100,revenueCount:300},
    // turrets: cheaper and tougher, now that armies are quicker, so that a base can hold out while it rebuilds
-   BD:{maxHealth:900,cost:1200}
+   BD:{maxHealth:900,cost:1200},
+   // more than one Radar Station: each further one makes the satellite's pulse a little more frequent (soft.as)
+   BF:{max:3}
 };
 // where they come from, and what has to stand before they can be ordered
 ccXHome = {US:"BC",UR:"BE",UP:"BF",UH:"BF"};

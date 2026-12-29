@@ -333,7 +333,6 @@ function cbFelt(o, g)
 {
    var B = o.parent.ccB[o.team];
    if(B.seen && g.isBuilding && g.team != o.team){ cbSee(B,g.stats.topLeftX,g.stats.topLeftY,1); }
-   ccSoftFelt(o,g);
 }
 // ---- enemy turrets: what they reach is theirs, until there is enough to break them ----
 // those this side knows of
@@ -1055,6 +1054,8 @@ function cbSpotRun(L, B, S, n)
             s = fd * 0.7 - hd * 1.3;
          }
          if(hd < 2.6){ s -= 8; }
+         // towers begin at the headquarters on the big map: not where the miners drive in
+         if(ccBig && k == "BD" && cy > S.hy - 1 && cy < S.hy + 4 && Math.abs(cx - S.hx) < 2.1){ s -= 12; }
          // leave lanes: count what is already around it
          var j = 0;
          var c = 0;
