@@ -1,14 +1,16 @@
 // ---- soft fog and the satellite's pulse, in a skirmish only ----
 // The black fog says where a side has never been (fog.as, ccEye). On top of that every tile remembers when it was last looked at.
-// After about a minute out of sight it goes dim: the ground stays drawn, enemy troops in it vanish, enemy buildings stay as they
-// were last seen, and what was built or lost there since is not known until somebody looks again. A satellite no longer lifts the
-// fog: it sends a pulse that says where things are at that moment. The computer goes by the same memory at every skill (ccSpot).
+// After about a minute out of sight it goes dim: the ground stays drawn, enemy troops and buildings in it vanish. A satellite no
+// longer lifts the fog: it sends a pulse that says where things are at that moment. A person has to remember what stood where; the
+// computer goes by the same knowledge at every skill (ccSpot, kn).
 // The rules here use turns and tiles only; everything that draws is at the end and changes nothing.
-// On trial: a key in the pause menu (CC.black) draws ground out of sight as black as ground never seen, at once and with no half
-// dark in between. What a side knows is the same either way. To take it out again: whatever asks for CC.black, here and in cc.as
 // turns until ground out of sight goes dim, and turns between two pulses: 1380 are a minute
 ccSoftT = 1380;
 ccPulseT = 1380;
+// every Radar Station and every Satellite Uplink after the first one makes pulses that much more frequent
+ccPulseMore = 0.1;
+// whoever fires at somebody is seen by him for so long, wherever he stands or drives
+ccShotT = 115;
 // how fast the ring spreads, in map units a turn, and how long a bubble lasts
 ccPulseV = 110;
 ccBubbleT = 69;
@@ -47,7 +49,7 @@ function ccSoftNew(L)
    L.ccFog = new Object();
    while(s < 2)
    {
-      var F = {at:new Array(),dk:new Array(),kn:new Object(),gh:new Array(),mem:new Object(),bub:new Array(),todo:new Array(),next:0,ring:false,sat:false};
+      var F = {at:new Array(),dk:new Array(),kn:new Object(),gh:new Array(),mem:new Object(),bub:new Array(),todo:new Array(),last:-99999,ring:false,sat:false};
       var i = 0;
       while(i <= L.arena.cols + 1)
       {
@@ -115,70 +117,70 @@ function ccClearB(L, side, b)
    }
    return false;
 }
-// does this side know that it is there: troops only in the open, buildings once seen
+// one of the tiles round this one is in the open. The soft edge of the fog runs over them, and nobody may hide in it
+function ccClearN(L, side, x, y)
+{
+   var i = 0;
+   while(i < 9)
+   {
+      if(ccClear(L,side,x + cbRing[i].x,y + cbRing[i].y)){ return true; }
+      i++;
+   }
+   return false;
+}
+// does this side know that it is there: troops in the open, at its edge or just after a shot, buildings once seen
 function ccSpot(L, side, o)
 {
    if(!L.ccFog || o.team == side && !o.stats.pickup){ return true; }
    if(o.isBuilding){ return L.ccFog[side].kn[o.ccId] ? true : false; }
-   return ccClear(L,side,o.tilePos.x,o.tilePos.y);
+   return o.ccShotT > L.count || ccClearN(L,side,o.tilePos.x,o.tilePos.y);
 }
-// the same for whoever plays on this device, with the clear-skies cheat and the end of a match. Only for drawing and touch
+// what is drawn for whoever plays on this device, with the clear-skies cheat and the end of a match. Only for drawing and
+// touch: buildings are hidden as soon as all of their ground is dim
 function ccShown(L, o)
 {
    if(!L.ccFog || o.friend && !o.stats.pickup || L.arena.shroud.all){ return true; }
-   return ccSpot(L,L.parent.team,o) && (!CC.black || !o.isBuilding || ccOpenB(L,o));
+   return o.isBuilding ? ccClearB(L,L.parent.team,o) : ccSpot(L,L.parent.team,o);
 }
-// in the black a building shows as long as one of its tiles is out of the fog
-function ccOpenB(L, b)
+// a shot gives away where it came from at the moment it is fired, out of ground nobody has ever seen too
+function ccShot(L, g, o)
 {
-   var s = b.stats;
-   var x = s.topLeftX;
-   while(x < s.topLeftX + s.width)
-   {
-      var c = L.arena.shroud.tiles[x];
-      var y = s.topLeftY;
-      while(y < s.topLeftY + s.height - 1)
-      {
-         if(c[y]){ return true; }
-         y++;
-      }
-      x++;
-   }
-   return false;
+   if(!L.ccFog || !g.stats || !o.stats || g.team == o.team){ return undefined; }
+   g.ccShotT = L.count + ccShotT;
+   ccShotAt(L,g);
 }
-// a shot gives away where it came from, for five seconds
-function ccSoftFelt(o, g)
+function ccShotAt(L, g)
 {
-   var L = o.parent;
-   var F = L.ccFog[o.team];
-   if(!F || !g.stats || g.team == o.team){ return undefined; }
+   var side = g.team == "good" ? "evil" : "good";
+   var F = L.ccFog[side];
    var x = g.isBuilding ? g.stats.topLeftX : g.tilePos.x;
    var y = g.isBuilding ? g.stats.topLeftY : g.tilePos.y;
-   if(!(F.at[x][y] > L.count - ccSoftT + 115)){ F.at[x][y] = L.count - ccSoftT + 115; }
+   var t = L.count - ccSoftT + ccShotT;
+   if(g.isBuilding){ F.kn[g.ccId] = true; }
+   if(F.at[x][y] > t && L.ccEye[side].seen[x][y]){ return undefined; }
+   if(!(F.at[x][y] > t)){ F.at[x][y] = t; }
    if(F.dk[x][y])
    {
       F.dk[x][y] = 0;
       F.todo.push(x,y);
    }
+   cbSee(L.ccEye[side],x,y,2);
+   if(side == L.parent.team){ L.arena.shroud.reveal(x,y,2); }
 }
-// a building falls: whoever knew of it and cannot see it goes on believing in it. True when its picture has to stay for that
+// a building falls: whoever knew of it and cannot see it goes on believing in it. A person is not told, the computer is misled
 function ccSoftLost(b)
 {
    var L = b.parent;
-   if(!L.ccFog || !L.active){ return false; }
-   var stay = false;
+   if(!L.ccFog || !L.active){ return undefined; }
    for(var s in L.ccFog)
    {
       var F = L.ccFog[s];
       if(s != b.team && F.kn[b.ccId] && !ccClearB(L,s,b))
       {
-         var me = s == L.parent.team;
-         F.gh.push({gone:true,isBuilding:true,active:true,ccId:b.ccId,type:b.type,team:b.team,stats:b.stats,posX:b.posX,posY:b.posY,tilePos:b.tilePos,health:b.health,healthPerc:b.healthPerc,MC:me ? b.MC : false});
-         if(me){ stay = true; }
+         F.gh.push({gone:true,isBuilding:true,active:true,ccId:b.ccId,type:b.type,team:b.team,stats:b.stats,posX:b.posX,posY:b.posY,tilePos:b.tilePos,health:b.health,healthPerc:b.healthPerc});
       }
       delete F.kn[b.ccId];
    }
-   return stay;
 }
 function ccSoft(L)
 {
@@ -222,27 +224,23 @@ function ccSoft(L)
          i = F.gh.length - 1;
          while(i > -1)
          {
-            if(ccClearB(L,s,F.gh[i])){ ccSoftOff(F,i); }
+            if(ccClearB(L,s,F.gh[i])){ F.gh.splice(i,1); }
             i--;
          }
          F.sat = ccHas(L,s,"BH") && !ccLowPower(L,s);
-         if(F.sat && L.count >= F.next){ ccPulse(L,s,F); }
+         if(F.sat && L.count >= F.last + ccPulseEvery(L,s)){ ccPulse(L,s,F); }
       }
       if(F.ring){ ccPulseRun(L,s,F); }
       while(F.bub.length && L.count - F.bub[0].t > ccBubbleT){ F.bub.shift(); }
    }
 }
-function ccSoftOff(F, i)
-{
-   if(F.gh[i].MC){ F.gh[i].MC.removeMovieClip(); }
-   F.gh.splice(i,1);
-}
 // ---- the pulse: a ring that runs out from the satellite. What it passes gives its place away at that moment, and no more ----
+function ccPulseEvery(L, side){ return Math.round(ccPulseT / (1 + ccPulseMore * (max(1,ccCount(L,side,"BF")) + ccCount(L,side,"BH") - 2))); }
 function ccPulse(L, side, F)
 {
    var h = L.findBuilding("BH_" + side,side);
    F.ring = {x:h.posX,y:h.posY,t:L.count};
-   F.next = L.count + ccPulseT;
+   F.last = L.count;
    if(side == L.parent.team && !L.ccB[side]){ L.parent.sfx.play("INT_radaronline"); }
 }
 function ccPulseRun(L, side, F)
@@ -277,7 +275,7 @@ function ccPulseRun(L, side, F)
       if(o.active && o.team != side)
       {
          d = distance(o.posX,o.posY,R.x,R.y);
-         // black ground does not show it: a mark as large as the building
+         // the fog hides it: a mark as large as the building
          if(d >= r0 && d < r1 && !ccClearB(L,side,o)){ F.bub.push({x:o.posX,y:o.posY,t:L.count,b:o.stats}); }
          if(d < r1){ F.kn[o.ccId] = true; }
       }
@@ -285,7 +283,7 @@ function ccPulseRun(L, side, F)
    i = F.gh.length - 1;
    while(i > -1)
    {
-      if(distance(F.gh[i].posX,F.gh[i].posY,R.x,R.y) < r1){ ccSoftOff(F,i); }
+      if(distance(F.gh[i].posX,F.gh[i].posY,R.x,R.y) < r1){ F.gh.splice(i,1); }
       i--;
    }
    if(r1 > distance(0,0,L.arena.cols * 96,L.arena.rows * 96)){ F.ring = false; }
@@ -345,7 +343,6 @@ function ccSoftSwap(L)
    for(var s in L.ccFog)
    {
       var F = L.ccFog[s];
-      while(F.gh.length){ ccSoftOff(F,0); }
       F.todo = new Array();
       var x = 0;
       while(x < F.dk.length)
@@ -359,7 +356,8 @@ function ccSoftSwap(L)
          x++;
       }
    }
-   L.ccSoftV.black = undefined;
+   var V = L.ccSoftV;
+   if(V){ V.pic.fillRect(V.pic.rectangle,ccSoftCol[2]); }
 }
 // ---- pictures: nothing below touches the match ----
 // one dot of colour for every tile, stretched over the whole map with soft edges; the radar shows the same picture
@@ -387,56 +385,6 @@ function ccSoftView(L)
    L.ccSoftV = V;
    return V;
 }
-// 0 in the open, 1 the half step of the dim fog, 2 out of sight
-function ccSoftStep(L, F, x, y)
-{
-   var age = L.count - F.at[x][y];
-   return age >= ccSoftT ? 2 : age > ccSoftT - 92 && !CC.black ? 1 : 0;
-}
-function ccSoftTile(L, V, F, x, y, v)
-{
-   F.dk[x][y] = v;
-   if(!CC.black)
-   {
-      V.dot.x = x;
-      V.dot.y = y;
-      V.pic.fillRect(V.dot,ccSoftCol[v]);
-   }
-   if(CC.black && v){ L.arena.shroud.cover(x,y); }
-   else if(L.ccEye[L.parent.team].seen[x][y]){ L.arena.shroud.open(x,y); }
-}
-// the whole map anew: at the start, and when the player changes the kind of fog or the side
-function ccSoftAll(L, V, F)
-{
-   var x = 0;
-   V.black = CC.black ? true : false;
-   F.todo = new Array();
-   while(x < F.dk.length)
-   {
-      var y = 0;
-      while(y < F.dk[x].length)
-      {
-         ccSoftTile(L,V,F,x,y,ccSoftStep(L,F,x,y));
-         y++;
-      }
-      x++;
-   }
-}
-// the key in the pause menu: the battle stands still, and still has to show the other fog
-function ccSoftFlip(L)
-{
-   if(!L.ccFog){ return undefined; }
-   L.arena.shroud.count = 0;
-   L.arena.shroud.handle();
-   var i = L.buildings.length - 1;
-   while(i > -1)
-   {
-      var b = L.buildings[i];
-      b.ccSee = b.active && cfNear(L.arena,b.posX,b.posY / 2,280) && ccShown(L,b);
-      b.MC._visible = b.ccSee;
-      i--;
-   }
-}
 function ccSoftDraw(L)
 {
    if(!L.ccFog){ return undefined; }
@@ -444,40 +392,30 @@ function ccSoftDraw(L)
    var F = L.ccFog[L.parent.team];
    var A = L.arena;
    var on = !A.shroud.all;
-   var i;
    // where no explored ground on the screen is dim, the layer costs nothing
-   if(on && V.black !== (CC.black ? true : false)){ ccSoftAll(L,V,F); }
-   var sh = on && !V.black && ccDimNear(A,F);
+   var sh = on && ccDimNear(A,F);
    if(sh != V.sh)
    {
       V.sh = sh;
       V.dim._visible = sh;
    }
-   if((on && !V.black) != V.on)
+   if(on != V.on)
    {
-      V.on = on && !V.black;
-      V.rdim._visible = V.on;
-   }
-   // buildings that are only remembered
-   i = F.gh.length - 1;
-   while(i > -1)
-   {
-      if(!on){ ccSoftOff(F,i); }
-      else { F.gh[i].MC._visible = !V.black && cfNear(A,F.gh[i].posX,F.gh[i].posY / 2,280); }
-      i--;
+      V.on = on;
+      V.rdim._visible = on;
    }
    if(!on)
    {
       if(V.busy){ ccSkyClear(V); }
       return undefined;
    }
-   // back in the open at once; into the dark a few tiles a turn, every tile within two seconds, the dim fog with a half step before it
+   // back in the open at once; into the dark a few tiles a turn, every tile within two seconds, with a half step before it
    while(F.todo.length)
    {
-      var ty = F.todo.pop();
-      ccSoftTile(L,V,F,F.todo.pop(),ty,0);
+      V.dot.y = F.todo.pop();
+      V.dot.x = F.todo.pop();
+      V.pic.fillRect(V.dot,0);
    }
-   var E = L.ccEye[L.parent.team].seen;
    var w = A.cols + 2;
    var n = Math.ceil(w * (A.rows + 2) / 46);
    while(n > 0)
@@ -486,10 +424,15 @@ function ccSoftDraw(L)
       var y = Math.floor(V.sw / w);
       V.sw = V.sw + 1 < w * (A.rows + 2) ? V.sw + 1 : 0;
       n--;
-      var v = ccSoftStep(L,F,x,y);
-      // the fog is where it belongs: closed over what is out of sight in the black, open over everything explored otherwise
-      var t = A.shroud.tiles[x][y];
-      if(v != F.dk[x][y] || (V.black && v ? t : !t && E[x][y])){ ccSoftTile(L,V,F,x,y,v); }
+      var age = L.count - F.at[x][y];
+      var v = age >= ccSoftT ? 2 : age > ccSoftT - 92 ? 1 : 0;
+      if(v != F.dk[x][y])
+      {
+         F.dk[x][y] = v;
+         V.dot.x = x;
+         V.dot.y = y;
+         V.pic.fillRect(V.dot,ccSoftCol[v]);
+      }
    }
    if(F.ring || F.bub.length){ ccSkyDraw(L,V,F); }
    else if(V.busy){ ccSkyClear(V); }
@@ -571,7 +514,6 @@ function ccSkyDraw(L, V, F)
       var b = F.bub[i];
       i--;
       var k = b.b;
-      if(k && !V.black){ continue; }
       var al = 1 - (L.count - b.t) / ccBubbleT;
       if(k)
       {

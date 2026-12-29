@@ -27,7 +27,9 @@ ccXB = {
    // turrets: cheaper and tougher, now that armies are quicker, so that a base can hold out while it rebuilds
    BD:{maxHealth:900,cost:1200},
    // the step into the second age (tech.as)
-   BG:{cost:3500,maxHealth:1200}
+   BG:{cost:3500,maxHealth:1200},
+   // more than one Radar Station: each further one makes the satellite's pulse a little more frequent (soft.as)
+   BF:{max:3}
 };
 // where they come from, and what has to stand before they can be ordered
 ccXHome = {US:"BC",UR:"BE",UP:"BF",UH:"BF"};

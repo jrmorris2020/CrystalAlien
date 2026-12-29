@@ -427,12 +427,17 @@ def sound(F,r):
 def soft(F,r):
     """Soft fog, the satellite's pulse and the bear trap: soft.as and trap.as. All of it asks for a skirmish first."""
     # whoever moves or is built looks round
-    r('_19','         cbSee(this.parent.ccEye[this.team],x,y,this.stats.spread);\n      }\n','         cbSee(this.parent.ccEye[this.team],x,y,this.stats.spread);\n      }\n      if(this.parent.ccFog && this.active)\n      {\n         ccStamp(this.parent,this.team,x,y,ccSoftEye(this));\n      }\n')
+    r('_19','         cbSee(this.parent.ccEye[this.team],x,y,this.stats.spread);\n      }\n','         cbSee(this.parent.ccEye[this.team],x,y,this.stats.spread);\n      }\n      if(this.parent.ccFog && this.active)\n      {\n         ccStamp(this.parent,this.team,x,y,ccSoftEye(this));\n         if(this.ccShotT > this.parent.count)\n         {\n            ccShotAt(this.parent,this);\n         }\n      }\n')
+    # whoever fires is seen by those he fires at
+    r('_22','   this.fireWeapon = function(shooter, type, x, y, tx, ty, target)\n   {\n','   this.fireWeapon = function(shooter, type, x, y, tx, ty, target)\n   {\n      if(this.ccFog)\n      {\n         ccShot(this,shooter,target);\n      }\n')
     r('_15','               cbSee(this.parent.ccEye[this.team],_loc3_,_loc2_,this.stats.spread);\n            }\n','               cbSee(this.parent.ccEye[this.team],_loc3_,_loc2_,this.stats.spread);\n               ccStamp(this.parent,this.team,_loc3_,_loc2_,ccSoftEye(this));\n            }\n')
     # a satellite does not lift a skirmish's fog
     r('_22','      this.arena.shroud.active = !(_loc7_ && !this.powerLow);\n','      this.arena.shroud.active = ccSkOn || !(_loc7_ && !this.powerLow);\n')
-    # the picture of a lost building stays until somebody looks
-    r('_15','         this.parent.ccTally(this);\n      }\n      this.MC.removeMovieClip();\n','         this.parent.ccTally(this);\n      }\n      if(!ccSoftLost(this))\n      {\n         this.MC.removeMovieClip();\n      }\n')
+    # the computer believes in a lost building until somebody looks
+    r('_15','         this.parent.ccTally(this);\n      }\n      this.MC.removeMovieClip();\n','         this.parent.ccTally(this);\n      }\n      ccSoftLost(this);\n      this.MC.removeMovieClip();\n')
+    # power plants speed up the player's sidebar as they do the computer's (match.as)
+    r('_12','      var _loc3_ = this.speed;\n','      var _loc3_ = ccSpeed(this.parent,this.parent.parent.team,this.speed);\n')
+    r('_12','      _loc3_ = Math.ceil(_loc3_);\n','      _loc3_ = ccWhole(this.parent,_loc3_);\n')
     # nothing to see and nothing to hear in the dark
     r('_22','      if(!this.parent.arena.onDisplay(this))\n','      if(!this.parent.arena.onDisplay(this) || !ccShown(this.parent,this))\n')
     r('_23','            if(this.parent.buildings[_loc2_].checkForHit(this.posX,this.posY))\n','            if(this.parent.buildings[_loc2_].checkForHit(this.posX,this.posY) && ccShown(this.parent,this.parent.buildings[_loc2_]))\n')
@@ -685,7 +690,8 @@ WORDS={'US_good_title': 'Pathfinder Scout',
  'cc_basegone': 'A HEADQUARTERS HAS FALLEN',
  'cc_spent': 'A MINER HAS NO CRYSTALS LEFT',
  'cc_drilled': 'A DRILLER HAS NO CRYSTALS LEFT',
- 'cc_cold': 'TURRETS HAVE TO STAND CLOSE TO YOUR BUILDINGS'}
+ 'cc_tower': 'IT HAS TO STAND NEXT TO ANOTHER TOWER OR A HEADQUARTERS',
+ 'cc_nest': 'TOO CLOSE TO THE FOG'}
 XML={
  'deselect':'TAP WITH TWO FINGERS TO DESELECT','buildingsite_deselect':'LET GO TO BUILD, OR DROP IT IN THE BIN FOR A REFUND',
  'construction_hint':'tap the icon, wait for it to build, then drag it into your base','construction_complete':'DRAG TO DEPLOY',

@@ -26,44 +26,44 @@ cbPlans = [
 // thing, so they keep the money together for what comes before them
 cbPlansX = [
    // long roads: ClawTanks, or Reapers that lead to them, crystals, ClawTanks, wings
-   ["BB1","UF4","BC1","UD3","UC1","BE1","US2","UR3","UF5","BF1","UR2","UG2","--","UD4","UA2","UE1","BG1","UA5","UE5","BL1","BD1","UD2","BB2","UC3","BD2","BB3","BC3","BB4","UP2","UC2","BL2","BH1","BD4"],
-   ["BB1","UF4","BC1","UD3","UC1","BE1","US2","UF5","BF1","UG2","BL1","--","UD4","BL2","UP2","UE1","BG1","UA2","UR1","UA4","UE5","BD1","UD2","BH1","BB2","UC3","BD2","BB4","BD4","UC2"],
-   ["BB1","UF4","BC1","UD3","US2","UC1","BE1","UF5","--","BF1","UG2","UP2","UE1","UA2","UA5","UE5","BD1","UD2","BB2","BG1","UC3","BD2","BB3","BH1","BB4","BD4","UA6","UC2","BL1","BL2"],
-   ["BB1","UF4","BC1","UD3","UC1","BE1","US2","UF5","BF1","UG2","--","UP2","UE1","UF2","UD4","BG1","UA2","UR1","UA5","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
+   ["BB1","UF3","BC1","UD3","BE1","US2","UR3","BF1","BG1","BL1","UF5","UF7","UC1","UR2","UG2","--","UD4","UA2","UE1","UA5","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BC3","BB4","UP2","UC2","BH1","BD4","BL2"],
+   ["BB1","UF4","BC1","UD3","BE1","US2","UF5","BF1","BG1","BL1","UF7","UC1","UG2","--","UD4","UP2","UE1","UA2","UR1","UA4","UE5","BD1","UD2","BH1","BB2","UC3","BD2","BB4","BD4","UC2","BL2"],
+   ["BB1","UF3","BC1","UD3","US2","BE1","--","BF1","BG1","BL1","UF5","UF7","UC1","UG2","UP2","UE1","UA2","UA5","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UA6","UC2","BL2"],
+   ["BB1","UF4","BC1","UD3","BE1","US2","UF5","BF1","BG1","BL1","UF7","UC1","UG2","--","UP2","UE1","UF2","UD4","UA2","UR1","UA5","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
    // the slower, tower-minded two of the lower levels
-   ["BB1","UD2","BC1","US1","UD3","BE1","UE2","UD4","BB2","BD1","UR1","BF1","UF1","BL1","BG1","BD2","BB3","UG2","UP1","BH1","BD4","BB4","BD6","BB5"],
-   ["BB1","UD2","BC1","US1","UD3","BF1","UG1","UD4","BB2","BD1","BE1","UG3","UR1","UF1","BG1","BD2","BB3","UP1","BL1","BH1","BD4","BB4","BD6","BB5"],
+   ["BB1","UD2","BC1","US1","UD3","BE1","UE2","UD4","BB2","BD1","UR1","BF1","UF1","BG1","BL1","BD2","BB3","UG2","UP1","BH1","BD4","BB4","BD6","BB5"],
+   ["BB1","UD2","BC1","US1","UD3","BF1","UG1","UD4","BB2","BD1","BE1","UG3","UR1","UF1","BG1","BL1","BD2","BB3","UP1","BH1","BD4","BB4","BD6","BB5"],
    // short roads: four soldiers before the factory, because they come at once and hold the middle; then Reapers, crystals,
    // ClawTanks, or Trikes and wings
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","US1","BF1","UF5","UG2","UD4","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","UP2","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","US1","BF1","UF4","BL1","UG2","UD4","BG1","UP2","BL2","UF5","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UD4","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UE3","UR3","UA5","US1","UE5","BF1","UG3","UD4","BG1","UP2","UF3","UG4","UC3","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","US1","BF1","UF3","BG1","BL1","UF5","UF7","UG2","UD4","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","UP2","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","US1","BF1","BG1","BL1","UF5","UF7","UF4","UG2","UD4","UP2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR2","US1","BF1","UF5","BG1","BL1","UF7","UG2","UD4","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UE3","UR3","UA5","US1","UE5","BF1","UG3","UD4","UF3","BG1","BL1","UF5","UF7","UP2","UG4","UC3","BD1","UD2","BB2","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
    // roads in between: all four miners and three or four soldiers first; then ClawTanks, crystals, or ClawTanks with more infantry
-   ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
-   ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","UF4","BL1","UG2","BG1","UF5","BL2","UP2","UA5","UE4","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2"],
-   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
+   ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","UF3","BG1","BL1","UF5","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","BG1","BL1","UF5","UF7","UF4","UG2","UP2","UA5","UE4","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","BG1","BL1","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
    // the big map: a second headquarters with two more miners in the first minutes, usually at the crystals in the middle. Right
    // after the factory, after three ClawTanks, after an early attack with them, or right after the first soldiers
-   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","BA2","UD6","--","UR2","US1","UF3","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","--","UR2","US1","UD4","UF3","BA2","UD6","BG1","UG2","UF5","BB2","UC3","UP2","BL1","BD2","UE5","BH1","BB3","BD4","BL2"],
-   ["BB1","BC1","UD3","UA3","!!","BE1","BF1","UF2","US1","UF4","UD4","UA5","UR2","BA2","UD6","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
-   ["BB1","BC1","UD3","UA4","!!","BA2","UD5","BE1","BF1","--","UR2","US1","UD6","UF3","UA5","UF5","BB2","BL1","BG1","BD2","UE5","BL2","UC3","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","BA2","UD6","--","UR2","US1","UF3","BG1","UF5","UF7","BB2","BL1","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","--","UR2","US1","UD4","UF3","BA2","UD6","UG2","UF5","BG1","UF7","BB2","BL1","UC3","UP2","BD2","BL2","UE5","BH1","BB3","BD4"],
+   ["BB1","BC1","UD3","UA3","!!","BE1","BF1","UF2","US1","UF3","UF5","UD4","UA5","UR2","BA2","UD6","BG1","UF7","BB2","BL1","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD3","UA4","!!","BA2","UD5","BE1","BF1","BG1","UF5","UF7","--","UR2","US1","UD6","BL1","UF3","UA5","BB2","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
    // a Lunatic that gets nothing for free (fair in ccMaps) has ways, tastes and habits of its own, found by tools/test/tricks/lunatic.js.
    // Map 3: four miners and soldiers, two Reapers, then ClawTanks. The third one has the first one's list and other habits
-   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
-   ["BB1","BC1","UD4","UA5","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
-   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","UG2","UA5","UP2","UE2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF3","BG1","BL1","UF5","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   ["BB1","BC1","UD4","UA5","!!","BE1","--","UR2","US1","BF1","UF5","BG1","BL1","UF7","UG2","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF3","BG1","BL1","UF5","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
    // map 4: there is only one field of crystals, and whoever holds it after the first fights has won. So Reapers, Trikes and soldiers
    // before the landing strip; then ClawTanks, a fourth miner and ClawTanks, or Trikes and wings
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","!!","BF1","US1","UF5","UG2","UD4","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","UP2","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE4","!!","US1","UD4","BF1","UF5","UP1","UG2","BG1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","UP2","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UE3","UR3","UA5","!!","US1","UE5","BF1","UG3","UD4","BG1","UP2","UF3","UG4","UC3","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL1","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","!!","BF1","US1","UF3","BG1","BL1","UF5","UF7","UG2","UD4","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","UP2","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE4","!!","US1","UD4","BF1","UF5","BG1","BL1","UF7","UP1","UG2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","UP2","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UE3","UR3","UA5","!!","US1","UE5","BF1","UG3","UD4","UF3","BG1","BL1","UF5","UF7","UP2","UG4","UC3","BD1","UD2","BB2","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
    // map 5: the army first, the second headquarters when it stands: Reapers and ClawTanks, Trikes, or ClawTanks first. With the
    // headquarters first an early rush of ten fighters won two matches in three
-   ["BB1","BC1","UD4","UA5","!!","BE1","BF1","UR3","UF4","!!","BA2","UD6","US1","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
-   ["BB1","BC1","UD4","UA5","!!","BE1","UR3","UE4","!!","BF1","US1","UF3","!!","BA2","UD6","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
-   ["BB1","BC1","UD4","UA4","!!","BE1","BF1","UF4","US1","UA5","UR2","!!","BA2","UD6","UF5","BB2","BL1","BG1","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"]
+   ["BB1","BC1","UD4","UA5","!!","BE1","BF1","UR3","UF3","UF5","!!","BA2","UD6","BG1","UF7","BL1","US1","BB2","BD2","BL2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD4","UA5","!!","BE1","UR3","UE4","!!","BF1","US1","UF3","!!","BA2","UD6","UF5","BB2","BG1","BL1","UF7","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","BF1","UF3","BG1","UF5","UF7","US1","UA5","UR2","!!","BA2","UD6","BB2","BL1","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1"]
 ];
 // how much each of them likes what, once its list is done
 cbTaste = [
@@ -333,7 +333,6 @@ function cbFelt(o, g)
 {
    var B = o.parent.ccB[o.team];
    if(B.seen && g.isBuilding && g.team != o.team){ cbSee(B,g.stats.topLeftX,g.stats.topLeftY,1); }
-   ccSoftFelt(o,g);
 }
 // ---- enemy turrets: what they reach is theirs, until there is enough to break them ----
 // those this side knows of
@@ -590,7 +589,7 @@ function cbEco(L, B, P)
       }
       if(!B.spot && y.bDone){ B.spot = cbSpotNew(L,B,y.b); }
    }
-   if(B.war > L.count && cash < cbPoor && !y.bDone && (y.b.substr(0,2) == "BL" || y.b.substr(0,2) == "BH" || y.b.substr(0,2) == "BG"))
+   if(B.war > L.count && cash < cbPoor && !y.bDone && (y.b.substr(0,2) == "BL" || y.b.substr(0,2) == "BH" || y.b.substr(0,2) == "BG" && y.bp < ccTech.time * cbNoBack))
    {
       // not now: the money is needed for the defence
       ccOrder(L,B.s,"unbuild",{n:y.b});
@@ -683,6 +682,8 @@ function cbMend(L, B, P)
       i++;
    }
 }
+// the Technology Centre is only called off while less than this much of it is done: after that it is seen through
+cbNoBack = 0.2;
 // with this much money there is no need to choose between guns and growth
 cbPoor = 4000;
 // so many turrets are built in answer to an army that is only bigger, and to one that overruns the base
@@ -1055,6 +1056,8 @@ function cbSpotRun(L, B, S, n)
             s = fd * 0.7 - hd * 1.3;
          }
          if(hd < 2.6){ s -= 8; }
+         // towers begin at the headquarters on the big map: not where the miners drive in
+         if(ccBig && k == "BD" && cy > S.hy - 1 && cy < S.hy + 4 && Math.abs(cx - S.hx) < 2.1){ s -= 12; }
          // leave lanes: count what is already around it
          var j = 0;
          var c = 0;

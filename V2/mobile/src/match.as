@@ -314,6 +314,18 @@ function ccRoom(L, type, side)
    }
    return n < ccXMost(L,side,type);
 }
+function ccCount(L, side, k)
+{
+   var n = 0;
+   var i = L.buildings.length - 1;
+   while(i > -1)
+   {
+      var b = L.buildings[i];
+      if(b.active && b.team == side && b.type.substr(0,2) == k){ n++; }
+      i--;
+   }
+   return n;
+}
 function ccHas(L, side, b){ return L.findBuilding(b + "_" + side,side) != false; }
 function ccMay(L, side, type)
 {
@@ -363,7 +375,7 @@ function ccCanPlace(L, side, type, x, y, past)
             if(!a.baits[i][j] || typeof v == "object" || a.tiles[i][j]){ return false; }
          }
          // troops: on the big map our own step aside
-         else if(v && !(v.isUnit && !v.stats.pickup && (past || ccBig && v.team == side))){ return false; }
+         else if(v && !(v.isUnit && !v.ccOre && !v.stats.pickup && (past || ccBig && !v.ccHeld && v.team == side))){ return false; }
          j++;
       }
       i++;
@@ -430,7 +442,8 @@ function ccFar(L, side, type, x, y)
    var st = L.construction.shortcuts[type];
    if(ccBig)
    {
-      if(st.weapon){ return ccCold(L,side,x,y); }
+      if(st.weapon){ return !ccTower(L,side,x + f[0],y + f[1],f[2],f[3]); }
+      if(st.isHQ && ccFogBy(L,side,x + f[0],y + f[1],f[2],f[3])){ return true; }
       // a landing strip next to troops would walk to the enemy with them
       if(st.power && !st.isRadar && ccTroops(L,side,x + f[0],y + f[1],f[2],f[3])){ return false; }
    }
@@ -500,19 +513,24 @@ function ccYardStop(L, side, y, type)
    y.bp = 0;
    y.bDone = false;
 }
+// skirmish: every power plant that stands makes both sidebars that much faster than the bare speed
+ccPlant = 0.05;
+function ccSpeed(L, side, n){ return ccSkOn ? n * (1 + ccPlant * ccCount(L,side,"BB")) : n; }
 // one turn of work on an item: returns the new progress, or the old one when the money has run out
 function ccYardStep(L, side, y, type, p)
 {
    var st = L.construction.shortcuts[type];
-   var n = y.speed;
+   var n = ccSpeed(L,side,y.speed);
    if(ccLowPower(L,side)){ n *= 0.5; }
-   n = Math.ceil(n);
+   n = ccWhole(L,n);
    if(p + n > st.constructionTime){ n = st.constructionTime - p; }
    var c = Math.ceil(n / st.constructionTime * st.cost);
    if(ccCash(L,side) < c){ return p; }
    ccPay(L,side,c);
    return p + n;
 }
+// whole steps only: the fraction of a step comes out as one more in some turns, so 5% are 5% and not rounded up to a step
+function ccWhole(L, n){ return ccSkOn ? Math.floor(n * (L.count + 1) + 0.0001) - Math.floor(n * L.count + 0.0001) : Math.ceil(n); }
 function ccYardBack(L, side, type, p)
 {
    var st = L.construction.shortcuts[type];

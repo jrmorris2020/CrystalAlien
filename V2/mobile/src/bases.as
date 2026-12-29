@@ -10,9 +10,9 @@ ccBigMine = [4,2];
 // Building ground is measured from the two first bases for the whole match, as on the other maps, so nobody can creep forward from
 // base to base. It ends just short of the crystals in the middle
 ccBigOurs = 0.85;
-// turrets need warm ground instead of a neighbour. Everything that is built warms the ground round it by its price, less with
-// distance and nothing past so many tiles. Turrets themselves warm nothing, so they cannot walk
-ccHeat = {far:8,need:1125};
+// towers stand side by side: each one touches another tower of its side. A line of them begins at a headquarters, with at most so
+// many free tiles between
+ccTowerGap = 1;
 // a tile of crystals grows back until it has given so much: those at home, and those in the middle
 ccBigOre = [600,1500];
 // ---- bases ----
@@ -242,33 +242,39 @@ function ccTroops(L, side, x0, y0, w, h)
    }
    return false;
 }
-// is this ground too cold for a turret there?
-function ccCold(L, side, x, y)
+// may a tower stand on these tiles: next to another one, corners too, or at a headquarters
+function ccTower(L, side, x0, y0, w, h)
 {
-   var a = L.arena;
-   if(a.ccWaT != L.count)
+   var i = L.buildings.length - 1;
+   while(i > -1)
    {
-      a.ccWaT = L.count;
-      a.ccWa = {good:new Array(),evil:new Array()};
-      var i = 0;
-      while(i < L.buildings.length)
+      var b = L.buildings[i];
+      var s = b.stats;
+      i--;
+      if(b.active && b.team == side && (s.weapon || s.isHQ))
       {
-         var b = L.buildings[i];
-         var s = b.stats;
-         if(b.active && !s.weapon){ a.ccWa[b.team].push(s.topLeftX + (s.width - 1) / 2,s.topLeftY + (s.height - 1) / 2,s.cost); }
-         i++;
+         var g = s.weapon ? 0 : ccTowerGap;
+         if(x0 <= s.topLeftX + s.width + g && x0 + w >= s.topLeftX - g && y0 <= s.topLeftY + s.height + g && y0 + h >= s.topLeftY - g){ return true; }
       }
    }
-   var l = a.ccWa[side];
-   var h = 0;
-   var k = 0;
-   while(k < l.length)
+   return false;
+}
+// a new headquarters keeps one tile away from fog of any kind: all of its ground and the ring round it is open
+function ccFogBy(L, side, x0, y0, w, h)
+{
+   if(!L.ccFog || !L.ccB[side] && L.parent.parent.cheatShroud){ return false; }
+   var x = max(1,x0 - 1);
+   while(x <= x0 + w && x <= L.arena.cols)
    {
-      var d = distance(x,y + 0.5,l[k],l[k + 1]);
-      if(d < ccHeat.far){ h += l[k + 2] * (1 - d / ccHeat.far); }
-      k += 3;
+      var y = max(1,y0 - 1);
+      while(y <= y0 + h && y <= L.arena.rows)
+      {
+         if(!ccClear(L,side,x,y)){ return true; }
+         y++;
+      }
+      x++;
    }
-   return h < ccHeat.need;
+   return false;
 }
 // our own troops make room for a building: whoever stands under it, or is on the way there, goes to the nearest open tile beside it
 function ccAside(L, b)
@@ -510,7 +516,7 @@ function cbSiteRun(L, B, S, n)
          var j = y - 2;
          while(j < y + 2)
          {
-            if(a.tiles[i][j] !== false && !a.tiles[i][j].isUnit || i > x - 1 && i < x + 2 && (U[i][j] && !U[i][j].isUnit)){ ok = false; }
+            if(a.tiles[i][j] !== false && !a.tiles[i][j].isUnit || i > x - 1 && i < x + 2 && (U[i][j] && (!U[i][j].isUnit || U[i][j].ccOre))){ ok = false; }
             j++;
          }
          i++;

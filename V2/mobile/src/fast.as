@@ -630,7 +630,13 @@ function cfUsed(L)
    while(i < L.units.length)
    {
       var u = L.units[i];
-      if(u.active && !u.stats.altitude){ U[u.tilePos.x][u.tilePos.y] = u; }
+      if(u.active && !u.stats.altitude)
+      {
+         // the crystals under it count as well, or a building could be put on both
+         var w = U[u.tilePos.x][u.tilePos.y];
+         u.ccOre = w === true || w.isUnit && w.ccOre ? true : false;
+         U[u.tilePos.x][u.tilePos.y] = u;
+      }
       i++;
    }
    i = 0;
