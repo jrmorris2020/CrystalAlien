@@ -207,6 +207,12 @@ The owner wants it to be like a new age in Age of Empires: dear, slow, worth it,
 - The new lists win 51% of 120 against the old ones under the same rules. Lunatic beats Hard in 67% of 48 on maps 3 to 5.
 - The known tricks: none wins 60%. Map 4 stays the weak one: `jump` wins 8 of 8 against Hard there (21 of 24 before) and 6.5 of 8 against Lunatic (43 of 80 before), `own20` 11 of 12 and 6 of 12.
 
+**Everything together** (`b431f93`: the rules above and the Technology Centre as a second age, at its true price of $3,500; the matches in the section on the Centre were played while it took up to $4,231). Hard against Hard, 200 matches without and 200 with the new Centre, same seeds:
+- Median length 11.4 minutes without, 9.9 with it; on map 5 16.2 and 11.5 (the one map where it is clearly shorter), map 2 13.3 and 10.8, map 4 4.8 and 5.2.
+- Whoever leads at half time wins 93% and 93%, at minute 5 84% and 87%. Won from more than 10% behind 29 and 18 matches, which chance could do.
+- A side has a Centre in 172 of 200, the first at minute 4.3 (map 4: 17 of 40). Whoever has the first wins 82%, but it mostly goes to the side that leads already; if both get one, the first wins 46 of 74. A side that is behind when its Centre stands wins 20 of 46, with the old one 9 of 30.
+- Lunatic beats Hard in 29 of 48 on maps 3 to 5.
+
 ## Correction
 Earlier notes gave income five times too low, because the game multiplies what a miner or driller brings by five. A miner really brings $1,100 to $1,400 a minute and has paid for itself after about one minute, not five or six. A driller on full crystals brings $2,300 a minute and pays for itself in 80 seconds, not six and a half minutes. That is why drillers now cost $3,000, come late, stop at two and earn by the crystals under them.
 
