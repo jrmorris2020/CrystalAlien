@@ -1053,8 +1053,8 @@ function cbSpotRun(L, B, S, n)
             var fd = Math.sqrt((cx - B.fx) * (cx - B.fx) + (cy - B.fy) * (cy - B.fy));
             s = fd * 0.7 - hd * 1.3;
          }
-         if(hd < 2.6){ s -= 8; }
-         // towers begin at the headquarters on the big map: not where the miners drive in
+         // towers begin at the headquarters on the big map: close to it, but not where the miners drive in
+         if(hd < 2.6 && !(ccBig && k == "BD")){ s -= 8; }
          if(ccBig && k == "BD" && cy > S.hy - 1 && cy < S.hy + 4 && Math.abs(cx - S.hx) < 2.1){ s -= 12; }
          // leave lanes: count what is already around it
          var j = 0;

@@ -621,7 +621,64 @@ function cbEscort(L, B, P, V, G, us)
       return undefined;
    }
    if(near.length){ cbEngage(L,B,P,us,near,false); }
+   else if((L.count - G.t) % 40 < P.mil && cbLight(L,B,us,B.site.x,B.site.y)){ return undefined; }
    else if((L.count - G.t) % 40 < P.mil){ cbPost(L,B,us,B.site.x,B.site.y,0); }
+}
+// the ground for a headquarters has to be free of fog: everybody goes to look at a part of it that is not
+function cbLight(L, B, us, x, y)
+{
+   var f = ccFoot.BA;
+   var l = new Array();
+   var i = x + f[0] - 1;
+   while(i <= x + f[0] + f[2])
+   {
+      var j = y + f[1] - 1;
+      while(j <= y + f[1] + f[3])
+      {
+         // twenty seconds more, or it would be dim again when it is needed
+         if(i > 0 && j > 0 && i <= L.arena.cols && j <= L.arena.rows && !(ccClear(L,B.s,i,j) && L.ccFog[B.s].at[i][j] > L.count - ccSoftT + 460)){ l.push({x:i,y:j}); }
+         j++;
+      }
+      i++;
+   }
+   if(!l.length){ return false; }
+   var n = 0;
+   while(n < us.length)
+   {
+      var u = us[n];
+      var p = false;
+      var bd = 99999;
+      i = 0;
+      while(i < l.length)
+      {
+         var d = Math.abs(l[i].x - u.tilePos.x) + Math.abs(l[i].y - u.tilePos.y);
+         if(d < bd)
+         {
+            bd = d;
+            p = l[i];
+         }
+         i++;
+      }
+      // onto it, or as near as there is ground
+      i = 0;
+      while(i < 25)
+      {
+         var tx = p.x + cbRing[i].x;
+         var ty = p.y + cbRing[i].y;
+         if(L.arena.tiles[tx][ty] === false && B.dh.d[tx][ty]){ break; }
+         i++;
+      }
+      if(i < 25 && !(u.ccDX == tx && u.ccDY == ty && u.nav.path.length > 1)){ cbGo(B,u,tx,ty); }
+      // what this one will see is off the list for the next
+      i = l.length - 1;
+      while(i > -1)
+      {
+         if(l.length > 1 && Math.abs(l[i].x - p.x) + Math.abs(l[i].y - p.y) < 3){ l.splice(i,1); }
+         i--;
+      }
+      n++;
+   }
+   return true;
 }
 // ---- drops: soldiers flown round the front to where it hurts ----
 // with the transport it starts with; only the way to play that lives from it (ferry) buys another one
