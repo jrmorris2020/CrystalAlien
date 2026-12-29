@@ -188,6 +188,25 @@ So between computers nothing changed. They do not plan an attack round a caught 
 - Turret tricks on map 5: a chain of towers from the headquarters gets to 0.46 of the way instead of 0.25, up to the border every building has (`ccBigOurs`), and still wins none of 40. From home it cannot reach the crystals in the middle, because the way into that hollow is one tile high and a tower needs two. Beginning a line at a second headquarters (`nestring`) wins 9 of 60 with the final rules, 7 of 48 before in the same kind of match.
 - The computer founds a second headquarters as often as before (82 and 75 of 100 sides) but later, at minute 3.0 instead of 2.4, because the place has to be looked at first (`cbLight`). A turret beside it comes at minute 5.1 instead of 3.3. One of 50 matches on map 5 stood still until minute 40.
 
+## The Technology Centre as a second age (29 December 2026, phone)
+The owner wants it to be like a new age in Age of Empires: dear, slow, worth it, and with attacking instead as a real choice. The rules are in `V2/mobile/README.md`. Hard against Hard, all five maps, 60 matches a line unless it says otherwise; plus or minus 13 points is chance.
+
+| One side | The other | Wins |
+|---|---|---|
+| Centre first, right after the Radar Station | never builds it | 54% |
+| Centre after three ClawTanks | never | 60% |
+| Centre after five | never | 56% |
+| Centre first | after five ClawTanks | 50% |
+| attacks early instead | Centre first | 54% (53% before power plants made building faster) |
+| Centre first | sits behind turrets, never builds it | 83% (76% before) |
+
+- The first four lines are from before the 5% a power plant. So no timing is a must, and sitting still loses.
+- Order to standing takes 1.9 minutes in practice, the median, not one: the money runs short.
+- In 100 matches with the new building lists it stood for at least one side in 87, first at about minute 4.7; the median match lasts 9.9 minutes. On map 4 it stood in only 8 of 20. 38 of 121 were lost again. The winner had it first in 71 of 87, partly because whoever is ahead gets to finish it.
+- One number changed at a time (price $4,500, 8,000 or 14,000 turns of work, no mending, only the fighters' limit, drillers without it), 30 matches each: 58 to 70%, nothing that stands out from chance.
+- The new lists win 51% of 120 against the old ones under the same rules. Lunatic beats Hard in 67% of 48 on maps 3 to 5.
+- The known tricks: none wins 60%. Map 4 stays the weak one: `jump` wins 8 of 8 against Hard there (21 of 24 before) and 6.5 of 8 against Lunatic (43 of 80 before), `own20` 11 of 12 and 6 of 12.
+
 ## Correction
 Earlier notes gave income five times too low, because the game multiplies what a miner or driller brings by five. A miner really brings $1,100 to $1,400 a minute and has paid for itself after about one minute, not five or six. A driller on full crystals brings $2,300 a minute and pays for itself in 80 seconds, not six and a half minutes. That is why drillers now cost $3,000, come late, stop at two and earn by the crystals under them.
 

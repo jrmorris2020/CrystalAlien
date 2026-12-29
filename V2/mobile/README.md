@@ -13,8 +13,15 @@ It starts from V1's phone version and shares no code with V1 or with the PC vers
 |---|---|---|---|---|---|---|
 | Pathfinder Scout (new) | Skitter Scout (new) | $300 | 75 | 2 | Training Camp | Finding the enemy and fetching supply crates. As fast as a Trike |
 | Crystal Reaper | Crystal Ravager (new) | $900 | 500 | 3 | Vehicle Factory | Cutting down soldiers and Trikes. Loses to ClawTanks |
-| MT-201 Driller | Crystal Leech (new) | $3,000 | 3,000 | 2 | Headquarters, Vehicle Factory and Radar Station | Steady money. Has to be defended where it stands |
+| MT-201 Driller | Crystal Leech (new) | $3,000 | 3,000 | 2 | Headquarters, Vehicle Factory, Radar Station and Technology Centre | Steady money. Has to be defended where it stands |
 | Switch Fighter | Alien Infiltrator | $1,200 | 400 | 2 | Radar Station and Technology Centre | Flying over walls of vehicles. Lasers cannot reach it, rockets can |
+
+**The Technology Centre is the step into a second age** (`tech.as`; the aliens' is the Experiment Lab). It costs $3,500 (was $2,000) and takes 60 seconds at the yard's bare speed (was 11), less with power plants, more while money is short. The yard can build nothing else meanwhile, no turret and no power plant: that minute is the enemy's chance. It still needs a Vehicle Factory and a Radar Station and has 1,200 health (was 500). While it stands,
+- jet troopers, Switch Fighters, the Satellite Uplink with the superweapon, and now drillers can be ordered,
+- the limits go up: ClawTanks 5 to 7, Reapers 3 to 4, soldiers 5 to 8, fighters 2 to 4 (`ccXMore`),
+- damaged machines that have not been hit for eight seconds mend themselves, 2% of their health a second, unless power is low. So pulling back what is hurt pays.
+
+If it falls, all of that stops until the next one stands; troops above the old limits stay. Whoever has had one builds the next for $1,750 in half the time. The computer on Hard and Lunatic has ways that go for it at once, after three ClawTanks, or after an army of five has attacked, and it calls the building off only in the first fifth.
 
 **Aircraft** are there for raids: over the ridges, one hard strike at something that cannot shoot back, and away. All of them in a skirmish:
 
@@ -92,6 +99,7 @@ As in V1 (see the table in the main README), and:
 | `skirmish.as` | Maps, starting places, first attack |
 | `bases.as`, `map5.py` | Skirmish map 5: its rules, how the computer plays with them, and its ground |
 | `brain.as` | The computer commander, with scouts, drillers and its ways to play (`cbPlansX`, `cbTaste`; `ccMaps` in `skirmish.as` says which suit a map). What each skill does is in `cbLv` |
+| `tech.as` | The Technology Centre: price, time and what it gives |
 | `soft.as` | What each side remembers of the ground (`ccFog`), the satellite's pulse, and how both are drawn |
 | `trap.as` | The bear trap, and how the computer uses it |
 | `debug.as` | The debug mode |
