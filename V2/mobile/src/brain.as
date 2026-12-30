@@ -688,6 +688,8 @@ function cbMend(L, B, P)
 cbNoBack = 0.2;
 // with this much money there is no need to choose between guns and growth
 cbPoor = 4000;
+// from then on (turns) the superweapon does not wait for spare money any more: somebody has to open these walls
+cbLate = 20000;
 // so many turrets are built in answer to an army that is only bigger, and to one that overruns the base
 cbAnswer = [3,6];
 function cbWant(L, B, P, C, spare)
@@ -784,7 +786,7 @@ function cbWant(L, B, P, C, spare)
       k = C.UH ? "UA" : "UH";
       if(ccMay(L,B.s,k + "_" + B.s) && (C[k] ? C[k] : 0) < ccXMost(L,B.s,k + "_" + B.s)){ W.u = k; }
    }
-   if(L.ccSuper && C.BH && B.lv > 0 && !C.UKwait && L.count - B.strikeT > (B.lv > 2 ? 1400 : B.lv > 1 ? 2100 : 3600) && ccCash(L,B.s) > (ram ? 1100 : 4200) && y.u.substr(0,2) != "UK"){ W.u = "UK"; }
+   if(L.ccSuper && C.BH && B.lv > 0 && !C.UKwait && L.count - B.strikeT > (B.lv > 2 ? 1400 : B.lv > 1 ? 2100 : 3600) && ccCash(L,B.s) > (ram || L.count > cbLate ? 1100 : 4200) && y.u.substr(0,2) != "UK"){ W.u = "UK"; }
    return W;
 }
 // the next fighting unit: the most useful one the side can still add
@@ -1952,6 +1954,8 @@ function cbLaunch(L, B, P, V, guns)
       if(e){ go = B.odds > P.odds * 1.6 && t > B.last + 500 || go && B.odds > P.odds || val > 13500 && !shut; }
    }
    if(B.rich && val > 3500 && !shut){ go = true; }
+   // machines mend at home, so an army that is still hurt waits for that, unless there is no time to lose
+   if(go && ccSkOn && t < B.last + P.waveGap * 4 && !B.rich && cbHurt(V.pool) > 0.2){ go = false; }
    // before the first big attack only an open goal counts
    if(soon){ go = B.odds > P.odds * 2.6; }
    if(!go){ return undefined; }
@@ -1968,8 +1972,27 @@ function cbLaunch(L, B, P, V, guns)
    }
    if(l.length < 3){ return undefined; }
    cbStartGroup(L,B,V,"main",l);
+   // so many more than all they are known to have: this one goes for the end and does not turn back
+   if(ccSkOn && P.odds && val > 9000 && val > cbSum(V.foes) * 2){ B.g[B.g.length - 1].sure = true; }
    B.waves++;
    B.last = t;
+}
+// how much of the health of these machines is missing, 0 to 1
+function cbHurt(l)
+{
+   var h = 0;
+   var m = 0;
+   var i = l.length - 1;
+   while(i >= 0)
+   {
+      if(l[i].stats.repairable && l[i].stats.mechanical)
+      {
+         h += l[i].health;
+         m += l[i].stats.maxHealth;
+      }
+      i--;
+   }
+   return m ? 1 - h / m : 0;
 }
 function cbGroups(B, k)
 {
@@ -2117,7 +2140,7 @@ function cbGroup(L, B, P, V, G, us)
    var close = tight >= us.length * 0.7;
    if(G.st == "march")
    {
-      if(P.hold && !G.bold && cbUphill(us,near))
+      if(P.hold && !G.bold && !G.sure && cbUphill(us,near))
       {
          cbState(G,L,"back");
          return undefined;
@@ -2212,7 +2235,7 @@ function cbGroup(L, B, P, V, G, us)
       }
       var mine = cbStrength(us,near);
       var his = cbStrength(near,us);
-      if(P.back && !B.brave && !G.bold && his > 0 && mine < his * P.back && !(mark.stats.isHQ && mark.health < 900))
+      if(P.back && !G.sure && !G.bold && his > 0 && mine < his * P.back && !(mark.stats.isHQ && mark.health < 900))
       {
          cbState(G,L,"back");
          return undefined;
