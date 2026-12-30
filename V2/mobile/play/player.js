@@ -51,13 +51,12 @@ class Sheet{constructor(url,w,h,set){this.url=url;this.w=w;this.h=h;this.set=set
 // without its data a pack only says what there is; the sheets wait for fillPack. set: 'fine' for the upscaled pictures, 'retro' for the 16-bit ones
 function addPack(js,buf,base,set){const n=sheets.length,l=js.sheets.map(q=>new Sheet(null,q[2],q[3],set));sheets.push(...l);l.id=js.id;if(set)packs[set]=l;if(buf)fillPack(l,js,buf,base);
  for(const i in js.pics){const [s,x,y,w,h,full]=js.pics[i];pics[i]={s:sheets[s+n],x,y,w,h,full}}return l}
-const addRetro=js=>addPack(js,null,0,'retro');
 function fillPack(l,js,buf,base){if(l.id!==js.id)throw Error('pictures of another version');js.sheets.forEach(([at,n],i)=>{const s=l[i];if(s.url)return;s.url=URL.createObjectURL(new Blob([new Uint8Array(buf,base+at,n)],{type:'image/webp'}));if(s.wait)s.ready()})}
 // Lets go of a set, sheet by sheet, once nothing on the screen shows it any more: unpacked, the large one can fill a quarter of a
 // gigabyte. True when nothing is left; recall says that the set is wanted again and has to be loaded once more
 function shed(set){let n=0;for(const s of packs[set])if(s.used){s.used=false;n++}else if(s.img!==gone){if(s.url)URL.revokeObjectURL(s.url);s.url=null;s.img=gone;s.ok=true}return !n}
 function recall(set){for(const s of packs[set])if(s.img===gone){s.img=null;s.ok=false}}
-const now=p=>p,blit=(C,p,u,v,w,h,x,y,W,H)=>C.drawImage(p.s.img,p.x+u,p.y+v,w,h,x,y,W,H); // a piece of a picture
+const blit=(C,p,u,v,w,h,x,y,W,H)=>C.drawImage(p.s.img,p.x+u,p.y+v,w,h,x,y,W,H); // a piece of a picture
 function readPack(buf){const v=new DataView(buf),n=v.getUint32(4,true);if(v.getUint32(0,true)!==0x31434143)throw Error('not a game pack');const js=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n)));if(js.rules)P.rules=js.rules;return [js,8+n]}
 
 // ---- shapes ----
@@ -121,6 +120,6 @@ function layout(e,text){const F=font(e.font),z=e.size,W=e.b[1]-e.b[0]-4-e.ml-e.m
  const lh=(F.asc+F.desc+F.lead)*z+e.lead,run=[];let y=e.b[2]+2+F.asc*z,tw=0;for(const t of lines){const s=t.replace(/ +$/,'');let w=0;for(const ch of s)w+=adv(ch.charCodeAt(0));tw=Math.max(tw,w);let x=e.b[0]+2+e.ml+(e.align===1?W-w:e.align===2?(W-w)/2:e.ind);for(const ch of t){const g=F.map.get(ch.charCodeAt(0));if(g){if(ch!==' ')run.push([F.path(g),x,y]);x+=g.adv*z}}y+=lh}
  return {run,w:tw,h:lines.length*lh,z}}
 function staticText(id){const d=defs[id];if(d.txt)return d.txt;const r=new Bits(d.p+2),b=r.rect(),m=r.mat(),gb=r.b8(),ab=r.b8(),run=[];let F,z=1,c=[0,0,0,255],x=0,y=0;for(;;){const f=r.b8();if(!f)break;if(f&8)F=font(r.b16());if(f&4)c=d.c===33?r.rgba():r.rgb();if(f&1)x=(r.b16()<<16>>16)/20;if(f&2)y=(r.b16()<<16>>16)/20;if(f&8)z=r.b16()/20;let n=r.b8();while(n--){const g=F.g[r.u(gb)],a=r.s(ab)/20;run.push([F.path(g),x,y,z,c]);x+=a}r.al()}return d.txt={b,m,run}}
-Object.assign(P,{inflate,readPack,addPack,addRetro,fillPack,shed,recall,packs,now,blit,defs,exportsBy,pics,sheets,tags,Bits,shape,snapped,morph,font,editDef,layout,staticText,mul,inv,dom,canvas,fail,plain,
+Object.assign(P,{inflate,readPack,addPack,fillPack,shed,recall,packs,blit,defs,exportsBy,pics,sheets,tags,Bits,shape,snapped,morph,font,editDef,layout,staticText,mul,inv,dom,canvas,fail,plain,
  setTags(t){B=P.B=t;V=new DataView(t.buffer,t.byteOffset,t.byteLength)},u16,s16,u32,str});
 })();

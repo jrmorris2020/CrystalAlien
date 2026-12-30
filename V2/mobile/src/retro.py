@@ -39,7 +39,7 @@ def small(o,kx,ky,even=False):
 # colour at all. punch: stronger colours. vote: a dot takes the colour most of its points have, which keeps drawings crisp. mean: no
 # detail counts more than another, for fine lines in grey. soft: a shade that fades out, in so many steps, chequered in between.
 # haze: the same over half the screen, where chequered steps would show as rings
-UNIT=dict(n=15,edge=.42,punch=1);FILM=dict(n=63,mix=.06,punch=1);REST=dict(n=15,punch=1);SHADE=dict(n=6,soft=8);HAZE=dict(n=6,haze=16);PANEL=dict(n=15,mix=.12,line=128);METAL=dict(PANEL,grey=1);STRIP=dict(n=31,grey=1,line=128);SIGN=dict(n=15,vote=1);DRAWN=dict(n=15,vote=1);FACE=dict(n=31,vote=1);LINES=dict(n=12,mean=1)
+UNIT=dict(n=15,edge=.42,punch=1);FILM=dict(n=63,mix=.06,punch=1);REST=dict(n=15,punch=1);SHADE=dict(n=6,soft=8);HAZE=dict(n=6,haze=16);PANEL=dict(n=15,mix=.12,line=128);METAL=dict(PANEL,grey=1);STRIP=dict(n=31,mix=.02,grey=1,line=128);SIGN=dict(n=15,vote=1);DRAWN=dict(n=15,vote=1);FACE=dict(n=31,vote=1);LINES=dict(n=12,mean=1)
 KINDS={'unit':UNIT,'building':UNIT,'movie':FILM,'mugshots':dict(n=24,vote=1),'hud':PANEL,'panel':SIGN}
 PICS={169:dict(FILM,haze=16),214:dict(n=15,haze=16),4830:dict(n=31,mix=.03,punch=1),4821:HAZE,4828:HAZE,4846:SHADE,4501:SHADE,966:SHADE,4499:FACE,4511:dict(n=31,mix=.12,line=255,haze=16),4840:FACE,4843:FACE,4857:FACE,4860:FACE,4864:FACE,4824:FACE,4848:DRAWN,4851:DRAWN,4889:LINES,4912:LINES,4872:DRAWN,4874:DRAWN}
 METALS=(4963,4539,4541,4543,4547);PICS.update({i:METAL for i in METALS})   # the panels and buttons have one palette together
@@ -110,7 +110,7 @@ def group(job):
         pal=palette(np.concatenate([o[o[...,3]>=128][:,:3] for _,o,*_ in l]).astype(np.float32),K['n']);R=[np.dstack(vote(o,K,kx,ky,pal)) for i,o,kx,ky in l]
     else:
         D=[dots(o,kind(symbol,i),kx,ky) for i,o,kx,ky in l];P=np.concatenate([c[a>=128] for c,a in D]);pal=palette(P,K['n']) if len(P) else np.zeros((1,3),np.uint8)
-        for (c,a),(i,o,kx,ky) in zip(D,l): ix=mixed(c,pal,K['mix']) if 'mix' in K and min(a.shape)>12 and (1,1) not in(kx,ky) else nearest(c,pal) if 'mean' in K else tidy(nearest(c,pal),a>0);R.append(np.dstack([pal[ix],a]))
+        for (c,a),(i,o,kx,ky) in zip(D,l): ix=mixed(c,pal,K['mix']) if 'mix' in K and (K is STRIP or min(a.shape)>12 and (1,1) not in(kx,ky)) else nearest(c,pal) if 'mean' in K else tidy(nearest(c,pal),a>0);R.append(np.dstack([pal[ix],a]))
     for n,(i,o,kx,ky) in enumerate(l):
         r=R[n];r[r[...,3]==0]=0
         if i in ARROWS and kx==ky==(1,2): arrow(r,*ARROWS[i])
