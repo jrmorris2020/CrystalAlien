@@ -376,9 +376,10 @@ def run(S,D,cc,T=PHONE):
     fast(F,r,cut,here,T)
     debug(F,r,cut)
     soft(F,r,T)
-    own={n:open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','tech.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','debug.as','online.as')+('pc/hands.as',)*T.PC}
+    two(F,r)
+    own={n:open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','tech.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','twin.as','debug.as','roll.as','online.as')+('pc/hands.as',)*T.PC}
     # phone and desktop play the same match: nothing in the rules may ask which of the two it is
-    for n,t in list(own.items())[1:11]+[(n,F[n]) for n in ('_5','_6','_7','_12','_13','_14','_15','_16','_17','_18','_19','_22')]: assert 'ccPC' not in t,f'{n} asks for ccPC'
+    for n,t in list(own.items())[1:12]+[(n,F[n]) for n in ('_5','_6','_7','_12','_13','_14','_15','_16','_17','_18','_19','_22')]: assert 'ccPC' not in t,f'{n} asks for ccPC'
     F['_28']=''.join(own.values())+open(cc).read()+F['_28']
     for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(s if n=='_26' else T.tok(s))   # 26 holds the maps, and those letters mean something else
 def fingers(r,cut,here):
@@ -428,6 +429,46 @@ def mouse(r,cut,here):
     r('_28','   MOUSEDOWN = false;\n};','   MOUSEDOWN = false;\n   ccEvent("up");\n};')
     # 2 some hints depend on which mouse buttons are used for what
     r('_2','   var _loc2_ = this.dialogueStore[id];\n','   var _loc2_ = this.dialogueStore[id];\n   if(CC.classic && this.dialogueStore[id + "_c"].length)\n   {\n      _loc2_ = this.dialogueStore[id + "_c"];\n   }\n')
+def two(F,r):
+    """A match between two people: twin.as (ccTwo, the match itself) and roll.as (ccMir, what is on the screen). Both are off otherwise."""
+    # ---- the twin: the same rules from either side, and nothing that only a screen needs ----
+    r('_22','      this.construction = new Construction(this);\n','      this.construction = new Construction(this);\n      if(ccTwo)\n      {\n         ccTwinQuiet(this);\n      }\n')
+    # a person's troops shoot at what they meet, but not at every shed; the computer's look for something to do by themselves
+    r('_22','                  if(!(this.friend && !this.ccC && !_loc3_.stats.weapon))','                  if(!((this.friend || ccTwo) && !this.ccC && !_loc3_.stats.weapon))')
+    r('_19','   if(!this.friend)\n   {\n      if(!target)\n','   if(!this.friend && !ccTwo && !ccMir)\n   {\n      if(!target)\n')
+    r('_19','         if(!this.friend && !this.hal)\n','         if(!this.friend && !this.hal && !ccTwo)\n')
+    r('_18','this.target.friend && this.target.stats.carrier)','(ccTwo ? this.target.team == this.parent.team : this.target.friend) && this.target.stats.carrier)')
+    r('_15','      if((this.friend || this.team == this.type.substr(3)) && this.parent.active)\n','      if((this.friend || ccTwo || this.team == this.type.substr(3)) && this.parent.active)\n')
+    # when both last headquarters fall in the same turn, the first one decides
+    r('_15','      if(this.friend && this.stats.isHQ)\n      {\n         this.parent.lose();\n','      if(ccTwo && !this.parent.active)\n      {\n         return undefined;\n      }\n      if(this.friend && this.stats.isHQ)\n      {\n         this.parent.lose();\n')
+    r('_22','      if(!(this.count % 320))\n','      if(!ccTwo && !(this.count % 320))\n')
+    r('_22','         this.cashOppo += cash * 5 * (this.ccBonus ? this.ccBonus : 1);\n','         this.cashOppo += cash * 5 * (this.ccBonus ? this.ccBonus : 1);\n         if(ccTwo)\n         {\n            this.ccMinedOppo += cash;\n         }\n')
+    r('_22','      if(this.weapons.length > 50)\n      {\n         return undefined;\n      }\n','      if(this.weapons.length > 50)\n      {\n         return undefined;\n      }\n      if(ccTwo)\n      {\n         ccNote("shot",shooter.ccId,type,x,y,tx,ty,target.ccId);\n      }\n')
+    r('_22','   this.launchSuperweapon = function(x, y)\n   {\n','   this.launchSuperweapon = function(x, y)\n   {\n      if(ccTwo)\n      {\n         ccNote("nuke",x,y);\n      }\n')
+    r('_5','      if(cfNear(this.parent.arena,this.posX,this.posY / 2,60) || cfNear(this.parent.arena,this.targetX,this.targetY / 2,60))\n','      if(!ccTwo && (cfNear(this.parent.arena,this.posX,this.posY / 2,60) || cfNear(this.parent.arena,this.targetX,this.targetY / 2,60)))\n')
+    r('_5','      this.draw();\n','      if(!ccTwo)\n      {\n         this.draw();\n      }\n')
+    r('_19','      this.draw();\n','      if(!ccTwo)\n      {\n         this.draw();\n      }\n')
+    # a turret looks round while it waits: in its drawing, or in the twin, which draws nothing
+    r('_15','      this.engageEnemy();\n      this.draw();\n','      this.engageEnemy();\n      if(ccTwo)\n      {\n         ccIdle(this);\n      }\n      else\n      {\n         this.draw();\n      }\n')
+    i=F['_15'].index('         if(!(this.count % 4) && this.blink && ');j=F['_15'].index('            if(this.angle < 0)\n            {\n               this.angle += 1;\n            }\n         }\n',i)
+    F['_15']=F['_15'][:i]+'         if(!ccMir)\n         {\n            ccIdle(this);\n         }\n'+F['_15'][j+len('            if(this.angle < 0)\n            {\n               this.angle += 1;\n            }\n         }\n'):]
+    r('_15','         if(!this.MCsprite.building.smoke)\n','         if(!ccTwo && !this.MCsprite.building.smoke)\n')
+    # sparks at the drill are something the screen has to know about
+    for v,n in (('true',1),('false',3)): r('_18',f'this.parent.MCsprite.unit.sparks._visible = {v};\n',f'this.parent.MCsprite.unit.sparks._visible = this.parent.ccSpark = {v};\n',n)
+    # ---- the screen of an online match: its troops and buildings take no tiles, that is the twin's business ----
+    r('_19','   this.setBlock = function(x, y)\n   {\n','   this.setBlock = function(x, y)\n   {\n      if(ccMir)\n      {\n         this.tilePos = {x:x,y:y};\n         return undefined;\n      }\n')
+    r('_19','   this.freeBlock = function()\n   {\n','   this.freeBlock = function()\n   {\n      if(ccMir)\n      {\n         return undefined;\n      }\n')
+    r('_15','   this.setBlock = function(reveal)\n   {\n','   this.setBlock = function(reveal)\n   {\n      if(ccMir)\n      {\n         return undefined;\n      }\n')
+    r('_15','   this.freeBlock = function(explode)\n   {\n','   this.freeBlock = function(explode)\n   {\n      if(ccMir)\n      {\n         return undefined;\n      }\n')
+    r('_15','   if(ccBig && this.stats.isHQ && this.parent.ccBase)\n','   if(ccBig && this.stats.isHQ && this.parent.ccBase && !ccMir)\n')
+    r('_22','   this.handle = function()\n   {\n      if(this.ccStop && this.active)\n','   this.handle = function()\n   {\n      if(ccMir)\n      {\n         ccRollTurn(this);\n         return undefined;\n      }\n      if(this.ccStop && this.active)\n')
+    r('_11','         else if(v < 100)\n         {\n            c[t.y] = v + g;\n','         else if(v < 100 && !ccMir)\n         {\n            c[t.y] = v + g;\n')
+    # there the blast only shows; what it does comes from the twin
+    r('_22','      this.parent.sfx.play("INT_superweapon");\n','      this.parent.sfx.play("INT_superweapon");\n      if(ccMir)\n      {\n         return undefined;\n      }\n')
+    a='      if(!this.constructingBuilding.active)\n      {\n         this.cancel(this.constructingBuilding,true);\n      }\n';z='      this.construct(this.constructingUnit);\n'
+    i=F['_12'].index(a);j=F['_12'].index(z,i)+len(z);yard=F['_12'][i:j]
+    F['_12']=F['_12'][:i]+'      if(ccMir)\n      {\n         ccMirYard(this);\n      }\n      else\n      {\n'+''.join('   '+l+'\n' for l in yard.splitlines())+'      }\n'+F['_12'][j:]
+    r('_27','      ccAcc += ccSpeeds[CC.speed];\n','      ccAcc += ccMir ? 1 : ccSpeeds[CC.speed];\n')
 def sound(F,r,T):
     """Music and effects each on a clip of their own, so that each has its own volume."""
     r('_25','   this.sound = new Sound(this.MC);\n','   this.sound = new Sound(this.MC);\n   this.MCm = this.parent.MC.attachMovie("soundFX","soundMusic",5);\n   this.soundM = new Sound(this.MCm);\n   this.ccOff = false;\n   this.ccVol = function()\n   {\n      this.sound.setVolume(this.ccOff ? 0 : ccVolume("sfx"));\n      this.soundM.setVolume(this.ccOff ? 0 : ccVolume("mus"));\n   };\n   this.ccVol();\n')

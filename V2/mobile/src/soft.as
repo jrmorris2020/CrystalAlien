@@ -241,7 +241,7 @@ function ccPulse(L, side, F)
    var h = L.findBuilding("BH_" + side,side);
    F.ring = {x:h.posX,y:h.posY,t:L.count};
    F.last = L.count;
-   if(side == L.parent.team && !L.ccB[side]){ L.parent.sfx.play("INT_radaronline"); }
+   ccSay(L,side,"INT_radaronline","");
 }
 function ccPulseRun(L, side, F)
 {

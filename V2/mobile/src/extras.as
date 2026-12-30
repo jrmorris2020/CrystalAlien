@@ -292,7 +292,8 @@ function ccXGift(u, n)
 {
    var L = u.parent;
    ccPay(L,u.team,- n);
-   if(u.team == L.parent.team && !L.ccB[u.team])
+   if(ccTwo){ ccNote("gift",u.ccId); }
+   else if(u.team == L.parent.team && !L.ccB[u.team])
    {
       if(!L.arena.onDisplay(u)){ L.parent.sfx.play("INT_collect"); }
    }

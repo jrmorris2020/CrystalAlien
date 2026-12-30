@@ -42,8 +42,9 @@ function both(n,o){const a=n.cc,b=o.cc,least=(x,y)=>Math.min(x,y),most=(x,y)=>Ma
 let last=0,acc=0;
 function draw(){if(!on)return 0;dress();const m=P.draw();P.sets.ask(bar('#wait'));return m}
 function loop(t){requestAnimationFrame(loop);if(P.paused){last=t;return}const d=Math.min(250,t-last);last=t;acc+=d;const step=1000/P.rate;let n=0;
- if(P.sets.busy){acc=0;return}
- while(acc>=step){acc-=step;if(!stall&&n<2){P.frame();n++}}
+ // while pictures load the game waits, but not a match against somebody else (roll.js)
+ const go=P.sets.busy&&P.roll;if(P.sets.busy&&!go){acc=0;return}
+ while(acc>=step){acc-=step;if((!stall||go)&&n<2){P.frame();n++}}
  if(n)hot();
  // a picture that is still being unpacked holds the clock for a moment, so nothing is ever missing
  if(P.dirty||stall){const m=draw();stall=m?stall||t:0;if(stall&&t-stall>2500)stall=0}}

@@ -90,11 +90,13 @@ for n,name in((2,'retro'),(1,'fine'),(0,'game')):
 import re
 PLAY=HERE+'/../play';DESKTOP=HERE+'/../../pc';same=lambda a,b:os.path.realpath(a)==os.path.realpath(b)
 def mark(f): return hashlib.sha256(open(f,'rb').read()).hexdigest()[:10]
+def scripts(page): return re.findall(r'<script src="([^"?]+)',page)
 if same(OUT,PLAY):
     m=open(PLAY+'/main.js').read();m=re.sub(r"/\*GAME\*/\d+",f"/*GAME*/{sizes['game']}",m);m=re.sub(r"/\*FINE\*/\d+",f"/*FINE*/{sizes['fine']}",m);m=re.sub(r"/\*RETRO\*/\d+",f"/*RETRO*/{sizes['retro']}",m);open(PLAY+'/main.js','w').write(m)
-    h=hashlib.sha256()
-    for f in('index.html','player.js','script.js','stage.js','sets.js','net.js','link.js','main.js','game.bin','fine.bin','retro.bin'): h.update(open(f'{PLAY}/{f}','rb').read())
-    w=open(PLAY+'/sw.js').read();w=re.sub(r"const V='mobile-\w+'",f"const V='mobile-{h.hexdigest()[:10]}'",w);open(PLAY+'/sw.js','w').write(w)
+    l=scripts(open(PLAY+'/index.html').read());w=open(PLAY+'/sw.js').read();h=hashlib.sha256()
+    for f in l: assert f"'{f}'" in w,f'sw.js does not keep {f}: without a connection the game would not start'
+    for f in('index.html',*l,'game.bin','fine.bin','retro.bin'): h.update(open(f'{PLAY}/{f}','rb').read())
+    w=re.sub(r"const V='mobile-\w+'",f"const V='mobile-{h.hexdigest()[:10]}'",w);open(PLAY+'/sw.js','w').write(w)
 if same(OUT,PLAY) or same(OUT,DESKTOP):
     # both games show the same pictures: where the files are alike, the desktop's page takes the phone's
     page=open(DESKTOP+'/index.html').read();files=json.loads(re.search(r'/\*FILES\*/(.*?)/\*END\*/',page)[1])
@@ -106,5 +108,5 @@ if same(OUT,PLAY) or same(OUT,DESKTOP):
         elif files[f][0].startswith('../') and not files[f][0].endswith(mark(t)): print(f'the desktop used the {f}.bin that was here before: build it again (build.py --pc, web.py --pc)')
     if same(OUT,DESKTOP):
         page=re.sub(r'/\*FILES\*/.*?/\*END\*/',lambda m:'/*FILES*/'+json.dumps(files)+'/*END*/',page)
-        for f in('../mobile/play/player.js','../mobile/play/script.js','../mobile/play/stage.js','../mobile/play/sets.js','main.js'): page=re.sub(re.escape(f'src="{f}')+r'(\?v=\w+)?"',f'src="{f}?v={mark(DESKTOP+"/"+f)}"',page)
+        for f in scripts(page): page=re.sub(re.escape(f'src="{f}')+r'(\?v=\w+)?"',f'src="{f}?v={mark(DESKTOP+"/"+f)}"',page)
         open(DESKTOP+'/index.html','w').write(page)
