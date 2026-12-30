@@ -689,7 +689,7 @@ cbNoBack = 0.2;
 // with this much money there is no need to choose between guns and growth
 cbPoor = 4000;
 // from then on (turns) the superweapon does not wait for spare money any more: somebody has to open these walls
-cbLate = 20000;
+cbLate = 13000;
 // so many turrets are built in answer to an army that is only bigger, and to one that overruns the base
 cbAnswer = [3,6];
 function cbWant(L, B, P, C, spare)

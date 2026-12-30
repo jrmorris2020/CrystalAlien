@@ -204,8 +204,13 @@ function ccXOpen(L, x0, y0)
    var a = L.arena;
    return ccXWide(a,x0,y0,1,0) >= ccXRoad && ccXWide(a,x0,y0 + 1,1,0) >= ccXRoad && ccXWide(a,x0,y0,0,1) >= ccXRoad;
 }
-// a full field of six brings what it did in the original, a smaller one its share
-function ccXPay(ore){ return Math.round(100 * ore / 6); }
+// a full field of six brings what it did in the original, a smaller one its share. On some maps more than so many (dig in ccMaps)
+// bring nothing more: where only one side has a place for a full field
+function ccXPay(ore)
+{
+   var n = ccMaps[ccSk.map].dig;
+   return Math.round(100 * (n ? min(ore,n) : ore) / 6);
+}
 function ccXRevenue(b)
 {
    if(!ccSkOn){ return b.stats.revenue; }
