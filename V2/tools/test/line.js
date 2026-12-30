@@ -1,6 +1,8 @@
 // One half of an online match over the real internet, with the services the game really uses. One machine, or two with one half each:
 //   node line.js <phone's folder> <desktop's folder> host|guest phone|desk[:kind] <code of six digits> [seconds]
 // Kinds as in players.js. NET=relay: only the detour    SEED=7  WAIT=2500 as in duel.js    SHOTS=/tmp/x  pictures at the end
+//   PATIENCE=240  seconds to wait for the other half
+//   BROKER=ws://...  another broker and no STUN, to try this file itself without a network
 // Says how soon the two met and over what, how long an answer takes on every way, and whether both twins stayed the same.
 const fs=require('fs'),open=require('./players'),[,,PACK,DESK,ROLE='host',KIND='phone',CODE='000000',SECS='60']=process.argv,E=process.env,host=ROLE==='host',J=JSON.stringify;
 let bad=0;const T0=Date.now(),say=(ok,...t)=>{if(!ok)bad++;console.log(ok?'ok  ':'BAD ',((Date.now()-T0)/1000).toFixed(1)+' s',...t);return ok},wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -12,6 +14,7 @@ const PAGE=function(seed,wait){const P=Player,W=window.W={bad:[],frames:0,ms:0,m
  // what comes up and goes down, with the time
  let old='';setInterval(()=>{const i=P.net.info(),s=[i.state,i.phase||'',...(i.brokers||[]),...(i.ways||[]).map(w=>(w.used?'*':'')+w.name+(w.url?' '+w.url.replace(/^wss:\/\/|:.*$/g,''):''))].join(' ');if(s!==old){old=s;W.log.push(((performance.now()-t0)/1000).toFixed(1)+' '+s)}},100)};
 (async()=>{const H=await open({page:'/index.html',pack:PACK,desk:DESK}),[page,...k]=KIND.split(':'),p=await H.open(k.join(':')||'chromium',E.NET?'net='+E.NET:'',page==='desk');
+ if(E.BROKER)await p.ev(u=>{Object.assign(Player.net.test,{brokers:[u],stun:[]})},E.BROKER);
  if(!await p.until(()=>document.querySelector('#cover').className==='ready',90000))throw Error('the game did not load');await p.ev(()=>{document.querySelector('#cover').click()});
  if(!await p.until(()=>Player.root.ccMode==='splash',30000))throw Error('no title');await p.ev(s=>{(0,eval)(s)},BOT);await p.ev(PAGE,+E.SEED||7,+E.WAIT||2500);
  const show=(f,...a)=>p.ev((f,a)=>{(0,eval)('('+f+')')(Player.root,...a);Player.flush();Player.dirty=true},String(f),a),log=async()=>console.log('     '+(await p.ev(()=>W.log.splice(0))).join('\n     '));
@@ -19,7 +22,7 @@ const PAGE=function(seed,wait){const P=Player,W=window.W={bad:[],frames:0,ms:0,m
  if(host){await show((r,c)=>{const N=Player.net,h=N.host;N.host=()=>{N.host=h;h(c)};r.ccSkScreen('good');r.ccSk.sup=true;r.ccOnScreen();r.ccOnHost()},CODE);say(await p.until(()=>Player.net.state==='waiting',30000),'waits under',CODE)}
  else{await show(r=>{r.ccSkScreen('good');r.ccOnScreen();r.ccOnJoin()});await show((r,c)=>{r.ccOn.code=c;r.ccOnDial(true)},CODE)}
  // the other machine may be ready a good while later
- if(!say(await p.until(()=>Player.net.state==='open'&&Player.root.ccOn.here&&Player.root.ccScreen==='onroom',240000),'both are in the room')){await log();process.exit(1)}
+ if(!say(await p.until(()=>Player.net.state==='open'&&Player.root.ccOn.here&&Player.root.ccScreen==="onroom",(+E.PATIENCE||240)*1000),'both are in the room')){await log();process.exit(1)}
  await wait(6000);await log();console.log('     ways:',J(await p.ev(()=>Player.net.info().ways)));await show(r=>r.ccOnReady());
  if(!say(await p.until(()=>Player.root.ccMode==='battle'&&!!Player.roll,60000),'the match has begun')){await log();process.exit(1)}
  const look=()=>p.ev(()=>{const X=Player.roll,N=Player.net;return {t:X&&X.t,good:X&&X.good,healed:X&&X.healed,stat:X&&X.stat,lead:X&&+X.lead.toFixed(2),screen:Player.root.ccScreen,state:N.state,via:N.via,rtt:N.rtt,ms:+(W.ms/W.frames).toFixed(2),most:Math.round(W.most)}});
