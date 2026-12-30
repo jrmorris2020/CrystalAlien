@@ -1,0 +1,33 @@
+// The published pages, or a copy of them on this computer, the way two people open them: one with a phone, one with a computer.
+//   node site.js https://jrmorris2020.github.io/CrystalAlien [mobile/test] [pc/test]        node site.js /tmp/site/CrystalAlien ...
+// Does everything load, does the phone's page start without a connection, do both keep their saves apart from the live games, does the
+// 16-bit switch work, does a match open by its link between the two and stay the same? The services of the real internet are replaced by a
+// broker of our own.   SHOTS=/tmp/x
+const fs=require('fs'),path=require('path'),http=require('http'),PW=require(process.env.PW||'playwright'),mk=require('./broker'),SH=process.env.SHOTS;
+let [,,BASE,PHONE='mobile/test',DESK='pc/test']=process.argv,bad=0;const say=(ok,...t)=>{if(!ok)bad++;console.log(ok?'ok  ':'BAD ',...t);return ok},T={'.js':'text/javascript','.html':'text/html','.bin':'application/octet-stream','.webmanifest':'application/manifest+json','.png':'image/png','.jpg':'image/jpeg'};
+(async()=>{let s=null;if(BASE.startsWith('/')){const dir=path.dirname(BASE),name=path.basename(BASE);s=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';fs.readFile(path.join(dir,u),(e,b)=>{r.writeHead(e?404:200,{'content-type':T[path.extname(u)]||'','cache-control':'max-age=600'});r.end(b)})});await new Promise(r=>s.listen(0,r));BASE='http://localhost:'+s.address().port+'/'+name}
+ const B=await mk(),b=await PW.chromium.launch({args:['--disable-features=WebRtcHideLocalIpsWithMdns,LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests']}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const open=async(name,url,o,before)=>{const c=await b.newContext(o),g=await c.newPage(),p={name,c,g,log:[],miss:[]};g.on('pageerror',e=>p.log.push(e.message));g.on('response',r=>{if(r.status()>=400)p.miss.push(r.status()+' '+r.url())});if(before){await g.goto(BASE+'/site/tap.png');await g.evaluate(before)}
+  p.go=async u=>{await g.goto(u);await g.waitForSelector('#cover.ready',{timeout:90000}).catch(()=>{});return g.evaluate(()=>document.querySelector('#cover').className==='ready')};
+  p.start=async()=>{await g.evaluate(u=>{Object.assign(Player.net.test,{brokers:[u],stun:[]})},B.url);await g.evaluate(()=>{document.querySelector('#cover').click()});return p.until(()=>['splash','screen','menu'].includes(Player.root.ccMode)||!!Player.root.ccScreen,30000)};
+  p.until=async(f,ms=15000,a)=>{for(const t=Date.now();;){const v=await g.evaluate(f,a).catch(()=>false);if(v)return v;if(Date.now()-t>ms)return false;await wait(80)}};p.show=f=>g.evaluate(f=>{(0,eval)('('+f+')')(Player.root);Player.flush();Player.dirty=true},String(f));
+  p.keys=()=>g.evaluate(()=>Object.keys(localStorage).sort().join(' '));p.shot=async n=>{if(SH){fs.mkdirSync(SH,{recursive:true});await g.screenshot({path:SH+'/'+n+'.png'})}};p.ready=await p.go(url);return p};
+ const iphone={viewport:{width:844,height:390},deviceScaleFactor:2,hasTouch:true,isMobile:true,userAgent:PW.devices['iPhone 12'].userAgent},pc={viewport:{width:1424,height:800}};
+ // ---- the phone ----
+ const a=await open('phone',BASE+'/'+PHONE+'/',iphone,()=>{localStorage['cac:legocrystalien']='{"mine":1}';localStorage['pc:x']='1'});say(a.ready&&!a.miss.length,'the phone\'s page loads',a.miss.join(', '));say(await a.start(),'and starts');await wait(1500);await a.shot('phone-title');
+ const v=await a.g.evaluate(()=>({rules:Player.rules,size:Player.size.join('x')}));say(v.size==='866x400','the phone\'s stage, rules '+v.rules);
+ say(await a.g.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.scope)).then(x=>x.endsWith('/'+PHONE+'/'),()=>false),'keeps itself for a start without a connection');
+ for(const [name,k] of [['16-bit',2],['upscaled',1]]){await a.g.evaluate(()=>{Player.calls.cc&&0});await a.show(r=>r.ccToggle('hd',{}));say(await a.until(k=>!Player.sets.busy&&Player.root.CC&&(k===2?Player.root.CC.px:Player.root.CC.hd&&!Player.root.CC.px)&&Object.keys(Player.packs||{}).length>0,60000,k),name+' pictures');await wait(400);await a.shot('phone-'+name)}
+ await a.show(r=>r.ccToggle('hd',{}));await wait(500);
+ await a.g.evaluate(()=>Player.save&&Player.save());const ka=await a.keys();say(ka.includes('cactest:legocrystalien')&&await a.g.evaluate(()=>localStorage['cac:legocrystalien']==='{"mine":1}'),'its save stands beside the live one: '+ka);
+ await a.c.setOffline(true);say(await a.go(BASE+'/'+PHONE+'/')&&await a.start(),'starts without a connection');await a.c.setOffline(false);say(await a.go(BASE+'/'+PHONE+'/')&&await a.start(),'and with one again');
+ // ---- a match: the phone waits, the computer opens the link it has sent ----
+ await a.show(r=>{r.ccSkScreen('good');r.ccOnScreen();r.ccOnHost()});say(await a.until(()=>Player.net.state==='waiting'),'the phone waits');const code=await a.g.evaluate(()=>Player.net.code);await a.shot('phone-waits');
+ const d=await open('desk',BASE+'/'+PHONE+'/#'+code,pc);await d.g.waitForURL(u=>u.pathname.endsWith('/'+DESK+'/'),{timeout:15000}).catch(()=>{});await d.g.waitForSelector('#cover.ready',{timeout:90000}).catch(()=>{});const at=await d.g.evaluate(()=>location.pathname);
+ say(at.endsWith('/'+DESK+'/')&&!d.miss.length,'the link leads a computer to its own page: '+at,d.miss.join(', '));say(await d.start(),'which starts');const w=await d.g.evaluate(()=>({rules:Player.rules,size:Player.size.join('x')}));say(w.size==='712x400'&&w.rules===v.rules,'the desktop\'s stage, the same rules',w.rules);
+ say(await d.until(()=>Player.net.state==='open'&&Player.root.ccOn.here,20000)&&await a.until(()=>Player.net.state==='open'&&Player.root.ccOn.here),'both are in the room');await wait(500);await a.shot('room-phone');await d.shot('room-desk');
+ await a.show(r=>r.ccOnReady());await d.until(()=>Player.root.ccScreen==='onroom');await d.show(r=>r.ccOnReady());say(await a.until(()=>Player.root.ccMode==='battle'&&!!Player.roll)&&await d.until(()=>Player.root.ccMode==='battle'&&!!Player.roll),'the match begins');
+ await wait(12000);await a.shot('match-phone');await d.shot('match-desk');const x=await a.g.evaluate(()=>[Player.roll.t,Player.roll.good,Player.roll.healed,Player.net.via]),y=await d.g.evaluate(()=>[Player.roll.t,Player.roll.good,Player.roll.healed]);say(x[1]>200&&y[1]>200&&!x[2]&&!y[2],'and is the same on both: '+x+' | '+y);
+ say(!(await d.keys()).split(' ').some(k=>/^(cac|pc):/.test(k)),'the computer\'s names are its own as well: '+await d.keys());
+ for(const p of [a,d]){say(!p.log.length,p.name+': no errors',p.log.slice(0,3).join(' | '))}
+ await b.close();B.close();if(s)s.close();console.log(bad?bad+' BAD':'all well');process.exit(bad?1:0)})().catch(e=>{console.log('BAD ',e.stack||e);process.exit(1)});

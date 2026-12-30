@@ -44,6 +44,8 @@ How they work: `design/online.md`. The line is made worse with `NET=relay,delay:
 | `duel.js /tmp/t /tmp/tpc phone desk 60` | A whole match between two real pages with clumsy players. Does the screen show what the twin says, do both twins agree? `FAST=4`, `LOOK=1`, `MASH=1` taps at random, `MAP=4` |
 | `yard.js /tmp/t /tmp/tpc` | Building, placing, sending and selling by hand on both pages: does it arrive, how soon does it show? |
 | `lobby.js /tmp/t` | Every online screen, wrong codes, a third player, leaving, a dead line, surrender, playing again. `DESK=/tmp/tpc` puts the guest on the desktop's page |
+| `line.js` | Half a match over the real internet, with the services the game really uses: one half on each of two computers. The only test that needs a network, and the only one that shows whether those services still answer |
+| `site.js https://jrmorris2020.github.io/CrystalAlien` | The published test pages: do they load, start without a connection, keep their saves apart from the live games, and does a match open by its link between the phone's and the desktop's? |
 | `net.js` | The connection by itself, against a broker of our own (`broker.js`) and a made-up network (`fakenet.js`) |
 
 `duel.js` and `lobby.js` also take other browsers: `phone:/usr/lib/x86_64-linux-gnu/webkit2gtk-4.0/MiniBrowser`, `desk:/usr/bin/firefox`. WebKitGTK 2.36.0 from Ubuntu 22.04 is about as old as Safari 15.4 and installs beside a newer system.

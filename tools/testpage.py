@@ -3,7 +3,8 @@
   https://jrmorris2020.github.io/CrystalAlien/mobile/test/      https://jrmorris2020.github.io/CrystalAlien/pc/test/
 Build both games first, as for a release (V2/mobile/README.md). The copies keep everything under names of their own in the browser, so
 they leave the live games and their saves alone, and they lead to each other and not to the live ones.
-  python3 tools/testpage.py [folder] [push]      without push it only makes both pages in the folder and says what would change"""
+  python3 tools/testpage.py [folder] [push]      without push it only makes both pages in the folder and says what would change
+TRAILER in the environment is put under the commit's message. V2/tools/test/site.js tries the pages, there and on this computer."""
 import sys,os,re,json,hashlib,shutil,struct,subprocess,tempfile
 sys.dont_write_bytecode=True
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PLAY=ROOT+'/V2/mobile/play';DESK=ROOT+'/V2/pc'
@@ -50,7 +51,7 @@ git('read-tree',base,**E)
 for d,to in((A,'docs/mobile/test'),(B,'docs/pc/test')):
     for f in git('ls-files',to,**E).split(): git('update-index','--force-remove',f,**E)
     for f in sorted(os.listdir(d)): git('update-index','--add','--cacheinfo','100644,'+git('hash-object','-w',d+'/'+f)+f',{to}/{f}',**E)
-c=git('commit-tree',git('write-tree',**E),'-p',base,'-m','Test pages: '+git('rev-parse','--short','HEAD')+(' and changes that are not committed' if git('status','--porcelain') else ''));os.remove(E['env']['GIT_INDEX_FILE'])
+c=git('commit-tree',git('write-tree',**E),'-p',base,'-m','Test pages: '+git('rev-parse','--short','HEAD')+(' and changes that are not committed' if git('status','--porcelain') else '')+('\n\n'+os.environ['TRAILER'] if os.environ.get('TRAILER') else ''));os.remove(E['env']['GIT_INDEX_FILE'])
 print(git('diff','--stat',base,c));assert not [f for f in git('diff','--name-only',base,c).split() if not f.startswith(('docs/mobile/test/','docs/pc/test/'))],'other files would change'
 if push: git('push','-q','origin',c+':refs/heads/ios-port');print('on the website in a minute or two')
 else: print('not pushed')
