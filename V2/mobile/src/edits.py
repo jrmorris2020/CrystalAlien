@@ -79,7 +79,7 @@ def run(S,D,cc,T=PHONE):
     # 12 a new headquarters says where it may stand
     r('_12','         else\n         {\n            this.parent.parent.sfx.play("INT_constructioncomplete_building");\n         }\n','         else\n         {\n            this.parent.parent.sfx.play("INT_constructioncomplete_building");\n            ccBaseSay(this.parent,item);\n         }\n')
     # 24 an ordinary message takes the place of a long one (ccLong)
-    r('_24','   this.showMessage = function(message)\n   {\n','   this.showMessage = function(message)\n   {\n      this.ccTill = 0;\n      if(this.ccUp)\n      {\n         this.ccUp = false;\n         this.MC.messageUp._y += 24;\n      }\n')
+    r('_24','   this.showMessage = function(message)\n   {\n','   this.showMessage = function(message)\n   {\n      this.ccTill = 0;\n')
     # 15 a building put down in plain view leaves the view where it is; the original jumped there every time. In a match between two people
     # it appears a moment after the tap, and by then the player may be looking elsewhere: there the view never jumps
     r('_15','      this.parent.camera.focus = this;\n','      var ax = this.posX + this.parent.arena.MC._x;\n      var ay = this.posY / 2 + this.parent.arena.MC._y;\n      if(!(this.parent.count > 5 && (ccMir || ax > 90 && ax < this.parent.arena.viewWidth - 90 && ay > 50 && ay < this.parent.arena.viewHeight - 20)))\n      {\n         this.parent.camera.focus = this;\n      }\n')
@@ -757,8 +757,8 @@ WORDS={'US_good_title': 'Pathfinder Scout',
  'cc_drilled': 'A DRILLER HAS NO CRYSTALS LEFT',
  'cc_tower': 'IT HAS TO STAND NEXT TO ANOTHER TOWER OR A HEADQUARTERS',
  'cc_nest': 'TOO CLOSE TO THE FOG',
- 'cc_alone': 'IT NEEDS YOUR TROOPS OR BUILDINGS BESIDE IT',
- 'cc_base': 'COMMANDER, PUT OUR NEW BASE BESIDE OUR TROOPS OR BUILDINGS, CLOSER TO HOME THAN TO THE ENEMY, ONE TILE CLEAR OF ANY FOG.'}
+ 'cc_alone': 'NO TROOPS OR BUILDINGS NEARBY',
+ 'cc_base': 'PLACE YOUR NEW BASE NEAR YOUR TROOPS, ON YOUR SIDE OF THE MAP, AWAY FROM FOG.'}
 XML={
  'deselect':'TAP WITH TWO FINGERS TO DESELECT','buildingsite_deselect':'LET GO TO BUILD, OR DROP IT IN THE BIN FOR A REFUND',
  'construction_hint':'tap the icon, wait for it to build, then drag it into your base','construction_complete':'DRAG TO DEPLOY',

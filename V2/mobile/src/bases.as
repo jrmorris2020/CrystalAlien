@@ -268,15 +268,12 @@ function ccBaseSay(L, o)
    ccLong(L.parent.hud,dialogue("int_cc_base"));
    return true;
 }
-// a line too long for the usual second and a half and the usual two rows: it stands a row higher and stays for eight seconds, or until
-// the next one comes (hud.draw, showMessage)
+// a line too long for the usual second and a half: it stays for six seconds, or until the next one comes (hud.draw, showMessage)
 function ccLong(H, s)
 {
    var m = H.MC.messageUp;
    H.showMessage(s);
-   H.ccUp = true;
-   H.ccTill = getTimer() + 8000;
-   m._y -= 24;
+   H.ccTill = getTimer() + 6000;
    m.gotoAndStop(20);
    m.message.message = s.toUpperCase();
 }
