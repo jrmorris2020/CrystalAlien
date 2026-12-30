@@ -759,7 +759,7 @@ WORDS={'US_good_title': 'Pathfinder Scout',
  'cc_tower': 'IT HAS TO STAND NEXT TO ANOTHER TOWER OR A HEADQUARTERS',
  'cc_nest': 'TOO CLOSE TO THE FOG',
  'cc_alone': 'NO TROOPS OR BUILDINGS NEARBY',
- 'cc_base': 'PLACE YOUR NEW BASE NEAR YOUR TROOPS, ON YOUR SIDE OF THE MAP, AWAY FROM FOG.'}
+ 'cc_base': 'PLACE YOUR NEW BASE NEAR YOUR TROOPS, AWAY FROM FOG.'}
 XML={
  'deselect':'TAP WITH TWO FINGERS TO DESELECT','buildingsite_deselect':'LET GO TO BUILD, OR DROP IT IN THE BIN FOR A REFUND',
  'construction_hint':'tap the icon, wait for it to build, then drag it into your base','construction_complete':'DRAG TO DEPLOY',
