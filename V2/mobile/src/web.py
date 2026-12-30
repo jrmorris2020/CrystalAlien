@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Packs V2/mobile/CrystAlien.swf for the browser player in V2/mobile/play. Run it after build.py.
+"""Packs V2/mobile/CrystAlien.swf for the browser player in V2/mobile/play, or with --pc the desktop's pc.swf for V2/pc. Run it
+after build.py. A game file and a folder of one's own may follow: web.py [--pc] [game.swf] [folder].
 The game itself stays as it is; pictures move into sheets that Safari decodes by itself, sounds stay MP3.
   game.bin  everything but the other two sets of pictures, which load when they are switched on:
   fine.bin  the upscaled ones                         retro.bin the 16-bit ones, made here by retro.py
@@ -8,7 +9,8 @@ import zlib,struct,sys,os,io,json,collections
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
-HERE=os.path.dirname(os.path.abspath(__file__));SWF=sys.argv[1] if len(sys.argv)>1 else HERE+'/../CrystAlien.swf';OUT=sys.argv[2] if len(sys.argv)>2 else HERE+'/../play'
+HERE=os.path.dirname(os.path.abspath(__file__));ARG=[a for a in sys.argv[1:] if a!='--pc'];DESK='--pc' in sys.argv
+SWF=ARG[0] if ARG else HERE+('/pc.swf' if DESK else '/../CrystAlien.swf');OUT=ARG[1] if len(ARG)>1 else HERE+('/../../pc' if DESK else '/../play')
 d=open(SWF,'rb').read();b=zlib.decompress(d[8:]) if d[:3]==b'CWS' else d[8:]
 u16=lambda p:struct.unpack_from('<H',b,p)[0];u32=lambda p:struct.unpack_from('<I',b,p)[0]
 START=(5+4*(b[0]>>3)+7)//8+4
@@ -192,14 +194,29 @@ for fine,name in((True,'fine'),(False,'game')):
             if c==14:
                 f=b[p+2];n=u32(p+3);z=b[p+9:p+l];assert f>>4==2,'only MP3';s[str(u16(p))]=[at,len(z),[5512,11025,22050,44100][f>>2&3],n,struct.unpack_from('<h',b,p+7)[0]];parts.append(z);at+=len(z);continue
             keep.append(b[q:p+l])
-        raw=b''.join(keep);z=zlib.compress(raw,9)[2:-4];js.update(tags=[at,len(z),len(raw)],snd=s,exp=exp,rate=u16(START-4)/256,fine=extra,retro=old);parts.append(z);at+=len(z)
+        raw=b''.join(keep);z=zlib.compress(raw,9)[2:-4];js.update(tags=[at,len(z),len(raw)],snd=s,exp=exp,rate=u16(START-4)/256,size=[v//20 for v in Bits(0).rect()[1::2]],fine=extra,retro=old);parts.append(z);at+=len(z)
     else: extra=js
     r=blob(js,parts);open(f'{OUT}/{name}.bin','wb').write(r);sizes[name]=len(r);print(name,'pictures',len(ids),'%.1f million dots'%(dots/1e6),'sheets',len(sh),'%.1f MB'%(len(r)/1e6))
-# the page shows how far loading is, and phones fetch everything anew when the number in sw.js changes
+# the page shows how far loading is, and browsers fetch everything anew when a number changes: the phone's in sw.js, the desktop's
+# behind each file's name in its page
 import re,hashlib
-PLAY=HERE+'/../play'
-if os.path.realpath(OUT)==os.path.realpath(PLAY):
+PLAY=HERE+'/../play';DESKTOP=HERE+'/../../pc';same=lambda a,b:os.path.realpath(a)==os.path.realpath(b)
+def mark(f): return hashlib.sha256(open(f,'rb').read()).hexdigest()[:10]
+if same(OUT,PLAY):
     m=open(PLAY+'/main.js').read();m=re.sub(r"/\*GAME\*/\d+",f"/*GAME*/{sizes['game']}",m);m=re.sub(r"/\*FINE\*/\d+",f"/*FINE*/{sizes['fine']}",m);m=re.sub(r"/\*RETRO\*/\d+",f"/*RETRO*/{sizes['retro']}",m);open(PLAY+'/main.js','w').write(m)
     h=hashlib.sha256()
     for f in('index.html','player.js','script.js','stage.js','main.js','game.bin','fine.bin','retro.bin'): h.update(open(f'{PLAY}/{f}','rb').read())
     w=open(PLAY+'/sw.js').read();w=re.sub(r"const V='mobile-\w+'",f"const V='mobile-{h.hexdigest()[:10]}'",w);open(PLAY+'/sw.js','w').write(w)
+if same(OUT,PLAY) or same(OUT,DESKTOP):
+    # both games show the same pictures: where the files are alike, the desktop's page takes the phone's
+    page=open(DESKTOP+'/index.html').read();files=json.loads(re.search(r'/\*FILES\*/(.*?)/\*END\*/',page)[1])
+    for f in('game','fine','retro'):
+        o,t=f'{DESKTOP}/{f}.bin',f'{PLAY}/{f}.bin';twin=f!='game' and os.path.exists(t)
+        if same(OUT,DESKTOP):
+            if twin and mark(o)==mark(t): os.remove(o)
+            u=o if os.path.exists(o) else t;files[f]=[('' if u==o else '../mobile/play/')+f'{f}.bin?v={mark(u)}',os.path.getsize(u)]
+        elif files[f][0].startswith('../') and not files[f][0].endswith(mark(t)): print(f'the desktop used the {f}.bin that was here before: build it again (build.py --pc, web.py --pc)')
+    if same(OUT,DESKTOP):
+        page=re.sub(r'/\*FILES\*/.*?/\*END\*/',lambda m:'/*FILES*/'+json.dumps(files)+'/*END*/',page)
+        for f in('../mobile/play/player.js','../mobile/play/script.js','../mobile/play/stage.js','main.js'): page=re.sub(re.escape(f'src="{f}')+r'(\?v=\w+)?"',f'src="{f}?v={mark(DESKTOP+"/"+f)}"',page)
+        open(DESKTOP+'/index.html','w').write(page)
