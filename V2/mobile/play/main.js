@@ -17,7 +17,7 @@ addEventListener('resize',()=>{layout();draw()});addEventListener('orientationch
 // ---- loading ----
 async function load(url,show,fresh){const r=await fetch(url,fresh?{cache:'reload'}:{});if(!r.ok)throw Error(url+' '+r.status);const all=+r.headers.get('x-size')||SIZE[url.split('?')[0]]||0;if(!r.body||!r.body.getReader)return r.arrayBuffer();
  const g=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await g.read();if(done)break;parts.push(value);n+=value.length;if(all)show(Math.min(1,n/all))}const o=new Uint8Array(n);let p=0;for(const x of parts){o.set(x,p);p+=x.length}return o.buffer}
-const SIZE={'game.bin':/*GAME*/7161761,'fine.bin':/*FINE*/10140130,'retro.bin':/*RETRO*/1243688},bar=s=>f=>{$(s+' i').style.width=Math.round(f*100)+'%'};
+const SIZE={'game.bin':/*GAME*/7161795,'fine.bin':/*FINE*/10140130,'retro.bin':/*RETRO*/1243688},bar=s=>f=>{$(s+' i').style.width=Math.round(f*100)+'%'};
 P.sets.load=(s,show,fresh)=>load(s+'.bin?'+P.packs[s].id,show,fresh);
 (async()=>{layout();try{const b=await load('game.bin',bar('#bar'));P.boot(b);await P.sets.start(bar('#bar'));
   // the pictures the first screens need, so that nothing pops up late
