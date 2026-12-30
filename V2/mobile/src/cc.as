@@ -1,7 +1,7 @@
 // CrystAlien Conflict touch layer. Everything here is additive; original logic is called, not replaced.
 PX = 500; PY = 200; TOUCHING = false; CCLINGER = 0;
 ccMode = ""; ccCovered = false; ccAcc = 0; ccPage = "good"; ccG = {m:"none"};
-ccOX = 0; // sideways shift of the added screens, for stages of another width
+ccOX = @CCOX@; // sideways shift of the added screens, for stages of another width
 ccSpeeds = [1,1.5,2]; ccSpeedNames = ["1X","1.5X","2X"];
 ccPar = [0,150,150,360,420,600,720,900,720,720,1200,180,180,360,420,480,600,900,900,900,1200,480,480,600,300,0,300,300,600,480,0,600,600,720];
 ccUnitHomes = {BC:1,BE:1,BK:1};
@@ -261,7 +261,7 @@ function ccSplash()
    if(b.ccm){ return undefined; }
    ccSideLink("good",-20,67);
    ccSideLink("evil",532,533);
-   ccBarLink(b,"ccm","MISSIONS",-54,58,ccMissions,"r12");
+   ccBarLink(b,"ccm","MISSIONS",@LINKX@,@LINKC@,ccMissions,"r12");
    ccBarLink(b,"cco","OPTIONS",534,606,ccOptions,"l12");
 }
 // a fifth entry under each side's menu, following the slope of its panel
@@ -307,14 +307,14 @@ function ccMissions(page)
 {
    if(page == "good" || page == "evil"){ ccPage = page; }
    ccLayer("missions","cc_bg");
-   ccPanelArt(60,12,746,328);
+   ccPanelArt(@MISX@,12,@MISW@,328);
    ccEmblem(ccPage,CC.diff == 1 ? 236 : 206,36,58,0);
    ccText("c20",183,22,(ccPage == "good" ? "ASTRO MISSIONS" : "ALIEN MISSIONS") + (CC.diff == 1 ? "" : ": " + ccDiffs[CC.diff]));
    var l = ccPage == "good" ? [1,2,3,4,5,6,7,8,9,10,21,22,23,24,31,32,33] : [11,12,13,14,15,16,17,18,19,20,26,27,28,29];
    var i = 0;
    while(i < l.length)
    {
-      ccCell(l[i],84 + Math.floor(i / 6) * 236,62 + i % 6 * 43);
+      ccCell(l[i],@COLX@ + Math.floor(i / 6) * @COLW@,62 + i % 6 * 43);
       i++;
    }
    ccButton(180,347,ccPage == "good" ? "ALIEN MISSIONS" : "ASTRO MISSIONS",ccMissions,ccPage == "good" ? "evil" : "good");
@@ -329,12 +329,12 @@ function ccCell(n, x, y)
    var t = ccText("l12w",x + 20,y,open || n < 21 ? ccTitle(n) : "ACCESS CODE REQUIRED");
    t._alpha = a;
    var best = CC.best[ccKey(n,CC.diff)];
-   if(best){ ccText("r12",x + 102,y,ccTime(best),0x8A3A00); }
-   if(CC.medal[ccKey(n,CC.diff)]){ ccEmblem(ccTeam(n),x + 212,y + 7,42,CC.medal[ccKey(n,CC.diff)]); }
+   if(best){ ccText("r12",x + @CELLT@,y,ccTime(best),0x8A3A00); }
+   if(CC.medal[ccKey(n,CC.diff)]){ ccEmblem(ccTeam(n),x + @CELLM@,y + 7,42,CC.medal[ccKey(n,CC.diff)]); }
    if(!open){ return undefined; }
    var h = ccL.createEmptyMovieClip("h" + ccN,ccN++);
    h.beginFill(0,0);
-   h.moveTo(x - 6,y - 7); h.lineTo(x + 228,y - 7); h.lineTo(x + 228,y + 36); h.lineTo(x - 6,y + 36); h.lineTo(x - 6,y - 7);
+   h.moveTo(x - 6,y - 7); h.lineTo(x + @CELLW@,y - 7); h.lineTo(x + @CELLW@,y + 36); h.lineTo(x - 6,y + 36); h.lineTo(x - 6,y - 7);
    h._x = ccOX;
    h.endFill();
    h.n = n;
@@ -399,7 +399,7 @@ function ccKeysNew(H)
    // the panel is drawn larger and further right than the map
    m._xscale = 100 / @S@;
    m._yscale = 100 / @S@;
-   m._x = -46 / @S@;
+   m._x = -@HX@ / @S@;
    var a = m.attachMovie("cc_pause_" + t,"pause",1);
    a._x = 788;
    a._y = 7;

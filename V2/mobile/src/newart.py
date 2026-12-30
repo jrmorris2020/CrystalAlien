@@ -71,16 +71,17 @@ class Adder:
             o+=A.raw(1,b'')
         s.entry('building','BL_evil',s.clip(o,15),b,'building')
     def png(s,n): return np.array(Image.open(f'{s.D}/{n}.png').convert('RGBA'))
-    def controls(s):
-        """the side panel's new top, for each side, and the buttons and sliders that the scripts attach"""
+    def controls(s,pc):
+        """the side panel's new top, for each side, and the buttons and sliders that the scripts attach. The desktop keeps the
+        original's top; there the new one lies above the screen, so that both games hold the same pictures (web.py)"""
         A=s.A;good,evil=(s.shape(s.png('hud_top_'+k),'hud_top_'+k) for k in('good','evil'));n=s.AT[s.X['hud']];t,q=s.L[n];o=q[:4];fr=1
         for tt,p in A.inner(q):
             if tt==1:
-                if fr==1: o+=s.place(27,good)
+                if fr==1: o+=s.place(27,good,at=(0,-900 if pc else 0))
                 fr+=1
             if tt in(26,70):
                 P=A.parts(tt,p)
-                if P['d']==27: o+=A.raw(28,u16(27));P['c']=s.clip(s.place(1,P['c'])+s.place(2,evil)+A.raw(1,b''),1);o+=A.join(P);continue
+                if P['d']==27: o+=A.raw(28,u16(27));P['c']=s.clip(s.place(1,P['c'])+s.place(2,evil,at=(0,-900 if pc else 0))+A.raw(1,b''),1);o+=A.join(P);continue
             o+=A.raw(tt,p)
         assert fr==3;s.L[n]=(39,o);names=['pause_good','pause_evil','clear_good','clear_evil','lit','groove','fill','knob','bin_good','bin_evil','key','army_good','army_evil']+[k+t for k in('prev','wand','swap','next') for t in('_good','_evil')]
         ids=[s.clip(s.place(1,s.shape(s.png('hud_'+k),'hud_'+k))+A.raw(1,b''),1) for k in names];names+=['trap','trap_shut'];ids+=[s.clip(s.place(1,s.shape(s.png('hud_'+k),'hud_'+k),at=c)+A.raw(1,b''),1) for k,c in(('trap',(-36,-20)),('trap_shut',(-42,-26)))];s.names=['cc_'+k for k in names];s.tags.append((56,u16(len(ids))+b''.join(u16(i)+k.encode()+b'\0' for i,k in zip(ids,s.names))))
@@ -88,9 +89,9 @@ class Adder:
         """the new definitions go in front of the first clip that uses them"""
         first=min(s.AT[s.X[k]] for k in('unit','building','mugshots','hud'));A=s.A;opt=[A.parts(tt,p)['c'] for tt,p in A.inner(s.L[s.AT[s.X['mugshots']]][1]) if tt in(26,70) and A.parts(tt,p)['n']==b'option\0'][0];first=min(first,s.AT[opt])
         s.L[first:first]=s.tags;assert s.n<65000;print('new pictures:',sum(t==36 for t,_ in s.tags),'larger ones',len(s.fine));return s.fine
-def add(A,L,folder):
+def add(A,L,folder,pc=False):
     a=Adder(A,L,folder)
     a.unit('US_good','scout',('_straight','_left','_right'));a.unit('US_evil','skitter',('_straight','_left','_right'));a.unit('UR_evil','ravager',('',))
     a.driller()
     for l in('US_good','US_evil','UR_evil','BL_evil'): a.icon(l)
-    a.controls();return a.finish(),a.names
+    a.controls(pc);return a.finish(),a.names
