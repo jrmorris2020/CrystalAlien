@@ -775,7 +775,7 @@ CLASSIC={'deselect':'RIGHT CLICK TO DESELECT','deselect_b':'RIGHT CLICK TO DESEL
  'level1_ind6':'to deselect the miner, right click','level11_ind3':'click here to move the drone','level13_ind5':'click here to move the extracter'}
 # lines of our own, for both
 LINES={'cc_sell':'TAP A BUILDING TO SELL IT','cc_repair':'TAP A BUILDING TO REPAIR IT','cc_army':'TAP TWICE FOR THE WHOLE MAP, HOLD FOR TROOPS ON FOOT',
- 'cc_superweapon':'TAP THE TARGET','cc_strike':'ENEMY SUPERWEAPON INCOMING!','cc_far':'TOO FAR FROM YOUR BASE','cc_foe':'TOO CLOSE TO THE ENEMY','cc_room':'NO ROOM HERE',
+ 'cc_superweapon':'TAP THE TARGET','cc_strike':'ENEMY SUPERWEAPON INCOMING!','cc_strike_own':'SUPERWEAPON LAUNCHED. IMPACT IN 5 SECONDS','cc_far':'TOO FAR FROM YOUR BASE','cc_foe':'TOO CLOSE TO THE ENEMY','cc_room':'NO ROOM HERE',
  'cc_late':'TOO LATE TO CANCEL, OVER 75% DONE','cc_bin':'FINISHED. DRAG IT INTO THE BIN FOR A REFUND','cc_stop':'TIME STOPPED: DRAG ANYTHING ONTO THE MAP, FREE',
  'cc_free':'LET GO TO PUT IT DOWN, OR DROP IT IN THE BIN','cc_go':'TIME RUNS AGAIN','cc_pad':'IT NEEDS ITS LANDING PAD FIRST',
  'cc_side_good':'YOU NOW LEAD THE ASTRONAUTS','cc_side_evil':'YOU NOW LEAD THE ALIENS','code_cheatDebug':'DEBUG MODE ON','cc_crystals':'IT HAS TO STAND ON CRYSTALS'}
