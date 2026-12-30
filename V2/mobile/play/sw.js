@@ -1,6 +1,6 @@
 // Keeps the game on the phone, so that it starts without a connection. src/web.py writes a new number into V with every build,
 // which makes phones fetch the new files.
-const V='mobile-d903031922',CORE=['./','index.html','player.js','script.js','stage.js','sets.js','net.js','link.js','twin.js','roll.js','main.js','game.bin','retro.bin','manifest.webmanifest','icon-180.png','../../site/bg.jpg','../../site/tap.png','../../site/turn.png'];
+const V='mobile-ed3136bf94',CORE=['./','index.html','player.js','script.js','stage.js','sets.js','net.js','link.js','twin.js','roll.js','main.js','game.bin','retro.bin','manifest.webmanifest','icon-180.png','../../site/bg.jpg','../../site/tap.png','../../site/turn.png'];
 const old=async()=>(await caches.keys()).filter(k=>k.startsWith('mobile-')&&k!==V),any={ignoreSearch:true};
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(V),get=l=>c.addAll(l.map(u=>new Request(u,{cache:'reload'})));await get(CORE);
  // the upscaled pictures are large: a new version brings them along only when this phone had them before
