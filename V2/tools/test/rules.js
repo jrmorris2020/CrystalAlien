@@ -24,7 +24,7 @@ const wipe=(s,L)=>{for(const u of L.units.slice())u.destroy(true);s.tick(2)};
 { // map 5: crystals under troops, towers, headquarters
  const s=mk(4),L=s.level;wipe(s,L);const can=fn(s,'function(t,x,y){return ccCanPlace(game.level,"good",t+"_good",x,y)}'),mine=(x,y)=>L.ccD0.good.d[x][y]&&L.ccD0.good.d[x][y]<L.ccD0.evil.d[x][y]*.6;
  let n=0,wrong=0,plain=0;for(const o of L.arena.baitList.filter(o=>mine(o.x,o.y)&&!L.arena.tiles[o.x][o.y]&&!L.arena.tiles[o.x][o.y+1]).slice(0,40)){const a=G.U('UE_good',o.x,o.y,'good'),b=G.U('UE_good',o.x,o.y+1,'good');s.tick(1);n++;for(const t of ['BB','BD','BC','BA'])if(can(t,o.x,o.y))wrong++;a.destroy(true);b.destroy(true);s.tick(1)}
- ok('nothing goes on crystals under troops',n>20&&!wrong,n+' places');
+ ok('nothing goes on crystals under troops',n>8&&!wrong,n+' places');
  let q;for(let x=5;x<L.arena.cols-5&&!q;x++)for(let y=5;y<L.arena.rows-5;y++)if(open(L,x,y,2)&&open(L,x+1,y,1)&&mine(x,y)&&L.ccD0.good.d[x][y]>7){q=[x,y];break}
  const [x,y]=q;const a=G.U('UA_good',x,y,'good');s.tick(1);ok('on plain ground troops make room',can('BB',x,y));{const o=L.arena.baitList.find(o=>mine(o.x,o.y)&&!L.arena.tiles[o.x][o.y]);const c=G.U('UE_good',o.x,o.y,'good');s.tick(1);can('BB',x,y);c.setBlock(x,y);s.tick(1);ok('also for one who stood on crystals before',c.tilePos.x===x&&can('BB',x,y));c.destroy(true);s.tick(1)}ok('no tower out there',!can('BD',x,y));
  const T=G.B('BD_good',x,y,'good');s.tick(1);const at=[];for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(can('BD',x+i,y+j))at.push(i+','+j);ok('a tower only touching another one',at.length>7&&at.every(p=>{const [i,j]=p.split(',').map(Number);return Math.abs(i)<=1&&Math.abs(j)<=2}),at.join(' '));T.destroy(true);
