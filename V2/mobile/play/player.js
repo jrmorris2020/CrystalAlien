@@ -57,7 +57,7 @@ function fillPack(l,js,buf,base){if(l.id!==js.id)throw Error('pictures of anothe
 function shed(set){let n=0;for(const s of packs[set])if(s.used){s.used=false;n++}else if(s.img!==gone){if(s.url)URL.revokeObjectURL(s.url);s.url=null;s.img=gone;s.ok=true}return !n}
 function recall(set){for(const s of packs[set])if(s.img===gone){s.img=null;s.ok=false}}
 const blit=(C,p,u,v,w,h,x,y,W,H)=>C.drawImage(p.s.img,p.x+u,p.y+v,w,h,x,y,W,H); // a piece of a picture
-function readPack(buf){const v=new DataView(buf),n=v.getUint32(4,true);if(v.getUint32(0,true)!==0x31434143)throw Error('not a game pack');const js=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n)));if(js.rules)P.rules=js.rules;return [js,8+n]}
+function readPack(buf){const v=new DataView(buf),n=v.getUint32(4,true);if(v.getUint32(0,true)!==0x31434143)throw Error('not a game pack');const js=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n)));if(js.rules)P.rules=js.rules;P.made=js.made||0;return [js,8+n]}
 
 // ---- shapes ----
 const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];

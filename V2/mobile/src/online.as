@@ -4,7 +4,7 @@
 // ccRollStart(cfg). It ends in ccOnDebrief, by itself or through ccRollEnd(why).
 // here: the other player is there and has the same rules. me, you: who has pressed READY for the settings number n. go: when the
 // count-down ends. match: one is being played. The settings are the next match's; side is this player's own
-ccOn = {ask:true,st:"",host:false,code:"",here:false,said:false,n:0,me:false,you:false,go:0,s:0,t:0,bye:0,since:0,why:"",match:false,map:0,side:"good",sup:true,seed:0,played:0};
+ccOn = {ask:true,st:"",host:false,code:"",here:false,said:false,late:false,n:0,me:false,you:false,go:0,s:0,t:0,bye:0,since:0,why:"",match:false,map:0,side:"good",sup:true,seed:0,played:0};
 ccOnT = new Object(); // the texts and buttons that change
 ccOnB = new Array();  // what shows the host's choice: buttons for the host, texts for the guest
 ccOnKinds = ["side","map","sup"];
@@ -31,7 +31,7 @@ function ccOnWonLost()
 function ccOnReset()
 {
    var o = ccOn;
-   o.here = false; o.said = false; o.me = false; o.you = false; o.match = false;
+   o.here = false; o.said = false; o.me = false; o.you = false; o.match = false; o.late = false;
    o.go = 0; o.bye = 0; o.why = ""; o.st = "";
    ccNet("close");
 }
@@ -49,16 +49,17 @@ function ccOnScreen()
    ccText("c14",233,288,ccOnWonLost());
    ccButton(336,347,"BACK",ccSkScreen);
 }
-function ccOnHost()
+function ccOnHost(c)
 {
    var o = ccOn;
    ccOnReset();
    o.host = true;
-   o.code = "";
+   // back from fetching the newest version, under the same code
+   o.code = c.length == 6 ? c : "";
    o.map = ccSk.map;
    o.side = ccSk.side;
    o.sup = ccSk.sup;
-   ccNet("host");
+   ccNet("host",o.code);
    ccOnRoom();
 }
 // ---- the room: the host waits here with the code, and once both are there they agree on the match ----
@@ -146,8 +147,8 @@ function ccOnShow()
    }
    if(ccScreen == "onroom" && !o.here)
    {
-      T.code.message = o.st == "waiting" ? o.code.substr(0,3) + " " + o.code.substr(3) : "--- ---";
-      T.line.message = o.st == "waiting" ? o.why.length ? ccOnWhy(o.why) : "WAITING FOR THE OTHER PLAYER" : "CONNECTING";
+      T.code.message = o.st == "waiting" || o.late ? o.code.substr(0,3) + " " + o.code.substr(3) : "--- ---";
+      T.line.message = o.st == "waiting" || o.late ? o.why.length ? ccOnWhy(o.why) : "WAITING FOR THE OTHER PLAYER" : "CONNECTING";
    }
    if(ccScreen == "onroom" && o.here)
    {
@@ -253,7 +254,8 @@ function ccOnWhy(d)
    if(d == "offline"){ return "NO INTERNET CONNECTION"; }
    if(d == "services"){ return "THE ONLINE SERVICE DOES NOT ANSWER. TRY AGAIN IN A MINUTE"; }
    if(d == "left"){ return "THE OTHER PLAYER HAS LEFT"; }
-   if(d == "rules"){ return "BOTH PLAYERS NEED THE SAME VERSION. RELOAD THE PAGE"; }
+   if(d == "rules"){ return "THERE IS A NEWER VERSION OF THE GAME. THE OTHER PLAYER HAS IT ALREADY"; }
+   if(d == "late"){ return "THE OTHER PLAYER IS UPDATING"; }
    if(d == "apart"){ return "THE TWO GAMES NO LONGER MATCHED"; }
    if(d == "gave"){ return "YOU HAVE SURRENDERED"; }
    if(d == "beat"){ return "THE OTHER PLAYER HAS SURRENDERED"; }
@@ -267,10 +269,37 @@ function ccOnFail(d)
    ccPanelArt(133,12,600,328);
    ccText("c20",183,24,"ONLINE MATCH");
    while(i < a.length){ ccText("c14",233,(a.length > 1 ? 146 : 160) + i * 26,a[i]); i++; }
-   ccButton(238,347,d == "rules" ? "RELOAD" : "TRY AGAIN",d == "rules" ? ccOnReload : ccOn.host ? ccOnHost : ccOnJoin);
+   ccButton(238,347,d == "rules" ? "UPDATE" : "TRY AGAIN",d == "rules" ? ccOnReload : ccOn.host ? ccOnHost : ccOnJoin);
    ccButton(434,347,"BACK",ccOnScreen);
 }
-function ccOnReload(){ ccNet("close"); ccNet("reload"); }
+// the page fetches the newest version and comes back under the same code by itself
+function ccOnReload()
+{
+   var c = (ccOn.host ? "h" : "") + ccOn.code;
+   ccOnReset();
+   ccLayer("onnew","cc_bg");
+   ccPanelArt(133,12,600,328);
+   ccText("c20",183,24,"ONLINE MATCH");
+   ccText("c14",233,146,"LOADING THE NEWEST VERSION");
+   ccText("c14",233,172,"THEN " + (ccPC ? "CLICK" : "TAP") + " TO START, AND YOU ARE BACK HERE");
+   ccNet("reload",c);
+}
+// the other player has an older version and fetches this one: wait for it under the same code
+function ccOnLate()
+{
+   var o = ccOn;
+   ccOnReset();
+   if(o.host)
+   {
+      ccNet("host",o.code);
+      o.why = "late";
+      ccOnRoom();
+      return undefined;
+   }
+   ccOnDial(1);
+   o.why = "late";
+   ccOnShow();
+}
 // ---- what comes from the page ----
 function ccOnCmd(c, a, b)
 {
@@ -293,10 +322,11 @@ function ccOnState(s, d)
    if(s == "open" && !o.said)
    {
       o.said = true;
-      ccNet("send",{k:"hello",rules:ccNet("rules")});
+      ccNet("send",{k:"hello",rules:ccNet("rules"),made:ccNet("made")});
    }
    if(s == "closed")
    {
+      if(o.late && d.length){ ccOnLate(); return undefined; }
       o.here = false;
       o.go = 0;
       // closed by this player, or during a match, which sees to it itself
@@ -327,7 +357,11 @@ function ccOnMsg(m)
       {
          // the other one has to hear of it too before the line is cut
          o.bye = getTimer() + 2000;
-         ccOnFail("rules");
+         var d = Number(m.made) - ccNet("made");
+         if(d > 0 || !(d < 0) && String(m.rules) > String(ccNet("rules"))){ ccOnFail("rules"); return undefined; }
+         o.late = true;
+         o.why = "late";
+         ccOnShow();
          return undefined;
       }
       o.here = true;
@@ -404,11 +438,13 @@ function ccOnFrame()
       o.ask = false;
       var c = ccOnCan() ? ccNet("wanted") : "";
       if(c.length == 6){ ccOnJoin(c); }
+      if(c.length == 7){ ccOnHost(c.substr(1)); }
    }
    if(o.bye && t > o.bye)
    {
       o.bye = 0;
-      ccNet("close");
+      if(o.late){ ccOnLate(); }
+      else { ccNet("close"); }
    }
    if(o.go)
    {

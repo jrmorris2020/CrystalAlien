@@ -55,7 +55,7 @@ P.net.via               // 'direct' | 'relay' | ''
 - The host chooses map, sides and superweapon as on the skirmish screen. The guest sees them and can ask for the other side. Both press READY, and again after every change.
 - `ccRollStart(cfg)` begins a match on both devices: `cfg = {map, side (this device's), sup, seed, host (1 or 0)}`. It ends by itself, or with `ccRollEnd(why)`: `gave`, `beat` (the other one gave up), `left`, `lost`, `apart` (the twins differ and could not be healed). `ccOnDebrief` shows the result; the last two count for nobody.
 - Speed is normal, cheats are off, nothing pauses the match.
-- Both need the same rules: `P.rules`, a mark that `web.py` makes from the sources, travels with the first message. Otherwise both are told to reload.
+- Both need the same rules: `P.rules`, a mark that `web.py` makes from the sources, travels with the first message, and with it `P.made`, when they were finished. Where the marks differ, the older game offers UPDATE: the page waits until its new version is there (`renew` in `link.js`), starts again and comes back under the same code, as host (`#h123456`) or as guest (`#123456`). The newer game waits for it there.
 
 ## Services in between
 Two pages in browsers cannot find each other without help. Free public ones are used, one after the other until one answers; what passes through them is encrypted with a key made from the code.

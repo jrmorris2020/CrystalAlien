@@ -82,7 +82,7 @@ If it falls, all of that stops until the next one stands; troops above the old l
 
 ## Against another person
 In the browser, on the phone and on the desktop: SKIRMISH, then ONLINE. One player taps HOST and passes on a code of six digits or a link, the other taps JOIN and types it in. The host chooses the map, the side and whether there is a superweapon; both tap READY.
-- **Any pair will do:** phone and phone, phone and desktop, desktop and desktop. Both need the same version of the game; when they differ, both are told to reload. A link opened on the other kind of device leads to the version made for it.
+- **Any pair will do:** phone and phone, phone and desktop, desktop and desktop. Both need the same version of the game; when they differ, the older one offers to update and comes back into the same room by itself. A link opened on the other kind of device leads to the version made for it.
 - **It is a skirmish like any other,** by the same rules, without a computer player. Nobody can pause it; the menu opens over it. A match counts as won when the other side's last headquarters falls, when the other player surrenders or closes the game. Won and lost matches are counted apart from those against the computer.
 - **When the line goes** both see it and the match waits. If it does not come back within a minute, the match ends without a result. A phone that is put away for a moment is waited for in the same way; a desktop's window out of sight plays on.
 - **The line** goes straight from one device to the other where that is possible, otherwise by way of free public services, encrypted. There is no server of our own and no account.

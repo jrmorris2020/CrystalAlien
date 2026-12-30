@@ -6,7 +6,10 @@ const fs=require('fs'),mk=require('./broker'),open=require('./players'),DESK=pro
 if(SH)fs.mkdirSync(SH,{recursive:true});let bad=0,pics=0;const say=(ok,...t)=>{if(!ok)bad++;console.log(ok?'ok  ':'BAD ',...t);return ok};
 (async()=>{const B=await mk(),H=await open({page:'/index.html',pack:PACK,desk:DESK,context:{viewport:{width:WIDE||866,height:400},hasTouch:true,isMobile:false,permissions:[]}}),w=H.wait,made=[];
  const shot=async(p,n)=>{if(SH){pics++;await p.shot(SH+'/'+String(pics).padStart(2,'0')+'-'+n)}};
- const start=async(kind,query='',more={},desk=false)=>{const p=await H.open(kind,query,desk&&!!DESK);await p.ev((u,more)=>{Object.assign(Player.net.test,{brokers:[u],stun:[]},more);window.E=[];const f=Player.fail;Player.fail=(w,e)=>{E.push(w+': '+(e&&e.stack||e));return f(w,e)}},B.url,more);
+ const start=async(kind,query='',more={},desk=false)=>{const p=await H.open(kind,query,desk&&!!DESK);await ready(p,query,more,desk);made.push(p);return p};
+ // after a reload by the game itself
+ const again=async(p,desk=false)=>{for(const t=Date.now();Date.now()-t<60000;){try{if(await p.ev(()=>typeof E==='undefined'&&document.querySelector('#cover').className==='ready'))break}catch(e){}await w(100)}await ready(p,'x',{},desk)};
+ const ready=async(p,query,more,desk)=>{await p.ev((u,more)=>{Object.assign(Player.net.test,{brokers:[u],stun:[]},more);window.E=[];const f=Player.fail;Player.fail=(w,e)=>{E.push(w+': '+(e&&e.stack||e));return f(w,e)}},B.url,more);
   if(!await p.until(()=>document.querySelector('#cover').className==='ready',60000))throw Error('the game did not load');await p.ev(()=>{document.querySelector('#cover').click()});
   await p.ev(W=>{const r=Player.root;window.cfg=[];
    // the desktop's narrower stage, until there is a desktop build to try
@@ -22,7 +25,7 @@ if(SH)fs.mkdirSync(SH,{recursive:true});let bad=0,pics=0;const say=(ok,...t)=>{i
    if(!at){say(false,'no button '+s+' in: '+await p.words());return false}
    if(p.page){await(desk&&DESK?p.page.mouse.click(at[0],at[1]):p.page.touchscreen.tap(at[0],at[1]))}else{await p.ev((x,y)=>{Player.pointer('move',x,y);Player.pointer('down',x,y)},at[2],at[3]);await w(90);await p.ev((x,y)=>Player.pointer('up',x,y),at[2],at[3])}await w(220);return true};
   p.show=f=>p.ev(f=>{(0,eval)('('+f+')')(Player.root);Player.flush();Player.dirty=true},String(f));
-  p.sk=async side=>{await p.ev(s=>{Player.root.ccSkScreen(s);Player.flush();Player.dirty=true},side||'good');await w(150)};made.push(p);return p};
+  p.sk=async side=>{await p.ev(s=>{Player.root.ccSkScreen(s);Player.flush();Player.dirty=true},side||'good');await w(150)}};
  const host=async(p,side)=>{await p.sk(side);await p.tap('ONLINE');await p.tap('HOST');await p.has('WAITING FOR THE OTHER PLAYER');return (await p.net()).code},
   type=async(p,c)=>{for(const d of c)await p.tap(d)},join=async(p,c)=>{await p.sk();await p.tap('ONLINE');await p.tap('JOIN');await type(p,c);await p.tap('JOIN')},
   both=async()=>{const a=await start(E1),b=await start(E2),c=await host(a);await join(b,c);say(await a.has('OTHER PLAYER | ')&&await b.has('OTHER PLAYER | '),'both are in the room');return [a,b,c]},
@@ -52,7 +55,11 @@ if(SH)fs.mkdirSync(SH,{recursive:true});let bad=0,pics=0;const say=(ok,...t)=>{i
   // the guest leaves: the host waits on, and the next one can come in
   await b.tap('BACK');say(await a.has('THE OTHER PLAYER HAS LEFT')&&await a.has(c.slice(0,3)+' '+c.slice(3)),'the guest leaves: the host waits on under the same code');await shot(a,'waits-on');await d.tap('JOIN');say(await d.has('OTHER PLAYER | ')&&await a.has('OTHER PLAYER | '),'and the third one gets in');
   await a.tap('READY');await d.tap('READY');await d.until(()=>Player.root.ccOn.go>0,3000);await a.tap('BACK');say(await d.has('THE OTHER PLAYER HAS LEFT'),'the host leaves during the count-down: the guest is told');await shot(d,'host-left');say((await d.ev(()=>cfg.length))===0,'and no match starts');await end(a,b,d)},
- async()=>{const a=await start(E1),b=await start(E2);await b.ev(()=>{Player.rules='another'});const c=await host(a);await join(b,c);say(await a.has('BOTH PLAYERS NEED THE SAME VERSION')&&await b.has('BOTH PLAYERS NEED THE SAME VERSION'),'other rules: both are told');await shot(a,'versions');say(await a.until(()=>Player.net.state==='closed',5000)&&await b.until(()=>Player.net.state==='closed',5000),'and the line is cut');say((await a.words()).includes('RELOAD'),'with a button to reload');await end(a,b)},
+ async()=>{ // two versions: the older one fetches the newer one and both find each other again under the same code
+  for(const older of ['guest','host']){const a=await start(E1),b=await start(E2,'',{},true),[old,neu]=older==='host'?[a,b]:[b,a];await old.ev(()=>{Player.rules='another';Player.made=1});const c=await host(a),C=c.slice(0,3)+' '+c.slice(3);await join(b,c);
+   say(await old.has('THERE IS A NEWER VERSION OF THE GAME')&&await neu.has('THE OTHER PLAYER IS UPDATING'),'the '+older+' has an older version: both are told');await shot(old,'older-'+older);await shot(neu,'newer-'+older);await w(2600);
+   say((await neu.net()).state===(neu===a?'waiting':'joining')&&(await neu.words()).includes(C)&&(await old.net()).state==='closed','the newer one waits under the same code');
+   if(old.page){await old.tap('UPDATE');await again(old,old===b);say(await a.has('OTHER PLAYER | ',20000)&&await b.has('OTHER PLAYER | ',9000)&&(await a.net()).code===c,'the older one comes back by itself: both are in the room');say(await a.ev(()=>Player.root.ccOn.host)&&!await b.ev(()=>Player.root.ccOn.host)&&!/#/.test(await old.ev(()=>location.href)),'each in its old part')}await end(a,b)}},
  async()=>{const a=await start(E1);await a.ev(()=>{Player.net.test.brokers=['ws://127.0.0.1:9/mqtt']});await a.sk();await a.tap('ONLINE');await a.tap('HOST');say(await a.has('THE ONLINE SERVICE DOES NOT ANSWER',16000),'no service');await shot(a,'no-service');await a.ev(u=>{Player.net.test.brokers=[u]},B.url);await a.tap('TRY AGAIN');say(await a.has('WAITING FOR THE OTHER PLAYER'),'tried again');
   if(a.offline){await a.tap('BACK');await a.offline(true);await a.tap('HOST');say(await a.has('NO INTERNET CONNECTION'),'no internet');await a.offline(false)}await end(a)},
  async()=>{ // by a link: first nobody is there, then the host comes back to its page

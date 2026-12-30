@@ -77,7 +77,7 @@ for n,name in((2,'retro'),(1,'fine'),(0,'game')):
             if c==14:
                 f=b[p+2];k=u32(p+3);z=b[p+9:p+l];assert f>>4==2,'only MP3';s[str(u16(p))]=[at,len(z),[5512,11025,22050,44100][f>>2&3],k,struct.unpack_from('<h',b,p+7)[0]];parts.append(z);at+=len(z);continue
             keep.append(b[q:p+l])
-        raw=b''.join(keep);z=zlib.compress(raw,9)[2:-4];js.update(tags=[at,len(z),len(raw)],snd=s,exp=exp,rate=u16(START-4)/256,size=size,rules=target.rules(),**more);parts.append(z);at+=len(z)
+        raw=b''.join(keep);z=zlib.compress(raw,9)[2:-4];js.update(tags=[at,len(z),len(raw)],snd=s,exp=exp,rate=u16(START-4)/256,size=size,rules=target.rules(),made=target.made(),**more);parts.append(z);at+=len(z)
     else: js['id']=hashlib.sha256(json.dumps(js).encode()+b''.join(parts)).hexdigest()[:10];more[name]=js
     r=blob(js,parts);open(f'{OUT}/{name}.bin','wb').write(r);sizes[name]=len(r);print(name,'pictures',len(ids),'%.1f million dots'%(dots/1e6),'sheets',len(sh),'%.1f MB'%(len(r)/1e6))
 # the page shows how far loading is, and browsers fetch everything anew when a number changes: the phone's in sw.js, the desktop's
