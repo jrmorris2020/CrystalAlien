@@ -75,7 +75,7 @@ def run(S,D,cc,T=PHONE):
    this.posX = 0;
 '''%(T.VX,T.VW,T.VW))
     r('_12','this.maxOnScreen = 6;',f'this.maxOnScreen = {T.ICONS};')
-    r('_15','this.health -= weapon.dmg;','this.health -= ccDmg(this,weapon.dmg);')
+    r('_15','this.health -= weapon.dmg;','this.health -= ccDmg(this,ccArmDmg(this,weapon));')
     # 12 a new headquarters says where it may stand
     r('_12','         else\n         {\n            this.parent.parent.sfx.play("INT_constructioncomplete_building");\n         }\n','         else\n         {\n            this.parent.parent.sfx.play("INT_constructioncomplete_building");\n            ccBaseSay(this.parent,item);\n         }\n')
     # 24 an ordinary message takes the place of a long one (ccLong)
@@ -83,7 +83,7 @@ def run(S,D,cc,T=PHONE):
     # 15 a building put down in plain view leaves the view where it is; the original jumped there every time. In a match between two people
     # it appears a moment after the tap, and by then the player may be looking elsewhere: there the view never jumps
     r('_15','      this.parent.camera.focus = this;\n','      var ax = this.posX + this.parent.arena.MC._x;\n      var ay = this.posY / 2 + this.parent.arena.MC._y;\n      if(!(this.parent.count > 5 && (ccMir || ax > 90 && ax < this.parent.arena.viewWidth - 90 && ay > 50 && ay < this.parent.arena.viewHeight - 20)))\n      {\n         this.parent.camera.focus = this;\n      }\n')
-    r('_19','this.health -= weapon.dmg;','this.health -= ccDmg(this,weapon.dmg);')
+    r('_19','this.health -= weapon.dmg;','this.health -= ccDmg(this,ccArmDmg(this,weapon));')
     # 12 construction: tap instead of hover, queue, drag to place, swipe to scroll
     r('_12','   this.doPrereq = false;\n   this.mask','   this.qB = new Array();\n   this.qU = new Array();\n   this.doPrereq = false;\n   this.mask')
     r('_12','      this.construct(this.constructingBuilding);\n','''      if(!this.constructingBuilding && !this.buildingSite)
@@ -383,9 +383,9 @@ def run(S,D,cc,T=PHONE):
     debug(F,r,cut)
     soft(F,r,T)
     two(F,r)
-    own={n:open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','tech.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','twin.as','debug.as','roll.as','online.as')+('pc/hands.as',)*T.PC}
+    own={n:open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','arms.as','tech.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','twin.as','debug.as','roll.as','online.as')+('pc/hands.as',)*T.PC}
     # phone and desktop play the same match: nothing in the rules may ask which of the two it is
-    for n,t in list(own.items())[1:12]+[(n,F[n]) for n in ('_5','_6','_7','_12','_13','_14','_15','_16','_17','_18','_19','_22')]: assert 'ccPC' not in t,f'{n} asks for ccPC'
+    for n,t in list(own.items())[1:13]+[(n,F[n]) for n in ('_5','_6','_7','_12','_13','_14','_15','_16','_17','_18','_19','_22')]: assert 'ccPC' not in t,f'{n} asks for ccPC'
     F['_28']=''.join(own.values())+open(cc).read()+F['_28']
     for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(s if n=='_26' else T.tok(s))   # 26 holds the maps, and those letters mean something else
 def fingers(r,cut,here):
@@ -566,6 +566,7 @@ def core(F,r):
     r('_19','- random(20);','- ccRnd(20);')
     r('_22','this.buildings[random(this.buildings.length)]','this.buildings[ccRnd(this.buildings.length)]')
     r('_22','this.blink = 10 + random(4);','this.blink = 10 + ccRnd(4);')
+    r('_22','fireWeapon(this,this.stats.weapon,','fireWeapon(this,ccArmGun(this,target),')
     r('_22','+ random(this.stats.maxWeaponCharge);','+ ccRnd(this.stats.maxWeaponCharge);')
     # ids and owners
     r('_19','   this.stats = new UnitStats(this);\n','   this.ccId = ++this.parent.ccIds;\n   this.parent.ccAll[this.ccId] = this;\n   this.ccC = this.parent.ccB[this.team].yard ? true : false;\n   this.stats = new UnitStats(this);\n')
@@ -578,10 +579,10 @@ def core(F,r):
     # commanded units wait for orders instead of wandering
     r('_16','   this.handle = function()\n   {\n','   this.handle = function()\n   {\n      if(this.parent.ccC)\n      {\n         return undefined;\n      }\n')
     r('_22','         if(target && this.hal && !(target.isBuilding && target.stats.weapon))','         if(target && this.hal && !this.ccC && !(target.isBuilding && target.stats.weapon))')
-    r('_22','               if(_loc3_.stats.threat >= _loc4_)\n','               var _loc7_ = this.ccC ? cbThreat(this,_loc3_) : _loc3_.stats.threat;\n               if(_loc7_ >= _loc4_)\n')
+    r('_22','               if(_loc3_.stats.threat >= _loc4_)\n','               var _loc7_ = this.ccC ? cbThreat(this,_loc3_) : ccArmThreat(this,_loc3_);\n               if(_loc7_ >= _loc4_)\n')
     r('_22','                  if(!(this.friend && !_loc3_.stats.weapon))','                  if(!(this.friend && !this.ccC && !_loc3_.stats.weapon))')
     r('_22','                        target = _loc3_;\n                        _loc4_ = target.stats.threat;\n','                        target = _loc3_;\n                        _loc4_ = _loc7_;\n')
-    r('_22','                     if(_loc2_.stats.threat >= _loc4_)\n','                     var _loc8_ = this.ccC ? cbThreat(this,_loc2_) : _loc2_.stats.threat;\n                     if(_loc8_ >= _loc4_)\n')
+    r('_22','                     if(_loc2_.stats.threat >= _loc4_)\n','                     var _loc8_ = this.ccC ? cbThreat(this,_loc2_) : ccArmThreat(this,_loc2_);\n                     if(_loc8_ >= _loc4_)\n')
     r('_22','                           target = _loc2_;\n                           _loc4_ = target.stats.threat;\n','                           target = _loc2_;\n                           _loc4_ = _loc8_;\n')
     r('_19','         this.parent.ccAlert(this);\n','         this.parent.ccAlert(this);\n         this.ccHurtT = this.parent.count;\n         cbFelt(this,weapon.shooter);\n')
     r('_15','         this.parent.ccAlert(this);\n','         this.parent.ccAlert(this);\n         cbFelt(this,weapon.shooter);\n')

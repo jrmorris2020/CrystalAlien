@@ -7,12 +7,13 @@ ccXU = {
    // the scout: first unit on the field, fast and frail
    US:{max:2,threat:3,spread:4,maxHealth:75,size:24,vibrate:5,speed:10,weapon:"laser",maxWeaponCharge:30,weaponRange:200,cost:300,repairable:false,obstruct:false,carriable:true},
    // the Reaper and its twin: lasers instead of rockets and no passenger, so its job is soldiers
-   UR:{max:3,threat:7,spread:3,maxHealth:500,size:70,vibrate:20,speed:5,weapon:"laser",maxWeaponCharge:8,weaponRange:250,cost:900,repairable:true,obstruct:true,carrier:false},
+   UR:{max:5,threat:7,spread:3,maxHealth:500,size:70,vibrate:20,speed:5,weapon:"laser",maxWeaponCharge:8,weaponRange:250,cost:900,repairable:true,obstruct:true,carrier:false},
    // the Switch Fighter: cheaper, and it stays in the air while it fights
    UP:{max:2,cost:1200},
-   // the ClawTank: a middleweight instead of the answer to everything. As slow as in the missions: with speed 7 the winner of the
-   // first fight stood in the other base before anything new could come out of the factory there
-   UF:{maxHealth:625},
+   // the ClawTank: a goliath of the late game. It needs a Technology Centre, and only soldiers bring it down cheaply (arms.as)
+   UF:{max:3,maxHealth:1800,maxWeaponCharge:3,cost:2400},
+   // soldiers: enough of them to stop an attack of machines
+   UA:{max:7},
    // the Trike and the Explorer: worth their money now
    UE:{cost:450,speed:8},
    UC:{speed:6},
@@ -34,9 +35,9 @@ ccXB = {
 };
 // where they come from, and what has to stand before they can be ordered
 ccXHome = {US:"BC",UR:"BE",UP:"BF",UH:"BF"};
-ccXNeed = {US:["BC"],UR:["BE"],BL:["BA","BE","BF","BG"],UP:["BF","BG"],UG:["BF"],UH:["BF"]};
+ccXNeed = {US:["BC"],UR:["BE"],BL:["BA","BE","BF","BG"],UF:["BE","BF","BG"],UP:["BF","BG"],UG:["BF"],UH:["BF"]};
 // how many more of them a side may have once that building stands
-ccXMore = {UG:["BG",2],UF:["BG",2],UR:["BG",1],UA:["BG",3]};
+ccXMore = {UG:["BG",2],UR:["BG",1],UA:["BG",3]};
 // a driller earns by the crystals under its six tiles; this many at least. And it may not narrow a road: this many tiles of
 // open ground across it, itself included
 ccXOres = 2;

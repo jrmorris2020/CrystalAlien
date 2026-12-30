@@ -26,44 +26,44 @@ cbPlans = [
 // thing, so they keep the money together for what comes before them
 cbPlansX = [
    // long roads: ClawTanks, or Reapers that lead to them, crystals, ClawTanks, wings
-   ["BB1","UF3","BC1","UD3","BE1","US2","UR3","BF1","BG1","BL1","UF5","UF7","UC1","UR2","UG2","--","UD4","UA2","UE1","UA5","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BC3","BB4","UP2","UC2","BH1","BD4","BL2"],
-   ["BB1","UF4","BC1","UD3","BE1","US2","UF5","BF1","BG1","BL1","UF7","UC1","UG2","--","UD4","UP2","UE1","UA2","UR1","UA4","UE5","BD1","UD2","BH1","BB2","UC3","BD2","BB4","BD4","UC2","BL2"],
-   ["BB1","UF3","BC1","UD3","US2","BE1","--","BF1","BG1","BL1","UF5","UF7","UC1","UG2","UP2","UE1","UA2","UA5","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UA6","UC2","BL2"],
-   ["BB1","UF4","BC1","UD3","BE1","US2","UF5","BF1","BG1","BL1","UF7","UC1","UG2","--","UP2","UE1","UF2","UD4","UA2","UR1","UA5","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   ["BB1","UR3","BC1","UD3","BE1","US2","BF1","BG1","BL1","UF1","UA6","UF2","UC1","UG2","--","UD4","UE1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BC3","BB4","UP2","BH1","BD4","BL2","UF3"],
+   ["BB1","UR3","BC1","UD3","BE1","US2","UE3","BF1","BG1","BL1","UF1","UA6","UC1","UG2","--","UD4","UP2","UE5","BD1","UD2","BH1","BB2","UC3","BD2","BB4","BD4","BL2","UF3"],
+   ["BB1","UR3","BC1","UD3","US2","BE1","--","BF1","BG1","BL1","UF1","UA6","UF2","UC1","UG2","UP2","UE1","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","BL2","UF3"],
+   ["BB1","UR3","BC1","UD3","BE1","US2","UE3","BF1","BG1","BL1","UF1","UA6","UC1","UG2","--","UP2","UF2","UD4","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","BL2","UF3"],
    // the slower, tower-minded two of the lower levels
-   ["BB1","UD2","BC1","US1","UD3","BE1","UE2","UD4","BB2","BD1","UR1","BF1","UF1","BG1","BL1","BD2","BB3","UG2","UP1","BH1","BD4","BB4","BD6","BB5"],
-   ["BB1","UD2","BC1","US1","UD3","BF1","UG1","UD4","BB2","BD1","BE1","UG3","UR1","UF1","BG1","BL1","BD2","BB3","UP1","BH1","BD4","BB4","BD6","BB5"],
+   ["BB1","UD2","BC1","US1","UD3","BE1","UE2","UD4","BB2","BD1","UR1","BF1","UR3","BG1","BL1","BD2","BB3","UG2","UP1","BH1","BD4","BB4","BD6","BB5","UF1","UF2","UF3"],
+   ["BB1","UD2","BC1","US1","UD3","BF1","UG1","UD4","BB2","BD1","BE1","UG3","UR1","UR3","BG1","BL1","BD2","BB3","UP1","BH1","BD4","BB4","BD6","BB5","UF1","UF2","UF3"],
    // short roads: four soldiers before the factory, because they come at once and hold the middle; then Reapers, crystals,
    // ClawTanks, or Trikes and wings
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","US1","BF1","UF3","BG1","BL1","UF5","UF7","UG2","UD4","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","UP2","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","US1","BF1","BG1","BL1","UF5","UF7","UF4","UG2","UD4","UP2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR2","US1","BF1","UF5","BG1","BL1","UF7","UG2","UD4","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","--","UE3","UR3","UA5","US1","UE5","BF1","UG3","UD4","UF3","BG1","BL1","UF5","UF7","UP2","UG4","UC3","BD1","UD2","BB2","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","US1","BF1","UR5","BG1","BL1","UF1","UA6","UF2","UG2","UD4","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UP2","BL2","UF3"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR3","UA5","UE3","US1","BF1","BG1","BL1","UF1","UA6","UF2","UF3","UG2","UD4","UP2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","BL2"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UR2","US1","BF1","UR3","BG1","BL1","UF1","UA6","UG2","UD4","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","BL2","UF3"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","--","UE3","UR3","UA5","US1","UE5","BF1","UG3","UD4","UR5","BG1","BL1","UF1","UA6","UF2","UP2","UG4","UC3","BD1","UD2","BB2","BD2","BB3","BH1","BB4","BD4","BL2","UF3"],
    // roads in between: all four miners and three or four soldiers first; then ClawTanks, crystals, or ClawTanks with more infantry
-   ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","UF3","BG1","BL1","UF5","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
-   ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","BG1","BL1","UF5","UF7","UF4","UG2","UP2","UA5","UE4","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
-   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF5","BG1","BL1","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","UR3","BG1","BL1","UF1","UA6","UF2","UG2","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","BL2","UF3"],
+   ["BB1","BC1","UD4","UA3","!!","BE1","--","UR2","US1","BF1","BG1","BL1","UF1","UA6","UF2","UF3","UG2","UP2","UE4","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","BL2"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UR3","BG1","BL1","UF1","UA6","UG2","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","BL2","UF3"],
    // the big map: a second headquarters with two more miners in the first minutes, usually at the crystals in the middle. Right
    // after the factory, after three ClawTanks, after an early attack with them, or right after the first soldiers
-   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","BA2","UD6","--","UR2","US1","UF3","BG1","UF5","UF7","BB2","BL1","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1"],
-   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","--","UR2","US1","UD4","UF3","BA2","UD6","UG2","UF5","BG1","UF7","BB2","BL1","UC3","UP2","BD2","BL2","UE5","BH1","BB3","BD4"],
-   ["BB1","BC1","UD3","UA3","!!","BE1","BF1","UF2","US1","UF3","UF5","UD4","UA5","UR2","BA2","UD6","BG1","UF7","BB2","BL1","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1"],
-   ["BB1","BC1","UD3","UA4","!!","BA2","UD5","BE1","BF1","BG1","UF5","UF7","--","UR2","US1","UD6","BL1","UF3","UA5","BB2","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","BA2","UD6","--","UR2","US1","UR3","BG1","UF1","UA6","UF2","BB2","BL1","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1","UF3"],
+   ["BB1","BC1","UD3","UA4","!!","BE1","BF1","--","UR2","US1","UD4","UR3","BA2","UD6","UG2","UE3","BG1","UF1","UA6","BB2","BL1","UC3","UP2","BD2","BL2","UE5","BH1","BB3","BD4","UF3"],
+   ["BB1","BC1","UD3","UA3","!!","BE1","BF1","UR3","US1","UE3","UR5","UD4","UA5","BA2","UD6","BG1","UF1","UA6","BB2","BL1","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1","UF3"],
+   ["BB1","BC1","UD3","UA4","!!","BA2","UD5","BE1","BF1","BG1","UF1","UA6","UF2","--","UR2","US1","UD6","BL1","UF3","BB2","BL2","BD2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
    // a Lunatic that gets nothing for free (fair in ccMaps) has ways, tastes and habits of its own, found by tools/test/tricks/lunatic.js.
    // Map 3: four miners and soldiers, two Reapers, then ClawTanks. The third one has the first one's list and other habits
-   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF3","BG1","BL1","UF5","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
-   ["BB1","BC1","UD4","UA5","!!","BE1","--","UR2","US1","BF1","UF5","BG1","BL1","UF7","UG2","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
-   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UF3","BG1","BL1","UF5","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UR3","BG1","BL1","UF1","UA6","UF2","UG2","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","BL2","UF3"],
+   ["BB1","BC1","UD4","UA5","!!","BE1","--","UR2","US1","BF1","UR3","BG1","BL1","UF1","UA6","UG2","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","BL2","UF3"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","UR3","BG1","BL1","UF1","UA6","UF2","UG2","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","BL2","UF3"],
    // map 4: crystals at home for both and a pass between the bases, so four miners pay from the start. Then the Technology Centre
    // and a driller first, five ClawTanks first, or the driller before the ClawTanks
-   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","BG1","BL1","UF5","UF7","UG2","UA5","UP2","UE2","UE5","BD1","UD2","BB2","BH1"],
-   ["BB1","BC1","UD4","UA5","!!","BE1","--","UR2","US1","BF1","UF5","BG1","BL1","UF7","UG2","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","UC2","BL2"],
-   ["BB1","BC1","UD4","UA3","!!","BE1","BF1","BL1","UF3","US1","UF5","BL2","BB2","BG1","UF7","UR2","UA5","UG2","UP2","UE5","BD2","BB3","UC3","BH1"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","--","UR2","US1","BF1","BG1","BL1","UF1","UA6","UF2","UG2","UP2","UE2","UE5","BD1","UD2","BB2","BH1","UF3"],
+   ["BB1","BC1","UD4","UA5","!!","BE1","--","UR2","US1","BF1","UR3","BG1","BL1","UF1","UA6","UG2","UP2","UE2","UE5","BD1","UD2","BB2","UC3","BD2","BB3","BH1","BB4","BD4","BL2","UF3"],
+   ["BB1","BC1","UD4","UA3","!!","BE1","BF1","BL1","UR3","US1","UE3","BL2","BB2","BG1","UF1","UA6","UG2","UP2","UE5","BD2","BB3","UC3","BH1","UF3"],
    // map 5: the army first, the second headquarters when it stands: Reapers and ClawTanks, Trikes, or ClawTanks first. With the
    // headquarters first an early rush of ten fighters won two matches in three
-   ["BB1","BC1","UD4","UA5","!!","BE1","BF1","UR3","UF3","UF5","!!","BA2","UD6","BG1","UF7","BL1","US1","BB2","BD2","BL2","UE5","UC3","UP2","UG2","BD4","BB3","BH1"],
-   ["BB1","BC1","UD4","UA5","!!","BE1","UR3","UE4","!!","BF1","US1","UF3","!!","BA2","UD6","UF5","BB2","BG1","BL1","UF7","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1"],
-   ["BB1","BC1","UD4","UA4","!!","BE1","BF1","UF3","BG1","UF5","UF7","US1","UA5","UR2","!!","BA2","UD6","BB2","BL1","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1"]
+   ["BB1","BC1","UD4","UA5","!!","BE1","BF1","UR3","UE3","UR5","!!","BA2","UD6","BG1","UF1","UA6","BL1","US1","BB2","BD2","BL2","UE5","UC3","UP2","UG2","BD4","BB3","BH1","UF3"],
+   ["BB1","BC1","UD4","UA5","!!","BE1","UR3","UE4","!!","BF1","US1","UR5","!!","BA2","UD6","UA6","BB2","BG1","BL1","UF1","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1","UF3"],
+   ["BB1","BC1","UD4","UA4","!!","BE1","BF1","UR3","BG1","UF1","UA6","UF2","US1","!!","BA2","UD6","BB2","BL1","BD2","UE5","UC3","BL2","UP2","UG2","BD4","BB3","BH1","UF3"]
 ];
 // how much each of them likes what, once its list is done
 cbTaste = [
@@ -416,7 +416,7 @@ function cbThreat(u, e)
    var s = e.stats;
    var P = cbLv[u.parent.ccB[u.team].how];
    if(!P.aim){ return s.threat; }
-   if(s.weapon){ return 20 + P.wD * cbDps(e) + P.wH * (1 - e.health / s.maxHealth) + (e.health <= 50 ? P.wK : 0) - P.wS * e.health / 1000; }
+   if(s.weapon){ return 20 + P.wD * cbDps(e) * (ccSkOn ? ccArmFit(e.type.substr(0,2),ccArmOf(u)) * ccArmFit(u.type.substr(0,2),ccArmOf(e)) : 1) + P.wH * (1 - e.health / s.maxHealth) + (e.health <= 50 ? P.wK : 0) - P.wS * e.health / 1000; }
    if((s.repair || s.carrier) && u.parent.count - e.ccNear < 60){ return 70; }
    if(s.repair){ return 26; }
    if(e.ccId == u.ccAim){ return 12; }
@@ -437,6 +437,7 @@ function cbStrength(l, foes)
       i++;
    }
    var fr = all ? air / all : 0;
+   var mix = ccSkOn ? ccArmCount(foes) : false;
    var d = 0;
    var h = 0;
    var t = 0;
@@ -445,6 +446,7 @@ function cbStrength(l, foes)
    {
       var x = cbDps(l[i]);
       if(l[i].stats.weapon == "laser"){ x *= 1 - fr; }
+      if(mix && x){ x *= ccArmMix(l[i].type.substr(0,2),mix); }
       if(l[i].stats.boomerang){ x = 2; }
       d += x;
       if(x)
@@ -793,7 +795,7 @@ function cbWant(L, B, P, C, spare)
 cbKinds = ["UF","UC","UE","UG","UA","UR","UP"];
 function cbNextUnit(L, B, P, C)
 {
-   var foe = {air:0,armor:0,foot:0};
+   var foe = {air:0,armor:0,foot:0,light:0,medium:0,heavy:0};
    var i = 0;
    if(P.counter)
    {
@@ -803,23 +805,27 @@ function cbNextUnit(L, B, P, C)
          if(e.active && e.team == B.f && e.stats.weapon && cbSees(L,B,e))
          {
             if(e.stats.flying){ foe.air += e.stats.cost; }
+            else if(ccSkOn){ foe[ccArmOf(e)] += e.stats.cost; }
             else if(e.stats.obstruct){ foe.armor += e.stats.cost; }
             else { foe.foot += e.stats.cost; }
          }
          i++;
       }
    }
-   var tot = 1500 + foe.air + foe.armor + foe.foot;
+   var tot = 1500 + foe.air + foe.armor + foe.foot + foe.light + foe.medium + foe.heavy;
    var a = foe.air / tot * P.counter;
    var m = foe.armor / tot * P.counter;
    var w = {UF:10 + 6 * a + 4 * m,UC:5 + 6 * a + 2 * m,UE:5 - 4 * a,UG:6 + 3 * m - 2 * a,UA:9 - 5 * a};
    if(ccSkOn)
    {
-      // what this way of playing likes, and what answers the enemy's army: lasers for soldiers, rockets for wings, wings or
-      // numbers against armour
+      // what this way of playing likes, and what answers the enemy's army: Trikes for soldiers, Reapers for Trikes, soldiers for
+      // Reapers and ClawTanks (arms.as), rockets for wings
       var f = foe.foot / tot * P.counter;
+      var l = foe.light / tot * P.counter;
+      var h = foe.heavy / tot * P.counter;
+      m = foe.medium / tot * P.counter;
       var g = B.taste ? B.taste : cbTaste[B.plan];
-      w = {UF:g.UF + 6 * a + 2 * f,UC:g.UC + 6 * a + 2 * m,UE:g.UE - 4 * a,UG:g.UG + 3 * m - 2 * a,UA:g.UA + 2 * m - 5 * a - 3 * f,UR:g.UR + 7 * f - 6 * a,UP:g.UP + 3 * a + 3 * m};
+      w = {UF:g.UF + 6 * a + 5 * m + 3 * l - 3 * f,UC:g.UC + 6 * a + 2 * m + 4 * h,UE:g.UE + 12 * f - 5 * m - 5 * h - 4 * a,UG:g.UG + 2 * m + 4 * h - 2 * a,UA:g.UA + 9 * m + 12 * h - 4 * l - 5 * a,UR:g.UR + 9 * l - 3 * f - 4 * h - 6 * a,UP:g.UP + 3 * a + 2 * m + 3 * h};
    }
    var best = "";
    var bs = 0;
@@ -1688,7 +1694,7 @@ function cbEngage(L, B, P, us, foes, mark, F)
          {
             var d = distance(u.posX,u.posY,e.posX,e.posY);
             if(d < r - 10){ free = false; }
-            var s = - d + 60 * cbDps(e) + (e.stats.repair ? 120 : 0);
+            var s = - d + 60 * cbDps(e) * (ccSkOn ? ccArmFit(u.type.substr(0,2),ccArmOf(e)) : 1) + (e.stats.repair ? 120 : 0);
             if(s > bs)
             {
                bs = s;
