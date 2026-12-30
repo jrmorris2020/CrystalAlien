@@ -167,10 +167,13 @@ def slider():
     for p,m in((0,1.25),(.5,1),(1,.7)): g.add_color_stop_rgb(p,*[min(1,v*m) for v in ORANGE])
     c.rectangle(0,0,4,6);c.set_source(g);c.fill();save('hud_fill',s)
     s,c=surf(26,30);cut(c,3,3,22,26,5);c.set_source_rgba(0,0,0,.35);c.fill();key(c,1.5,1,22,26,5);save('hud_knob',s)
+def pad():
+    """a blank key, for the digits of an online match's code"""
+    s,c=surf(92,58);cut(c,3,4,88,53,8);c.set_source_rgba(0,0,0,.35);c.fill();key(c,2,2,88,53,8);save('hud_pad',s)
 if __name__=='__main__':
     if '--more' not in sys.argv:
         for k in SIDE: panel(k);buttons(k)
-        slider()
+        slider();pad()
     for k in SIDE: more(k);army(k)
     lit('hud_key',51,46,6)
     o=Image.new('RGB',(2060,470),(176,96,56));y=6

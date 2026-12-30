@@ -172,6 +172,11 @@ for o,z in zip(sheets,POOL.map(lambda o:webp(o,False),sheets)): sh.append([at,le
 full={i:picture(i).shape[:2] for i,_ in part};old={'sheets':sh,'pics':{str(i):v[:3]+((1,) if (v[4],v[3])==full[i] else ()) for i,v in q.items()}}
 r=blob(old,parts);open(f'{OUT}/retro.bin','wb').write(r);sizes['retro']=len(r);print('retro pictures',len(part),'sheets',len(sh),'%.1f MB'%(len(r)/1e6))
 # the upscaled set first: the game's own directory also lists what is in it
+def rules():
+    """a name for everything that can decide a match, the same for phone and desktop. Two players meet online only when theirs agree"""
+    import glob,hashlib
+    f=glob.glob(HERE+'/*.as')+glob.glob(HERE+'/pc/*.as')+glob.glob(HERE+'/../play/*.js')+[HERE+'/'+n for n in('edits.py','build.py','target.py','map4.py','map5.py')]
+    return hashlib.sha256(b''.join(open(x,'rb').read() for x in sorted(f) if os.path.exists(x) and os.path.basename(x) not in('main.js','sw.js'))).hexdigest()[:8]
 for fine,name in((True,'fine'),(False,'game')):
     groups=collections.OrderedDict()
     for k,i in used[fine]: groups.setdefault(k,[]).append(i)
@@ -194,6 +199,7 @@ for fine,name in((True,'fine'),(False,'game')):
             keep.append(b[q:p+l])
         raw=b''.join(keep);z=zlib.compress(raw,9)[2:-4];js.update(tags=[at,len(z),len(raw)],snd=s,exp=exp,rate=u16(START-4)/256,fine=extra,retro=old);parts.append(z);at+=len(z)
     else: extra=js
+    if not fine: js['rules']=rules()
     r=blob(js,parts);open(f'{OUT}/{name}.bin','wb').write(r);sizes[name]=len(r);print(name,'pictures',len(ids),'%.1f million dots'%(dots/1e6),'sheets',len(sh),'%.1f MB'%(len(r)/1e6))
 # the page shows how far loading is, and phones fetch everything anew when the number in sw.js changes
 import re,hashlib
@@ -201,5 +207,5 @@ PLAY=HERE+'/../play'
 if os.path.realpath(OUT)==os.path.realpath(PLAY):
     m=open(PLAY+'/main.js').read();m=re.sub(r"/\*GAME\*/\d+",f"/*GAME*/{sizes['game']}",m);m=re.sub(r"/\*FINE\*/\d+",f"/*FINE*/{sizes['fine']}",m);m=re.sub(r"/\*RETRO\*/\d+",f"/*RETRO*/{sizes['retro']}",m);open(PLAY+'/main.js','w').write(m)
     h=hashlib.sha256()
-    for f in('index.html','player.js','script.js','stage.js','main.js','game.bin','fine.bin','retro.bin'): h.update(open(f'{PLAY}/{f}','rb').read())
+    for f in('index.html','player.js','script.js','stage.js','net.js','link.js','main.js','game.bin','fine.bin','retro.bin'): h.update(open(f'{PLAY}/{f}','rb').read())
     w=open(PLAY+'/sw.js').read();w=re.sub(r"const V='mobile-\w+'",f"const V='mobile-{h.hexdigest()[:10]}'",w);open(PLAY+'/sw.js','w').write(w)

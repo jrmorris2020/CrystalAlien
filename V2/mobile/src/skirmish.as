@@ -158,8 +158,9 @@ function ccSkScreen(side)
    ccPanelArt(133,12,600,328);
    ccText("c20",183,24,"SKIRMISH");
    ccSkDraw();
-   ccButton(238,347,"START",ccSkStart);
-   ccButton(434,347,"BACK",ccBack);
+   var o = ccOnDoor();
+   ccButton(238 - 98 * o,347,"START",ccSkStart);
+   ccButton(434 + 98 * o,347,"BACK",ccBack);
 }
 function ccSkDraw()
 {
@@ -254,6 +255,7 @@ function ccSkStart()
 // ---- result ----
 function ccSkDebrief(g)
 {
+   if(ccOn.match){ ccOnDebrief(g,""); return undefined; }
    var L = g.level;
    var win = L.victory;
    var t = L.count / 23;

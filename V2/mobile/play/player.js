@@ -56,7 +56,7 @@ const now=p=>P.retro&&p.r||p;
 // a piece of a picture, measured in the original's dots, from the set that is switched on
 function blit(C,p,u,v,w,h,x,y,W,H){const r=P.retro&&p.r;if(r)C.drawImage(r.s.img,r.x+u*r.k,r.y+v*r.k,w*r.k,h*r.k,x,y,W,H);else C.drawImage(p.s.img,p.x+u,p.y+v,w,h,x,y,W,H)}
 function fillPack(l,js,buf,base){js.sheets.forEach(([at,n],i)=>{const s=l[i];s.url=URL.createObjectURL(new Blob([new Uint8Array(buf,base+at,n)],{type:'image/webp'}));if(s.wait)s.ready()})}
-function readPack(buf){const v=new DataView(buf),n=v.getUint32(4,true);if(v.getUint32(0,true)!==0x31434143)throw Error('not a game pack');return [JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n))),8+n]}
+function readPack(buf){const v=new DataView(buf),n=v.getUint32(4,true);if(v.getUint32(0,true)!==0x31434143)throw Error('not a game pack');const js=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n)));if(js.rules)P.rules=js.rules;return [js,8+n]}
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
 
 // ---- shapes ----

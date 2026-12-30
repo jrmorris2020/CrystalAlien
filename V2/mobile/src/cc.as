@@ -77,6 +77,7 @@ function ccPlay(n)
 function ccFrame()
 {
    if(ccSl){ ccSlide(ccSl); }
+   ccOnFrame();
    var m = "menu";
    if(ccScreen){ m = "menu"; }
    else if(panel.state == "hidden" && panel.game.active && panel.game.level.camera){ m = "battle"; MOUSEDOWN = false; }
@@ -139,7 +140,8 @@ function ccCmd(c, a, b, d, e, f)
    var ct = g.level.control;
    if(c == "state"){ return ccState(); }
    if(c == "code"){ panel.enterCode(String(a)); return true; }
-   if(c == "pause"){ if(ccMode == "battle"){ ccPause(); } return true; }
+   if(c == "net"){ return ccOnCmd(a,b,d); }
+   if(c == "pause"){ if(ccMode == "battle" && !ccOn.match){ ccPause(); } return true; }
    if(c == "play"){ ccPlay(a); return true; }
    if(ccMode != "battle"){ return false; }
    if(c == "down"){ PX = a; PY = b; TOUCHING = true; ct.ccDown(a,b); }
@@ -536,6 +538,7 @@ function ccOptions()
 }
 function ccPause()
 {
+   if(ccOn.match){ ccOnPause(); return undefined; }
    var g = panel.game;
    g.level.control.ccCancel();
    TOUCHING = false;
