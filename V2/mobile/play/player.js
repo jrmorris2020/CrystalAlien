@@ -84,8 +84,12 @@ function trace(l,closed,p=new Path2D()){if(closed){const at=new Map();l.forEach(
  return p}
 function rectOf(l){ // four straight sides of an upright rectangle, or null
  if(l.length!==4||l.some(e=>e[2]!==null||e[0]!==e[4]&&e[1]!==e[5]))return null;const xs=l.map(e=>e[0]),ys=l.map(e=>e[1]),r=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];return r[0]<r[2]&&r[1]<r[3]?r.map(near):null}
+// The nearest whole dot of the screen. Two things side by side work out the place where they meet each in its own way, and may differ in
+// the last digit: exactly between two dots, as a phone's map is at every twentieth step, one would go up and the other down, with a line
+// of light between them. So the border is a hair beside the middle
+const dot=v=>Math.floor(v+.500001);
 // a frame made of upright lines, its corners on whole dots of the screen
-function snapped(l,m){const p=new Path2D(),a=x=>Math.round(m[0]*x+m[4]),b=y=>Math.round(m[3]*y+m[5]);trace(l,true,{moveTo:(x,y)=>p.moveTo(a(x),b(y)),lineTo:(x,y)=>p.lineTo(a(x),b(y)),closePath:()=>p.closePath()});return p}
+function snapped(l,m){const p=new Path2D(),a=x=>dot(m[0]*x+m[4]),b=y=>dot(m[3]*y+m[5]);trace(l,true,{moveTo:(x,y)=>p.moveTo(a(x),b(y)),lineTo:(x,y)=>p.lineTo(a(x),b(y)),closePath:()=>p.closePath()});return p}
 function layers(E,FS,LS){const o=[];for(const [F,Ls] of E){for(const k of [...F.keys()].sort((a,b)=>a-b)){const s=FS[k-1];if(!s||s.t==='pic'&&s.id===65535)continue;const l=F.get(k),q=rectOf(l);o.push({f:s,rect:q,up:!q&&l.every(e=>e[2]===null&&(e[0]===e[4]||e[1]===e[5])),l,get path(){delete this.path;return this.path=q?(()=>{const p=new Path2D();p.rect(q[0],q[1],q[2]-q[0],q[3]-q[1]);return p})():trace(l,true)}})}
   for(const k of [...Ls.keys()].sort((a,b)=>a-b)){const s=LS[k-1];if(s){const l=Ls.get(k);o.push({s,get path(){delete this.path;return this.path=trace(l,false)}})}}}return o}
 function shape(id){const d=defs[id];if(d.shape)return d.shape;const v={2:1,22:2,32:3,83:4}[d.c],r=new Bits(d.p+2),bd=r.rect();if(v===4){r.rect();r.b8()}const FS=[],LS=[];
@@ -120,6 +124,6 @@ function layout(e,text){const F=font(e.font),z=e.size,W=e.b[1]-e.b[0]-4-e.ml-e.m
  const lh=(F.asc+F.desc+F.lead)*z+e.lead,run=[];let y=e.b[2]+2+F.asc*z,tw=0;for(const t of lines){const s=t.replace(/ +$/,'');let w=0;for(const ch of s)w+=adv(ch.charCodeAt(0));tw=Math.max(tw,w);let x=e.b[0]+2+e.ml+(e.align===1?W-w:e.align===2?(W-w)/2:e.ind);for(const ch of t){const g=F.map.get(ch.charCodeAt(0));if(g){if(ch!==' ')run.push([F.path(g),x,y]);x+=g.adv*z}}y+=lh}
  return {run,w:tw,h:lines.length*lh,z}}
 function staticText(id){const d=defs[id];if(d.txt)return d.txt;const r=new Bits(d.p+2),b=r.rect(),m=r.mat(),gb=r.b8(),ab=r.b8(),run=[];let F,z=1,c=[0,0,0,255],x=0,y=0;for(;;){const f=r.b8();if(!f)break;if(f&8)F=font(r.b16());if(f&4)c=d.c===33?r.rgba():r.rgb();if(f&1)x=(r.b16()<<16>>16)/20;if(f&2)y=(r.b16()<<16>>16)/20;if(f&8)z=r.b16()/20;let n=r.b8();while(n--){const g=F.g[r.u(gb)],a=r.s(ab)/20;run.push([F.path(g),x,y,z,c]);x+=a}r.al()}return d.txt={b,m,run}}
-Object.assign(P,{inflate,readPack,addPack,fillPack,shed,recall,packs,blit,defs,exportsBy,pics,sheets,tags,Bits,shape,snapped,morph,font,editDef,layout,staticText,mul,inv,dom,canvas,fail,plain,
+Object.assign(P,{inflate,readPack,addPack,fillPack,shed,recall,packs,blit,defs,exportsBy,pics,sheets,tags,Bits,shape,snapped,dot,morph,font,editDef,layout,staticText,mul,inv,dom,canvas,fail,plain,
  setTags(t){B=P.B=t;V=new DataView(t.buffer,t.byteOffset,t.byteLength)},u16,s16,u32,str});
 })();

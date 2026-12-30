@@ -159,7 +159,7 @@ function gradientFill(C,f,k){if(f.t==='lin'){const g=C.createLinearGradient(-819
  // beyond its edge a round one may start over (2) or turn back (1)
  const n=f.spread?2:1,g=C.createRadialGradient(819.2*(f.fo||0),0,0,0,0,819.2*n);for(let i=0;i<n;i++){const back=i&&f.spread===1;for(const [o,c] of back?[...f.st].reverse():f.st)g.addColorStop(Math.min(1,(i+(back?1-o:o))/n),css(c,k))}return g}
 // upright rectangles, and frames of upright lines, end on whole dots of the screen: two side by side leave no line between them
-function whole(m,x0,y0,x1,y1){const a=Math.round(m[0]*x0+m[4]),b=Math.round(m[3]*y0+m[5]),c=Math.round(m[0]*x1+m[4]),d=Math.round(m[3]*y1+m[5]);return [Math.min(a,c),Math.min(b,d),Math.abs(c-a)||1,Math.abs(d-b)||1]}
+function whole(m,x0,y0,x1,y1){const a=P.dot(m[0]*x0+m[4]),b=P.dot(m[3]*y0+m[5]),c=P.dot(m[0]*x1+m[4]),d=P.dot(m[3]*y1+m[5]);return [Math.min(a,c),Math.min(b,d),Math.abs(c-a)||1,Math.abs(d-b)||1]}
 // a picture inside an outline, side by side as often as it takes. Large upright ones, like the ground, end on whole dots of the screen
 // too: otherwise Safari lets the black behind them show as a thin line where two meet
 function tiled(C,path,m,M,w,h,rep,smooth,k,one){C.save();setm(C,m);C.clip(path,'evenodd');const up=rep&&!M[1]&&!M[2]&&M[0]*w>=64&&M[3]*h>=64;if(up)C.setTransform(1,0,0,1,0,0);else setm(C,M);C.imageSmoothingEnabled=smooth;C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));
