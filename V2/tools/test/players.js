@@ -16,9 +16,11 @@ module.exports=async function(opt){const far=new Map(),open=[];let lan=opt.lan?'
  const box=n=>{if(!far.has(n))far.set(n,{jobs:[],asks:[],done:new Map(),n:0});return far.get(n)};
  const s=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);
   if(u.startsWith('/remote/')){const b=box(u.slice(8));if(q.method==='POST'){let d='';q.on('data',c=>d+=c);q.on('end',()=>{const a=JSON.parse(d),f=b.done.get(a.n);b.done.delete(a.n);if(f)a.e?f[1](Error(a.e)):f[0](a.v);r.end()});return}
-   b.seen=Date.now();if(b.jobs.length)r.end(JSON.stringify(b.jobs.shift()));else{const e=[r,setTimeout(()=>{b.asks=b.asks.filter(x=>x!==e);r.end('{}')},20000)];b.asks.push(e);q.on('close',()=>{b.asks=b.asks.filter(x=>x!==e)})}return}
+   b.seen=Date.now();if(b.jobs.length)r.end(JSON.stringify(b.jobs.shift()));else{const e=[r,setTimeout(()=>{b.asks=b.asks.filter(x=>x!==e);r.end('{}')},20000)];b.asks.push(e);r.on('close',()=>{clearTimeout(e[1]);b.asks=b.asks.filter(x=>x!==e)})}return}
   if(u==='/net.html'){r.writeHead(200,{'content-type':'text/html'});return r.end(BARE+REMOTE)}
   if(u.endsWith('/'))u+='index.html';if(u.startsWith('/mobile/play/'))u=u.slice(12);
+  // the game's own cache would answer the questions below with old ones
+  if(u==='/sw.js'){r.writeHead(404);return r.end()}
   const f=/^\/(game|fine|retro)\.bin$/.test(u)&&opt.pack?path.join(opt.pack,u):/^\/pc\/(game|fine|retro)\.bin$/.test(u)&&opt.desk?path.join(opt.desk,u.slice(3)):u.startsWith('/site/')?SITE+u.slice(5):u.startsWith('/pc/')?path.resolve(MOB,'../pc')+u.slice(3):path.join(PLAY,u);
   // the page of the game lies two folders down on the real site
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}if(u.endsWith('.html'))b=Buffer.from(String(b).replace('</body>',REMOTE+'</body>'));r.writeHead(200,{'content-type':T[path.extname(f)]||'','cache-control':'no-store'});r.end(b)})});
