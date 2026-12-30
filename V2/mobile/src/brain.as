@@ -2235,7 +2235,7 @@ function cbGroup(L, B, P, V, G, us)
       }
       var mine = cbStrength(us,near);
       var his = cbStrength(near,us);
-      if(P.back && !G.sure && !G.bold && his > 0 && mine < his * P.back && !(mark.stats.isHQ && mark.health < 900))
+      if(P.back && !B.brave && !G.sure && !G.bold && his > 0 && mine < his * P.back && !(mark.stats.isHQ && mark.health < 900))
       {
          cbState(G,L,"back");
          return undefined;
