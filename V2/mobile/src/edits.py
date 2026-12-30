@@ -76,8 +76,9 @@ def run(S,D,cc,T=PHONE):
 '''%(T.VX,T.VW,T.VW))
     r('_12','this.maxOnScreen = 6;',f'this.maxOnScreen = {T.ICONS};')
     r('_15','this.health -= weapon.dmg;','this.health -= ccDmg(this,weapon.dmg);')
-    # 15 a building put down in plain view leaves the view where it is; the original jumped there every time
-    r('_15','      this.parent.camera.focus = this;\n','      var ax = this.posX + this.parent.arena.MC._x;\n      var ay = this.posY / 2 + this.parent.arena.MC._y;\n      if(!(this.parent.count > 5 && ax > 90 && ax < this.parent.arena.viewWidth - 90 && ay > 50 && ay < this.parent.arena.viewHeight - 20))\n      {\n         this.parent.camera.focus = this;\n      }\n')
+    # 15 a building put down in plain view leaves the view where it is; the original jumped there every time. In a match between two people
+    # it appears a moment after the tap, and by then the player may be looking elsewhere: there the view never jumps
+    r('_15','      this.parent.camera.focus = this;\n','      var ax = this.posX + this.parent.arena.MC._x;\n      var ay = this.posY / 2 + this.parent.arena.MC._y;\n      if(!(this.parent.count > 5 && (ccMir || ax > 90 && ax < this.parent.arena.viewWidth - 90 && ay > 50 && ay < this.parent.arena.viewHeight - 20)))\n      {\n         this.parent.camera.focus = this;\n      }\n')
     r('_19','this.health -= weapon.dmg;','this.health -= ccDmg(this,weapon.dmg);')
     # 12 construction: tap instead of hover, queue, drag to place, swipe to scroll
     r('_12','   this.doPrereq = false;\n   this.mask','   this.qB = new Array();\n   this.qU = new Array();\n   this.doPrereq = false;\n   this.mask')
