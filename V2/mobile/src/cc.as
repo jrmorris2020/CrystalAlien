@@ -1,7 +1,9 @@
-// CrystAlien Conflict touch layer. Everything here is additive; original logic is called, not replaced.
+// CrystAlien Conflict: added screens, medals, options and hands, for the phone and the desktop. Everything here is additive;
+// original logic is called, not replaced. What only the desktop has is in pc/hands.as.
+ccPC = @PC@; // the desktop's game? It decides about looks and hands only, never about a match (edits.py checks)
 PX = 500; PY = 200; TOUCHING = false; CCLINGER = 0;
 ccMode = ""; ccCovered = false; ccAcc = 0; ccPage = "good"; ccG = {m:"none"};
-ccOX = 0; // sideways shift of the added screens, for stages of another width
+ccOX = @CCOX@; // sideways shift of the added screens, for stages of another width
 ccSpeeds = [1,1.5,2]; ccSpeedNames = ["1X","1.5X","2X"];
 ccPar = [0,150,150,360,420,600,720,900,720,720,1200,180,180,360,420,480,600,900,900,900,1200,480,480,600,300,0,300,300,600,480,0,600,600,720];
 ccUnitHomes = {BC:1,BE:1,BK:1};
@@ -20,8 +22,8 @@ function ccInit()
       CC.v2 = 1;
       CC.queue = true;
    }
-   _global.ccHD = CC.hd == true;
-   if(CC.px && !ccArt(2)){ CC.px = false; }
+   _global.ccSet = CC.px ? 3 : CC.hd ? 2 : 1;
+   ccArtTell();
    ccUnlock(1);
    ccUnlock(11);
    var i = 1;
@@ -77,11 +79,13 @@ function ccPlay(n)
 function ccFrame()
 {
    if(ccSl){ ccSlide(ccSl); }
+   ccOnFrame();
    var m = "menu";
    if(ccScreen){ m = "menu"; }
-   else if(panel.state == "hidden" && panel.game.active && panel.game.level.camera){ m = "battle"; MOUSEDOWN = false; }
+   else if(panel.state == "hidden" && panel.game.active && panel.game.level.camera){ m = "battle"; if(!ccPC){ MOUSEDOWN = false; } }
    else if(panel.state == "splash" && panel.count > 12 && !panel.MC.splash.scorePopup){ m = "splash"; ccSplash(); }
    if(panel.state == "splash" && !ccCovered){ ccShine(); }
+   if(ccPC){ ccHandsFrame(m); }
    if(m != ccMode)
    {
       ccMode = m;
@@ -139,8 +143,10 @@ function ccCmd(c, a, b, d, e, f)
    var ct = g.level.control;
    if(c == "state"){ return ccState(); }
    if(c == "code"){ panel.enterCode(String(a)); return true; }
-   if(c == "pause"){ if(ccMode == "battle"){ ccPause(); } return true; }
+   if(c == "net"){ return ccOnCmd(a,b,d); }
+   if(c == "pause"){ if(ccMode == "battle" && !ccOn.match){ ccPause(); } return true; }
    if(c == "play"){ ccPlay(a); return true; }
+   if(ccPC){ return ccHandsCmd(c,a,b); }
    if(ccMode != "battle"){ return false; }
    if(c == "down"){ PX = a; PY = b; TOUCHING = true; ct.ccDown(a,b); }
    if(c == "move"){ PX = a; PY = b; ct.ccMove(a,b); }
@@ -198,6 +204,7 @@ function ccLayer(name, bg)
 {
    ccClose();
    ccScreen = name;
+   ccBackB = false;
    ccL = _root.createEmptyMovieClip("ccL",50);
    ccN = 1;
    var d = ccL.attachMovie(bg,"bg",0);
@@ -239,6 +246,7 @@ function ccButton(x, y, s, fn, arg)
    b.onRollOut = function(){ this.gotoAndStop(1); };
    b.onReleaseOutside = function(){ this.gotoAndStop(1); };
    b.onRelease = function(){ this.gotoAndStop(1); panel.sfx.play("INT_cursor_select"); this.fn(this.arg,this); };
+   if(s == "BACK"){ ccBackB = b; }
    return b;
 }
 function ccEmblem(team, x, y, sc, medal)
@@ -261,7 +269,7 @@ function ccSplash()
    if(b.ccm){ return undefined; }
    ccSideLink("good",-20,67);
    ccSideLink("evil",532,533);
-   ccBarLink(b,"ccm","MISSIONS",-54,58,ccMissions,"r12");
+   ccBarLink(b,"ccm","MISSIONS",@LINKX@,@LINKC@,ccMissions,"r12");
    ccBarLink(b,"cco","OPTIONS",534,606,ccOptions,"l12");
 }
 // a fifth entry under each side's menu, following the slope of its panel
@@ -307,14 +315,14 @@ function ccMissions(page)
 {
    if(page == "good" || page == "evil"){ ccPage = page; }
    ccLayer("missions","cc_bg");
-   ccPanelArt(60,12,746,328);
+   ccPanelArt(@MISX@,12,@MISW@,328);
    ccEmblem(ccPage,CC.diff == 1 ? 236 : 206,36,58,0);
    ccText("c20",183,22,(ccPage == "good" ? "ASTRO MISSIONS" : "ALIEN MISSIONS") + (CC.diff == 1 ? "" : ": " + ccDiffs[CC.diff]));
    var l = ccPage == "good" ? [1,2,3,4,5,6,7,8,9,10,21,22,23,24,31,32,33] : [11,12,13,14,15,16,17,18,19,20,26,27,28,29];
    var i = 0;
    while(i < l.length)
    {
-      ccCell(l[i],84 + Math.floor(i / 6) * 236,62 + i % 6 * 43);
+      ccCell(l[i],@COLX@ + Math.floor(i / 6) * @COLW@,62 + i % 6 * 43);
       i++;
    }
    ccButton(180,347,ccPage == "good" ? "ALIEN MISSIONS" : "ASTRO MISSIONS",ccMissions,ccPage == "good" ? "evil" : "good");
@@ -329,12 +337,12 @@ function ccCell(n, x, y)
    var t = ccText("l12w",x + 20,y,open || n < 21 ? ccTitle(n) : "ACCESS CODE REQUIRED");
    t._alpha = a;
    var best = CC.best[ccKey(n,CC.diff)];
-   if(best){ ccText("r12",x + 102,y,ccTime(best),0x8A3A00); }
-   if(CC.medal[ccKey(n,CC.diff)]){ ccEmblem(ccTeam(n),x + 212,y + 7,42,CC.medal[ccKey(n,CC.diff)]); }
+   if(best){ ccText("r12",x + @CELLT@,y,ccTime(best),0x8A3A00); }
+   if(CC.medal[ccKey(n,CC.diff)]){ ccEmblem(ccTeam(n),x + @CELLM@,y + 7,42,CC.medal[ccKey(n,CC.diff)]); }
    if(!open){ return undefined; }
    var h = ccL.createEmptyMovieClip("h" + ccN,ccN++);
    h.beginFill(0,0);
-   h.moveTo(x - 6,y - 7); h.lineTo(x + 228,y - 7); h.lineTo(x + 228,y + 36); h.lineTo(x - 6,y + 36); h.lineTo(x - 6,y - 7);
+   h.moveTo(x - 6,y - 7); h.lineTo(x + @CELLW@,y - 7); h.lineTo(x + @CELLW@,y + 36); h.lineTo(x - 6,y + 36); h.lineTo(x - 6,y - 7);
    h._x = ccOX;
    h.endFill();
    h.n = n;
@@ -399,7 +407,14 @@ function ccKeysNew(H)
    // the panel is drawn larger and further right than the map
    m._xscale = 100 / @S@;
    m._yscale = 100 / @S@;
-   m._x = -46 / @S@;
+   m._x = -@HX@ / @S@;
+   if(ccPC)
+   {
+      // the original's own button, P and the right mouse button do for the desktop
+      H.ccKs = m;
+      if(TESTMODE){ ccDbBar(H,m,t); }
+      return undefined;
+   }
    var a = m.attachMovie("cc_pause_" + t,"pause",1);
    a._x = 788;
    a._y = 7;
@@ -442,6 +457,17 @@ function ccFighters(L)
 }
 function ccKeysRun(H, L, am)
 {
+   if(!ccPC){ ccKeysTouch(H,L,am); }
+   if(TESTMODE){ ccDbText(H,L); }
+   var w = L.ccStop ? 1 : 0;
+   if(TESTMODE && w != H.ccKw)
+   {
+      H.ccKw = w;
+      H.ccKs.db_lit._visible = w == 1;
+   }
+}
+function ccKeysTouch(H, L, am)
+{
    var hand = L.construction.buildingSite ? 1 : 0;
    var C = L.control;
    if(!(L.count % 10)){ C.ccArmed = !L.training && ccFighters(L); }
@@ -454,13 +480,6 @@ function ccKeysRun(H, L, am)
       H.ccKs.scraplit._visible = s == 3;
       H.ccKs.army._visible = s == 4;
    }
-   if(TESTMODE){ ccDbText(H,L); }
-   var w = L.ccStop ? 1 : 0;
-   if(TESTMODE && w != H.ccKw)
-   {
-      H.ccKw = w;
-      H.ccKs.db_lit._visible = w == 1;
-   }
    var l = am == "sell" ? 65 : am == "repair" ? 107.5 : 0;
    if(l != H.ccKl)
    {
@@ -470,23 +489,25 @@ function ccKeysRun(H, L, am)
    }
 }
 function ccOnOff(v){ return v ? "ON" : "OFF"; }
-// tells the browser player which pictures to draw: 0 the original's, 1 upscaled, 2 16-bit. FlashArch does not know the call and has
-// only the first two
-function ccArt(k){ return flash.external.ExternalInterface.call("ccArt",k) == 1; }
-function ccArtNext()
+// which pictures: 0 the original's, 1 upscaled, 2 16-bit. In the browser the page has to know, because it loads the other two sets
+// when they are first wanted; the file for FlashArch holds all three
+function ccArtTell(){ flash.external.ExternalInterface.call("ccArt",ccSet - 1); }
+function ccArtSet(k)
 {
-   var k = CC.px ? 0 : CC.hd ? 2 : 1;
-   if(!ccArt(k) && k == 2){ k = 0; }
    CC.hd = k == 1;
    CC.px = k == 2;
-   cfArtSet(CC.hd);
+   // the page first: it may have let go of this set, and what is painted from it now has to wait until it is there again
+   _global.ccSet = k + 1;
+   ccArtTell();
+   cfArtSet(k);
 }
-// the pictures asked for cannot be had (no connection): back to the original's, on the button too
+// 16-bit comes before upscaled: it is the small set, and nobody has to load the large one on the way to it
+function ccArtNext(){ ccArtSet(CC.px ? 1 : CC.hd ? 0 : 2); }
+// the page could not load them: back to the original's, on the button too
 function ccArtLost()
 {
-   CC.hd = false;
-   CC.px = false;
-   cfArtSet(false);
+   ccArtSet(0);
+   ccSave();
    if(ccArtB.message){ ccArtB.message = ccLabel("hd"); }
 }
 // the films start their music here, so that it follows the music slider
@@ -502,6 +523,8 @@ function ccToggle(k, b)
    }
    else if(k == "diff"){ CC.diff = (CC.diff + 1) % 4; }
    else if(k == "speed"){ CC.speed = (CC.speed + 1) % 3; }
+   else if(k == "full"){ ccFull(); return undefined; }
+   else if(k == "classic"){ CC.classic = !CC.classic; CC.tip = 0; }
    else { CC[k] = !CC[k]; }
    if(k == "rally" && !CC.rally && panel.game.level.ccQ){ ccOrder(panel.game.level,panel.game.team,"rally",{n:"*"}); }
    ccSave();
@@ -515,6 +538,8 @@ function ccLabel(k)
    if(k == "queue"){ return "BUILD QUEUE: " + ccOnOff(CC.queue); }
    if(k == "snd"){ return "NEW SOUNDS: " + ccOnOff(CC.snd); }
    if(k == "rally"){ return "RALLY POINTS: " + ccOnOff(CC.rally); }
+   if(k == "full"){ return "FULL SCREEN: " + ccOnOff(ccFullOn); }
+   if(k == "classic"){ return "MOUSE: " + (CC.classic ? "CLASSIC" : "MODERN"); }
    var names = {cheatCashup:"FAT WALLET",cheatBuildspeed:"QUICK BUILD",cheatFirepower:"RAPID FIRE",cheatShields:"TRIPLE ARMOR",cheatShroud:"CLEAR SKIES"};
    return names[k] + ": " + ccOnOff(panel[k]);
 }
@@ -525,17 +550,25 @@ function ccOptions()
    ccText("c14",98,30,"GAME");
    ccText("c14",356,30,"CHEATS");
    var a = ["diff","speed","queue","rally","hd"];
+   var h = 45;
+   if(ccPC)
+   {
+      a.push("full");
+      h = 37;
+   }
    var i = 0;
-   while(i < a.length){ ccButton(202,52 + i * 45,ccLabel(a[i]),ccToggle,a[i]); i++; }
+   while(i < a.length){ ccButton(202,52 + i * h,ccLabel(a[i]),ccToggle,a[i]); i++; }
    a = ["cheatCashup","cheatBuildspeed","cheatFirepower","cheatShields","cheatShroud"];
    i = 0;
-   while(i < a.length){ ccButton(460,52 + i * 45,ccLabel(a[i]),ccToggle,a[i]); i++; }
+   while(i < a.length){ ccButton(460,52 + i * h,ccLabel(a[i]),ccToggle,a[i]); i++; }
    ccSlider(212,304,"MUSIC","mus");
    ccSlider(470,304,"SOUND EFFECTS","sfx");
-   ccButton(328,347,"BACK",ccBack);
+   if(ccPC){ ccButton(238,347,"CONTROLS",ccControls); }
+   ccButton(ccPC ? 434 : 328,347,"BACK",ccBack);
 }
 function ccPause()
 {
+   if(ccOn.match){ ccOnPause(); return undefined; }
    var g = panel.game;
    g.level.control.ccCancel();
    TOUCHING = false;
@@ -544,7 +577,8 @@ function ccPause()
    ccLayer("pause","cc_dim");
    ccL.bg._alpha = 0;
    ccL.bg._height = 1;
-   var a = ["speed","hd","queue","snd","rally","zoom"];
+   if(ccPC){ g.level.control.cursorMC._visible = false; }
+   var a = ["speed","hd","queue","snd","rally",ccPC ? "classic" : "zoom"];
    var i = 0;
    while(i < a.length){ ccButton(i % 2 ? 460 : 202,108 + Math.floor(i / 2) * 50,ccLabel(a[i]),ccToggle,a[i]); i++; }
    ccSlider(212,292,"MUSIC","mus",true);

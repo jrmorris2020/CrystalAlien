@@ -1,0 +1,11 @@
+// The desktop's page in windows of every shape, out of focus, out of sight and reloaded: node desk.js <folder> window.js
+module.exports=async h=>{const {w,ev,ok,L,unit,sel,make,field}=h;
+ await h.skirmish('good',0,0,11);await w(800);await h.cc('clear');await field();const s=await h.apart(2),a=await make('UA_good',s[0]);
+ for(const [x,y] of [[1920,1080],[1000,800],[640,900],[2560,1080],[720,405],[400,300]]){await h.resize(x,y);const r=await ev(()=>{const c=document.querySelector('#game').getBoundingClientRect(),d=document.querySelector('#game');return [c.left,c.top,c.width,c.height,d.width,d.height,innerWidth,innerHeight,document.documentElement.scrollWidth,document.documentElement.scrollHeight]});
+  const k=Math.min(x/712,y/400);ok('a window of '+x+' x '+y+': as large as fits, in the middle, no scroll bars',Math.abs(r[2]-712*k)<2&&Math.abs(r[3]-400*k)<2&&Math.abs(r[0]*2+r[2]-x)<2&&Math.abs(r[1]*2+r[3]-y)<2&&r[8]<=x&&r[9]<=y,r.map(Math.round).join());
+  // the pointer stood at an edge of the new window for a moment, and the map has moved
+  await h.at(430,200);await h.cc('cam',s[0].tx,s[0].ty);await w(1200);await h.key('Space');const u=await unit(a.id);await h.click(u.x,u.y);ok('   and a click hits what it points at',await sel()==='UA_good',await sel())}
+ await h.resize(1280,720);await h.at(430,200);await w(400);const cam=async()=>+await h.get('game.level.camera.posX');
+ await h.cc('cam',10,10);await w(1200);await h.hold('ArrowRight');await w(300);await ev(()=>{dispatchEvent(new Event('blur'))});await w(500);const c1=await cam();await w(500);ok('another window takes over: the map stands still although a key was down',c1===await cam());await h.let('ArrowRight');
+ const n=()=>h.get('game.level.count'),hide=v=>ev(v=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>v});document.dispatchEvent(new Event('visibilitychange'))},v);await hide(true);await w(200);const t=await n();await w(900);ok('out of sight a battle against the computer rests',t===await n());await hide(false);await w(500);ok('and goes on',+await n()>+t);
+ const save=await ev(()=>{Player.root.CC.speed;Player.root.ccSave();return Object.keys(localStorage).filter(k=>/^cac:/.test(k)).join()});ok('what is saved lies in this browser',/cac:legocrystalien/.test(save),save);await h.start();ok('a reload starts at the title',(await h.state()).mode==='splash')};

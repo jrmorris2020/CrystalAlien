@@ -39,6 +39,14 @@ function ccMatchInit(L)
    L.ccFog = false;
    L.ccRally = {good:new Object(),evil:new Object()};
 }
+// a turret with nothing to shoot at turns to and fro
+function ccIdle(b)
+{
+   var s = b.stats;
+   if(!s.weapon || !s.rotatable || b.count % 4 || !b.blink || (b.friend ? b.parent.powerOff : b.parent.powerOffOppo)){ return undefined; }
+   var a = b.angle + sgn(Math.sin(b.count / 100)) * 0.0625;
+   b.angle = a >= 1 ? a - 1 : a < 0 ? a + 1 : a;
+}
 // ---- orders ----
 function ccOrder(L, side, k, o)
 {
@@ -75,10 +83,38 @@ function ccRunOrders(L)
       ccExec(L,o);
    }
 }
+// something for the ears and eyes of whoever plays that side: a sound, a line of text (its name) and what it is about, for the button
+// that jumps there. In a match between two people the twin only writes it down (twin.as)
+function ccSay(L, side, snd, line, o)
+{
+   if(ccTwo)
+   {
+      ccNote("say",side,snd,line,o ? o.posX : 0,o ? o.posY : 0);
+      return undefined;
+   }
+   if(side == L.parent.team && !L.ccB[side]){ ccSayNow(L,snd,line,o); }
+}
+function ccSayNow(L, snd, line, o)
+{
+   if(o){ L.ccAl = {x:o.posX,y:o.posY,t:L.count}; }
+   if(snd.length){ L.parent.sfx.play(snd); }
+   if(!line.length){ return undefined; }
+   var s = dialogue(line);
+   if(line == "int_cc_trap_set")
+   {
+      // when it is live and when it is gone, the first three times
+      if(CC.trs > 2){ return undefined; }
+      CC.trs = CC.trs ? CC.trs + 1 : 1;
+      ccSave();
+      s = s.split("#").join(Math.round(ccTrap.arm / 23)).split("*").join(Math.round(ccTrap.life / 23));
+   }
+   L.parent.hud.showMessage(s);
+}
 function ccWake(u, me)
 {
    u.count += u.stats.reaction - u.count % u.stats.reaction - ccRnd(20);
-   if(me)
+   // in the twin nobody is meant: whoever gave the order sees his own troops light up at once (roll.as), and nobody else should
+   if(me && !ccTwo)
    {
       u.hilite = true;
       u.ordered = true;
@@ -86,7 +122,9 @@ function ccWake(u, me)
 }
 function ccExec(L, o)
 {
-   var me = o.s == L.parent.team && !L.ccB[o.s];
+   if(ccTwo && ccTwoOrder(L,o)){ return undefined; }
+   // whether a person gave it. In the twin both sides are people
+   var me = ccTwo || o.s == L.parent.team && !L.ccB[o.s];
    var us = new Array();
    var i = 0;
    while(i < o.u.length)
@@ -122,6 +160,7 @@ function ccExec(L, o)
          var b = us[i].ccBox;
          if(b){ us[i].nav.voyage((b.tx - 0.5) * 96,(b.ty - 0.5) * 96,me); }
          else { us[i].nav.voyage(o.x,o.y,me); }
+         if(ccTwo){ us[i].hilite = false; }
          // somebody is on that crystal already, or it has not grown: another one of the box
          if(b && (L.arena.tiles[b.tx][b.ty] || !(L.arena.baits[b.tx][b.ty] > ccRipe))){ ccGraze(us[i].nav); }
          if(me || ccSkOn){ ccLeave(us[i]); }

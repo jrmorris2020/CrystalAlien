@@ -3,3 +3,6 @@ imp/
 tmp.swf
 __pycache__/
 dev.swf
+imp_pc/
+tmp_pc.swf
+pc.swf

@@ -15,16 +15,11 @@ function layout(){const w=innerWidth,h=innerHeight,d=Math.min(light?1.5:2,window
 addEventListener('resize',()=>{layout();draw()});addEventListener('orientationchange',()=>setTimeout(()=>{layout();draw()},300));
 
 // ---- loading ----
-async function load(url,show){const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);const all=+r.headers.get('x-size')||SIZE[url]||0;if(!r.body||!r.body.getReader)return r.arrayBuffer();
+async function load(url,show,fresh){const r=await fetch(url,fresh?{cache:'reload'}:{});if(!r.ok)throw Error(url+' '+r.status);const all=+r.headers.get('x-size')||SIZE[url.split('?')[0]]||0;if(!r.body||!r.body.getReader)return r.arrayBuffer();
  const g=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await g.read();if(done)break;parts.push(value);n+=value.length;if(all)show(Math.min(1,n/all))}const o=new Uint8Array(n);let p=0;for(const x of parts){o.set(x,p);p+=x.length}return o.buffer}
 const SIZE={'game.bin':/*GAME*/6554809,'fine.bin':/*FINE*/10110108,'retro.bin':/*RETRO*/0},bar=s=>f=>{$(s+' i').style.width=Math.round(f*100)+'%'};
-const wants=()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('cac:')){const d=JSON.parse(localStorage.getItem(k));if(d&&d.cc&&(d.cc.px||d.cc.hd))return d.cc.px?'retro':'fine'}}}catch(e){}return ''};
-const have={};let asking=false;
-// 0: the original's pictures, 1: the upscaled ones, 2: 16-bit. Only this player can do the last; it draws other pictures by itself
-P.host.ccArt=k=>{P.retro=k===2;P.dirty=true;return 1};
-// the other two sets come when they are first switched on; the game waits for them
-async function getSet(set,show){if(have[set]||asking)return;asking=true;try{const b=await load(set+'.bin',show);P.more(set,b);have[set]=true;P.dirty=true}catch(e){P.fail('pictures: '+set,e);P.retro=false;const r=P.root;if(r&&r.CC){r.ccArtLost();P.flush()}P.want=false;P.dirty=true}asking=false}
-(async()=>{layout();try{const b=await load('game.bin',bar('#bar'));P.boot(b);const set=wants();if(set)await getSet(set,bar('#bar'));
+P.sets.load=(s,show,fresh)=>load(s+'.bin?'+P.packs[s].id,show,fresh);
+(async()=>{layout();try{const b=await load('game.bin',bar('#bar'));P.boot(b);await P.sets.start(bar('#bar'));
   // the pictures the first screens need, so that nothing pops up late
   layout();cover.className='ready';
   note.textContent=crashed?'The game stopped by itself last time. It now draws with less memory.':navigator.standalone||matchMedia('(display-mode: standalone)').matches?'':/iPhone|iPod/.test(navigator.userAgent)?'For full screen: Share, then Add to Home Screen':''}
@@ -39,10 +34,11 @@ function wake(){const a=P.audio();if(a&&a.state!=='running'&&a.resume)a.resume()
 
 // ---- clock ----
 let last=0,acc=0;
-function draw(){if(!on)return;const m=P.draw();if(P.want){const set=P.want;$('#wait').style.display='flex';P.want=false;getSet(set,bar('#bar2')).then(()=>{$('#wait').style.display='none'})}return m}
+function draw(){if(!on)return;const m=P.draw();P.sets.ask(bar('#bar2'));return m}
 function loop(t){requestAnimationFrame(loop);if(!on||P.paused){last=t;return}const d=Math.min(250,t-last);last=t;acc+=d;const step=1000/P.rate;let n=0;
- if(asking){acc=0;return}
- while(acc>=step){acc-=step;if(!stall&&n<2){P.frame();n++}}
+ // while pictures load the game waits, but not a match against somebody else (roll.js)
+ const go=P.sets.busy&&P.roll;if(P.sets.busy&&!go){acc=0;return}
+ while(acc>=step){acc-=step;if((!stall||go)&&n<2){P.frame();n++}}
  // a picture that is still being unpacked holds the clock for a moment, so nothing is ever missing
  if(P.dirty||stall){const m=draw();stall=m?stall||t:0;if(stall&&t-stall>2500)stall=0}}
 function begin(){if(on||cover.className!=='ready')return;wake();cover.style.display='none';keep('mobile:on','1');on=true;P.frame();P.root.gotoAndPlay(P.root._totalframes);P.flush();P.prepareSounds(6);last=performance.now();requestAnimationFrame(loop);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}

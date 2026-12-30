@@ -1,5 +1,5 @@
-"""The game's pictures: trim() cuts away the empty space around them, finer() adds a second set at twice the size to switch to.
-Both work on the finished list of tags [(type, body), ...] of the SWF."""
+"""The game's pictures: trim() cuts away the empty space around them, finer() adds two more sets to switch to, one at twice the size and
+the 16-bit one (retro.py). Both work on the finished list of tags [(type, body), ...] of the SWF; web.py reads the result with owners()."""
 import struct,zlib,io,json,zipfile,re
 import numpy as np
 H=lambda q,k:struct.unpack('<H',q[k:k+2])[0]
@@ -49,6 +49,37 @@ def shape(t,q):
         else: raise ValueError(ty)
         F.append((a,k,ty,i,m))
     return s,F,k
+def fills(t,q):
+    """like the fills of shape(), and those too that some shapes bring in half way through their edges"""
+    v=VER[t];k=rect(q,2);F=[]
+    if v==4: k=rect(q,k)+1
+    def one(k):
+        a=k;ty=q[k];k+=1;i=m=None
+        if ty==0: k+=4 if v>2 else 3
+        elif ty in(16,18,19): _,k=readmat(q,k);k+=1+(q[k]&15)*(5 if v>2 else 4)+(2 if ty==19 else 0)
+        else: i=H(q,k);m,k=readmat(q,k+2)
+        F.append((a,k,ty,i,m));return k
+    def styles(k):
+        n=q[k];k+=1
+        if n==255 and v>1: n=H(q,k);k+=2
+        for _ in range(n): k=one(k)
+        n=q[k];k+=1
+        if n==255: n=H(q,k);k+=2
+        for _ in range(n):
+            k+=2
+            if v<4: k+=4 if v>2 else 3;continue
+            f=H(q,k);k+=4 if (f>>4&3)==2 else 2;k=one(k) if f&8 else k+4
+        return k
+    x=Bits(q,styles(k));nf=x.u(4);nl=x.u(4)
+    while True:
+        if x.u(1):
+            line=x.u(1);n=x.u(4)+2;both=not line or x.u(1);x.p+=n*(2 if line else 4) if both else 1+n
+            continue
+        f=x.u(5)
+        if not f: return F
+        if f&1: n=x.u(5);x.p+=2*n
+        x.p+=nf*((f>>1&1)+(f>>2&1))+nl*(f>>3&1)
+        if f&16: x=Bits(q,styles(x.end()));nf=x.u(4);nl=x.u(4)
 def box(t,q,F,k):
     """the rectangle a shape draws, when it is nothing but one upright rectangle filled with one picture; else None"""
     if q[k]: return None   # it has lines
@@ -103,6 +134,56 @@ def exports(q):
     k=2;o=[]
     for _ in range(H(q,0)): e=q.index(b'\0',k+2);o.append((H(q,k),q[k+2:e].decode('latin1')));k=e+1
     return o
+def read(t,q,tables=b''):
+    """a picture as rows of red, green, blue and opacity, the colours at full strength; tables: what the oldest kind of JPEG leaves out"""
+    from PIL import Image
+    def jpg(x):
+        for k in(0,1): x=x.replace(b'\xff\xd9\xff\xd8',b'',1) if x.startswith(b'\xff\xd9\xff\xd8') or k and b'\xff\xd9\xff\xd8' in x[:4096] else x
+        return np.array(Image.open(io.BytesIO(x)).convert('RGB'))
+    def full(c): return np.dstack([c,np.full(c.shape[:2],255,np.uint8)])
+    def strong(c,a): return np.dstack([np.rint(np.clip(c*np.where(a>0,255.0/np.maximum(a,1),0)[...,None],0,255)).astype(np.uint8),a])
+    if t==6: return full(jpg(tables[:-2]+q[4:] if tables.endswith(b'\xff\xd9') else tables+q[2:]))
+    if t==21: return full(jpg(q[2:]))
+    if t==35: n=struct.unpack('<I',q[2:6])[0];x=jpg(q[6:6+n]);a=np.frombuffer(zlib.decompress(q[6+n:]),np.uint8).reshape(x.shape[:2]);return strong(np.minimum(x,a[...,None]).astype(np.float32),a)
+    o,a,pal=pixels(t,q)
+    if pal: k=len(pal[0])//pal[1];p=np.frombuffer(pal[0],np.uint8).reshape(-1,k);c=p[np.minimum(o,pal[1]-1)];a=c[...,3] if k==4 else None;c=c[...,:3]
+    else: c=o[...,1:];a=a if t==36 else None
+    return full(c) if a is None else strong(c.astype(np.float32),a)
+def records(q):
+    """the parts of a button: where each one starts and ends, the states it shows in (8: only where it can be hit), and what it is"""
+    k=5;o=[]
+    while q[k]:
+        a=k;assert not q[a]&48,'a button with filters';_,k=readmat(q,k+5);x=Bits(q,k);n=x.u(1)+x.u(1);n*=4*x.u(4);x.p+=n;k=x.end();o.append((a,k,q[a]&15,H(q,a+1)))
+    return o
+def kids(t,q):
+    """(character, frame) of everything in a clip or button"""
+    if t==34: return [(c,1) for *_,c in records(q)]
+    o=[];f=1
+    for tt,p in inner(q):
+        if tt==1: f+=1
+        elif tt in(26,70) and p[0]&2: o.append((H(p,3 if tt==26 else 4),f))
+        elif tt==4: o.append((H(p,0),f))
+    return o
+PIC=(6,20,21,35,36);SETS=('','_hd','_px')
+def owners(L):
+    """{picture: (set, symbol or (symbol, clip in it) or ((symbol, clip), clip in that))}; the sets: 0 original, 1 upscaled, 2 16-bit"""
+    D={H(q,0):(t,q) for t,q in L if t in PIC or t in VER or t in(34,39)};X={n:i for t,q in L if t==56 for i,n in exports(q)};own={};seen=set()
+    both={i for i,(t,q) in D.items() if t==39 and any(tt==12 and b'ccW' in p for tt,p in inner(q))}   # clips that hold one picture of every set
+    def walk(i,key,s,deep):
+        if (i,s) in seen or i not in D: return
+        seen.add((i,s));t,q=D[i]
+        if t in PIC: own.setdefault(i,(s,key))
+        elif t in VER:
+            for f in fills(t,q): walk(f[3],key,s,deep)
+        else:
+            for c,f in kids(t,q): walk(c,key if deep>1 else (key,c),f-1 if i in both and not s else s,deep+1)
+    for s,end in enumerate(SETS):
+        for n,i in sorted(X.items(),key=lambda t:t[1]):
+            if s==next((k for k in(1,2) if n.endswith(SETS[k])),0): walk(i,n,s,0)
+    return own
+def family(key):
+    """what shares its colours: all pictures of one unit, building or pointer, one film scene, one key"""
+    k=key if isinstance(key,tuple) else (key,0);return k if not isinstance(k[0],tuple) else k[0] if k[0][0] in('unit','building','cursor') else k[0]+k[1:]
 def trim(L):
     """Most pictures are a small figure on a large empty canvas. The empty part was held in graphics memory and drawn,
     for every unit, building and shadow, every frame. Outer sizes stay as they were, since the scripts centre things by them."""
@@ -155,26 +236,30 @@ def parts(t,q):
 def join(P):
     f=(P['f']&0x81)|(2 if P['c'] is not None else 0)|(4 if P['m'] else 0)|(8 if P['x'] else 0)|(16 if P['r'] else 0)|(32 if P['n'] else 0)|(64 if P['k'] else 0)
     return raw(P['t'],bytes([f])+(bytes([P['g']]) if P['t']==70 else b'')+struct.pack('<H',P['d'])+(struct.pack('<H',P['c']) if P['c'] is not None else b'')+P['m']+P['x']+P['r']+P['n']+P['k']+P['z'])
-def newfill(t,q,fn):
-    """the shape with every picture fill passed through fn(kind, picture, matrix)"""
-    s,F,k=shape(t,q);o=q[:F[0][0]]
+def newfill(t,q,fn,F=None):
+    """the shape with every picture fill passed through fn(kind, picture, matrix); F: the fills, if not only those at the start"""
+    F=F or shape(t,q)[1];o=b'';k=0
     for a,b,ty,i,m in F:
         n=fn(ty,i,m) if i is not None and i!=65535 else None
-        o+=q[a:b] if n is None else bytes([n[0]])+struct.pack('<H',n[1])+writemat(n[2])
+        o+=q[k:a]+(q[a:b] if n is None else bytes([n[0]])+struct.pack('<H',n[1])+writemat(n[2]));k=b
     return o+q[k:]
-STEP=bytes([0x96,6,0,0])+b'ccHD\0'+b'\x1c\x12\x9d\2\0\5\0\x81\2\0\1\0'+bytes([0x96,5,0,0])+b'ccW\0'+bytes([0x96,2,0,5,1])+b'\x1d\7\0'
-def finer(L,hd,clones,wraps,first,off,extra={}):
-    """Adds the pictures of the zip file hd, twice as fine as the originals, without touching those.
-    clones: symbols that get a complete second version, name + _hd, for things that come, go and change all the time.
-    off: what trim() returned. extra: the same for pictures that are not in the zip file, id: (picture, or its tag type and body, and its box).
-    wraps: symbols in which each picture becomes a little clip holding both versions, which can be switched where it stands."""
+STEP=bytes([0x96,7,0,0])+b'ccSet\0'+b'\x1c\x9f\1\0\0'+bytes([0x96,5,0,0])+b'ccW\0'+bytes([0x96,2,0,5,1])+b'\x1d\0'   # gotoAndStop(ccSet); ccW = true;
+KEEP=bytes([0x96,7,0,0])+b'ccSet\0'+b'\x1c'+bytes([0x96,8,0,7])+b'\1\0\0\0'+b'\0p\0'+b'\x1c'+bytes([0x96,13,0,0])+b'gotoAndStop\0'+b'\x52\x17\0'   # p.gotoAndStop(ccSet);
+def finer(L,hd,clones,wraps,first,off,extra={},old=None):
+    """Adds two sets of pictures without touching the originals: those of the zip file hd, twice as fine, and the 16-bit ones.
+    clones: symbols that get complete further versions, name + _hd and name + _px, for things that come, go and change all the time.
+    off: what trim() returned. extra: finer pictures that are not in the zip file, id: (picture, or its tag type and body, and its box).
+    old: fn(kind, picture, matrix, new) says how a 16-bit picture fills a shape, or None to leave it; new stores one.
+    wraps: symbols in which each picture becomes a little clip holding all versions, which can be switched where it stands: _global.ccSet
+    is the frame to show, 1 the original, 2 the finer, 3 the 16-bit one. Scripts cannot reach into a button; what stands in one looks by itself."""
     AT=index(L);X={n:i for t,q in L if t==56 for i,n in exports(q)};Z=zipfile.ZipFile(hd);B={int(k):v for k,v in json.loads(Z.read('box.json')).items()};B.update({i:b for i,(_,b) in extra.items()});get=lambda i: extra[i][0] if i in extra else Z.read(f'{i}.jpg')
-    names=set(Z.namelist())|{f'{i}.jpg' for i in extra};N=[];free=[first];PIC={};COPY={}
-    def new(t,body): i=free[0];free[0]+=1;assert i not in AT;N.append((t,struct.pack('<H',i)+body));return i
+    names=set(Z.namelist())|{f'{i}.jpg' for i in extra};N=[];free=[first,first+15000];PIC={};COPY={};BT={H(q,0):n for n,(t,q) in enumerate(L) if t==34}
+    # the finer pictures have numbers of their own, so that phone and desktop can share one file of them: the 16-bit ones differ
+    def new(t,body,k=0): i=free[k];free[k]+=1;assert i not in AT and (k or i<first+15000);N.append((t,struct.pack('<H',i)+body));return i
     def pic(i):
         if i not in PIC:
             PIC[i]=None
-            if f'{i}.jpg' in names: g=get(i);PIC[i]=new(*g) if isinstance(g,tuple) else new(35 if B[i][4] else 21,g)
+            if f'{i}.jpg' in names: g=get(i);PIC[i]=new(*(g if isinstance(g,tuple) else (35 if B[i][4] else 21,g)),1)
         return PIC[i]
     def fine(ty,i,m):
         # what is stretched out of shape, like the sidebar's edge and the frame around the map, stays the original
@@ -184,63 +269,78 @@ def finer(L,hd,clones,wraps,first,off,extra={}):
         a,d,b,c,tx,ty_=m;x,y=(u-v for u,v in zip(B[i][:2],off.get(i,(0,0))))
         return soft,p,(a//2,d//2,b//2,c//2,tx+(a*x+c*y>>16),ty_+(b*x+d*y>>16))
     def soften(ty,i,m): s={66:64,67:65}.get(ty,ty);return (s,i,m) if s!=ty else None
-    def leaf(i,shadow):
-        k=(i,shadow)
+    def leaf(i,how):
+        k=(i,how)
         if k not in COPY:
-            t,q=L[AT[i]];COPY[k]=i
-            try: r=newfill(t,q,soften if shadow else fine)
-            except (ValueError,IndexError): r=q
+            t,q=L[AT[i]];COPY[k]=i;F=fills(t,q)
+            if how!='old': F=F[:len(shape(t,q)[1])]   # the finer set only has pictures for the fills at the start
+            r=newfill(t,q,{'fine':fine,'shadow':soften,'old':lambda *a: old(*a,new)}[how],F) if F else q
             if r!=q: COPY[k]=new(t,r[2:])
         return COPY[k]
-    def copy(i,shadow=False):
-        """a second version of a character, or the same one when nothing in it has a finer picture"""
-        k=(i,shadow)
+    def copy(i,how):
+        """another version of a character, or the same one when nothing in it has another picture"""
+        k=(i,how)
         if k in COPY: return COPY[k]
         if i not in AT: return i
         t,q=L[AT[i]]
-        if t in VER: return leaf(i,shadow)
+        if t in VER: return leaf(i,how)
         if t!=39: return i
         COPY[k]=i;o=q[2:4];ch=False
         for tt,p in inner(q):
             if tt in(26,70):
                 P=parts(tt,p)
                 if P['c'] is not None:
-                    n=copy(P['c'],shadow or P['n']==b'shadow\0');ch=ch or n!=P['c'];P['c']=n;o+=join(P);continue
+                    n=copy(P['c'],'shadow' if how=='fine' and P['n']==b'shadow\0' else how);ch=ch or n!=P['c'];P['c']=n;o+=join(P);continue
             o+=raw(tt,p)
         if ch: COPY[k]=new(39,o)
         return COPY[k]
     EX=[]
-    for n in clones:
-        i=copy(X[n]);assert i!=X[n],n;EX.append((i,n+'_hd'))
-    BOTH={};done=set()
+    for how,end in(('fine','_hd'),('old','_px')):
+        for n in clones:
+            if how=='fine' or old: i=copy(X[n],how);assert i!=X[n],n;EX.append((i,n+end))
+    BOTH={};LIVE={};done=set();put=lambda c,name=b'':raw(26,bytes([6|(32 if name else 0)])+struct.pack('<HH',1,c)+writemat((65536,65536,0,0,0,0))+name)
     def both(i):
-        """the clip that holds a picture's two versions"""
+        """the clip that holds a picture's versions"""
         if i not in BOTH:
-            h=leaf(i,False);BOTH[i]=i
-            if h!=i:
-                pl=lambda c:raw(26,b'\6'+struct.pack('<HH',1,c)+writemat((65536,65536,0,0,0,0)))
-                BOTH[i]=new(39,struct.pack('<H',2)+raw(12,STEP)+pl(i)+raw(1,b'')+raw(28,struct.pack('<H',1))+pl(h)+raw(1,b'')+raw(0,b''))
+            V=[i,leaf(i,'fine'),leaf(i,'old') if old else i];BOTH[i]=i
+            if set(V)!={i}: BOTH[i]=new(39,struct.pack('<H',3)+raw(12,STEP)+b''.join((raw(28,struct.pack('<H',1)) if n else b'')+put(c)+raw(1,b'') for n,c in enumerate(V))+raw(0,b''))
         return BOTH[i]
-    def wrap(i):
-        if i in done or i not in AT or L[AT[i]][0]!=39: return
+    def live(i):
+        """the same for the inside of a button: it looks every turn which one is wanted"""
+        if i not in LIVE: h=both(i);LIVE[i]=i if h==i else new(39,struct.pack('<H',2)+put(h,b'p\0')+(raw(12,KEEP)+raw(1,b''))*2+raw(0,b''))
+        return LIVE[i]
+    def wrap(i,both=both):
+        if i in done or i not in AT or L[AT[i]][0]!=39:
+            if i in BT and i not in done: done.add(i);button(i)
+            return
         done.add(i);q=L[AT[i]][1];o=q[:4];there={};ch=False
         for tt,p in inner(q):
             if tt in(5,28): there.pop(H(p,2 if tt==5 else 0),None)
             if tt in(26,70):
-                P=parts(tt,p);old=there.get(P['d']);clip=False
-                if P['c'] is not None and P['c'] in AT:
-                    wrap(P['c'])
+                P=parts(tt,p);was=there.get(P['d']);clip=False
+                if P['c'] is not None and (P['c'] in AT or P['c'] in BT):
+                    wrap(P['c'],both)
                     # masks stay as they are
-                    if L[AT[P['c']]][0] in VER and not P['k'] and both(P['c'])!=P['c']: P['c']=both(P['c']);ch=clip=True
-                    if P['f']&1 and old and (clip or old['clip']):
+                    if P['c'] in AT and L[AT[P['c']]][0] in VER and not P['k'] and both(P['c'])!=P['c']: P['c']=both(P['c']);ch=clip=True
+                    if P['f']&1 and was and (clip or was['clip']):
                         # a clip cannot take another one's place in one step as a shape can: take away, then put, all else as it was
                         o+=raw(28,struct.pack('<H',P['d']));P['f']&=~1
-                        for z in 'mxrnk': P[z]=P[z] or old[z]
-                        if P['t']==26 and old['t']==70: P['t'],P['g'],P['z']=70,old['g'],old['z']
-                elif old: clip=old['clip']
-                there[P['d']]={**(old or {}),**{z:v for z,v in P.items() if v or not old},'clip':clip};o+=join(P);continue
+                        for z in 'mxrnk': P[z]=P[z] or was[z]
+                        if P['t']==26 and was['t']==70: P['t'],P['g'],P['z']=70,was['g'],was['z']
+                elif was: clip=was['clip']
+                there[P['d']]={**(was or {}),**{z:v for z,v in P.items() if v or not was},'clip':clip};o+=join(P);continue
             o+=raw(tt,p)
         if ch: L[AT[i]]=(39,o)
+    def button(i):
+        n=BT[i];t,q=L[n];o=q[:5];k=5
+        for a,e,st,c in records(q):
+            wrap(c,live);h=live(c) if c in AT and L[AT[c]][0] in VER and st&7 else c;o+=q[k:a];k=e
+            if h==c: o+=q[a:e];continue
+            if st&8: o+=bytes([q[a]&~7])+q[a+1:e]   # where it can be hit stays a plain shape
+            o+=bytes([q[a]&~8])+struct.pack('<H',h)+q[a+3:e]
+        o+=q[k:];at=H(q,3);L[n]=(t,o[:3]+struct.pack('<H',at+len(o)-len(q) if at else 0)+o[5:])
+    # first what stands in buttons, because the same clip may also stand elsewhere
+    for n in BT: wrap(n)
     for n in wraps: wrap(X[n])
     return N,EX,B,Z
 def raw(t,q): return struct.pack('<H',t<<6|63)+struct.pack('<I',len(q))+q if len(q)>=63 or t==39 else struct.pack('<H',t<<6|len(q))+q

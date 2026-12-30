@@ -49,9 +49,13 @@ function ccSkSetup()
    this.construction.shortcuts.UK_good.constructionTime = 12000;
    this.construction.shortcuts.UK_evil.constructionTime = 12000;
    ccTechSetup(this);
-   if(ccSk.both){ cbBrainNew(this,this.parent.team,ccSk.lv2,true); }
-   var E = cbBrainNew(this,foe,ccSk.lv,true);
-   if(ccSkCheats()){ E.yard.speed = ccSkCheat.yard; }
+   // two people: nobody has a commander, and both yards are kept in the twin (twin.as)
+   if(!ccTwo && !ccMir)
+   {
+      if(ccSk.both){ cbBrainNew(this,this.parent.team,ccSk.lv2,true); }
+      var E = cbBrainNew(this,foe,ccSk.lv,true);
+      if(ccSkCheats()){ E.yard.speed = ccSkCheat.yard; }
+   }
    var i = 0;
    var a = ["good","evil"];
    this.ccEye = new Object();
@@ -158,8 +162,9 @@ function ccSkScreen(side)
    ccPanelArt(133,12,600,328);
    ccText("c20",183,24,"SKIRMISH");
    ccSkDraw();
-   ccButton(238,347,"START",ccSkStart);
-   ccButton(434,347,"BACK",ccBack);
+   var o = ccOnDoor();
+   ccButton(238 - 98 * o,347,"START",ccSkStart);
+   ccButton(434 + 98 * o,347,"BACK",ccBack);
 }
 function ccSkDraw()
 {
@@ -254,6 +259,7 @@ function ccSkStart()
 // ---- result ----
 function ccSkDebrief(g)
 {
+   if(ccOn.match){ ccOnDebrief(g,""); return undefined; }
    var L = g.level;
    var win = L.victory;
    var t = L.count / 23;

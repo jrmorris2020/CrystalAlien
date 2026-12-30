@@ -149,7 +149,7 @@
    this.doSnow = function()
    {
       this.ccSnow = true;
-      this.ccG.src = cfPic("cc_snow");
+      this.ccG.src = cfPic(cfFine("cc_snow"));
       var c = new Color(this.terrainMC);
       c.setTransform({ra:110,rb:52,ga:150,gb:82,ba:180,bb:98,aa:100,ab:0});
       this.windBitmap = flash.display.BitmapData.loadBitmap("snow");
@@ -671,6 +671,10 @@
       else if(L.ccStop)
       {
          w = dialogue("int_cc_stop");
+      }
+      else if(ccPC && L.control.selected.length && ccTip(L))
+      {
+         w = dialogue(L.control.selected[0].isBuilding ? "int_deselect_b" : "int_deselect").toUpperCase();
       }
       if(w != this.ccWord)
       {

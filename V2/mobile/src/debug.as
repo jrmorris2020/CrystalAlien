@@ -3,7 +3,7 @@
 // the map: one level back; hold time and put down anything for nothing; change sides with the enemy; one level on.
 // What touches the match is an order like any other ("make", "swap"). Results do not count while it is on (cheatsEnabled).
 ccDbKeys = ["prev","wand","swap","next"];
-ccDbX = 434;
+ccDbX = @DBX@;
 ccDbY = 348;
 ccDbLevels = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,26,27,28,29,31,32,33];
 ccDbKinds = ["BB","BC","BD","BE","BF","BG","BH","BL","UA","UB","UC","UD","UE","UF","UG","UH","UP","UR","US"];
@@ -26,12 +26,12 @@ function ccDbBar(H, m, t)
    a._visible = false;
    // turn, time and speed, to name a moment by
    a = m.attachMovie("cc_t_r14","db_text",15);
-   a._x = 228;
+   a._x = @DBT@;
    a._y = 372;
    a.tf.textColor = 16777215;
    a.filters = [new flash.filters.GlowFilter(0,1,3,3,10,1)];
    // the news lines rise from behind the bar otherwise
-   H.MC.messageUp._y = 244;
+   H.MC.messageUp._y = @DBM@;
 }
 function ccDbText(H, L)
 {
@@ -44,6 +44,7 @@ function ccDbText(H, L)
 // which key of the bar lies under a finger
 function ccDbKey(x, y)
 {
+   if(ccMir){ return ""; }
    if(!TESTMODE || y < ccDbY - 4 || x < ccDbX || x >= ccDbX + 224){ return ""; }
    return ccDbKeys[Math.floor((x - ccDbX) / 56)];
 }
