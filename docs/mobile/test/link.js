@@ -25,12 +25,18 @@ P.link={LOBBY,on(what,f){ears[what]=f;if(what==='msg'&&f)soon(pour)}};
 // ---- a worse line, to try things out on a real phone: ?net=relay,delay:200,jitter:50,loss:0.1 ----
 {const m=/[?&]net=([^&]*)/.exec(location.search);if(m)for(const x of decodeURIComponent(m[1]).split(',')){const [k,v]=x.split(':');if(['relay','delay','jitter','loss'].includes(k))N.test[k]=v===undefined?true:+v}}
 
-// ---- the link that joins: the page's address with #123456 or ?join=123456 behind it ----
+// ---- the link that joins: the page's address with #123456 or ?join=123456 behind it. With #h123456 the page comes back to wait there ----
 let wanted='';
-const look=()=>{const m=/^#(\d{6})$/.exec(location.hash)||/[?&]join=(\d{6})(?:&|$)/.exec(location.search);if(!m)return false;wanted=m[1];try{history.replaceState(null,'',location.pathname)}catch(e){}return true};
+const look=()=>{const m=/^#(h?\d{6})$/.exec(location.hash)||/[?&]join=(\d{6})(?:&|$)/.exec(location.search);if(!m)return false;wanted=m[1];try{history.replaceState(null,'',location.pathname)}catch(e){}return true};
 // a friend may open it on the other kind of device. The page says in OTHER who is better off with the other version, and where that is
 if(look()){const o=window.OTHER;if(o&&window.matchMedia&&matchMedia(o.on).matches)location.replace(o.at+'#'+wanted)}
 addEventListener('hashchange',()=>{if(look())cc('want')});
+// ---- the newest version of the page. A phone starts with what it has kept and fetches a new version meanwhile (sw.js): wait until that is
+// there, or the page would come back as old as it was. What it was asked for comes along ----
+const back=code=>{if(/^h?\d{6}$/.test(code))try{history.replaceState(null,'',location.pathname+'#'+code)}catch(e){}location.reload()};
+async function renew(code){const s=navigator.serviceWorker;try{const r=s&&await s.getRegistration();if(r){await r.update();const w=r.installing||r.waiting;
+  if(w)await new Promise(ok=>{const f=()=>{if(w.state==='activated'||w.state==='redundant')ok()};w.addEventListener('statechange',f);f();setTimeout(ok,120000)})}}catch(e){}back(code)}
+P.link.fresh=()=>back(wanted);
 const link=()=>location.origin+location.pathname+'#'+N.code,touch='ontouchstart'in window&&navigator.maxTouchPoints>0;
 function share(){const u=link(),copy=()=>{const c=navigator.clipboard;return c&&c.writeText?c.writeText(u):Promise.reject()},show=()=>{window.prompt('Send this link to the other player',u)};
  if(touch&&navigator.share)navigator.share({url:u}).catch(e=>{if(!e||e.name!=='AbortError')copy().then(()=>cc('copied')).catch(show)});else copy().then(()=>cc('copied')).catch(show)}
@@ -44,9 +50,9 @@ function stay(){const want=N.state&&N.state!=='closed'&&!document.hidden,w=navig
 document.addEventListener('visibilitychange',stay);
 
 // ---- what the screens may ask for: flash.external.ExternalInterface.call("ccNet", what, ...) ----
-const DO={can:()=>N.can()?1:0,rules:()=>P.rules||'',host:c=>{N.host(c)},join:(c,patient)=>{N.join(c,!!patient)},close:()=>{N.close()},send:o=>N.send(o)?1:0,
+const DO={can:()=>N.can()?1:0,rules:()=>P.rules||'',made:()=>P.made||0,host:c=>{N.host(c)},join:(c,patient)=>{N.join(c,!!patient)},close:()=>{N.close()},send:o=>N.send(o)?1:0,
  code:()=>N.code,rtt:()=>N.rtt,via:()=>N.via,wanted:()=>{const c=wanted;wanted='';return c},
  // 2: the phone's own sheet for sending things, 1: only copying
- share,canshare:()=>touch&&navigator.share?2:1,reload:()=>{location.reload()}};
+ share,canshare:()=>touch&&navigator.share?2:1,reload:c=>{renew(c)}};
 P.host.ccNet=(what,...a)=>DO[what]?DO[what](...a):undefined;
 })();
