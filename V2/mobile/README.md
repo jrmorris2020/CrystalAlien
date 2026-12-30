@@ -13,7 +13,7 @@ It starts from V1's phone version and shares no code with V1.
 
 | Astronauts | Aliens | Price | Health | Limit | What has to stand first | Good for |
 |---|---|---|---|---|---|---|
-| Pathfinder Scout (new) | Skitter Scout (new) | $300 | 75 | 2 | Training Camp | Finding the enemy and fetching supply crates. As fast as a Trike |
+| Pathfinder Scout (new) | Skitter Scout (new) | $300 | 75 | 2 | Training Camp | Finding the enemy and fetching supply crates. Faster than a Trike |
 | Crystal Reaper | Crystal Ravager (new) | $900 | 500 | 3 | Vehicle Factory | Cutting down soldiers and Trikes. Loses to ClawTanks |
 | MT-201 Driller | Crystal Leech (new) | $3,000 | 3,000 | 2 | Headquarters, Vehicle Factory, Radar Station and Technology Centre | Steady money. Has to be defended where it stands |
 | Switch Fighter | Alien Infiltrator | $1,200 | 400 | 2 | Radar Station and Technology Centre | Flying over walls of vehicles. Lasers cannot reach it, rockets can |
