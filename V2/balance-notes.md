@@ -243,6 +243,36 @@ The owner won there at once after one early fight and a dead miner, on Lunatic t
 - **Lunatic** has new ways there (20 to 22 in `cbPlansX`): four miners first. With its old ones a person who only made money at first (`boom`, `pester`) won 28 of 32 as astronauts, now 20 of 48. `jump` wins 1 of 48, `starve` none. What is left: its own former way 20 played by a person (`own20`) wins 62 of 96 as astronauts, 11 of 96 as aliens.
 - A miner can stand still for a minute or more when its own buildings and units block its way at home; before the last changes that happened in 13 of 120 matches (2 on the old ground).
 
+## The small miner box and fewer crystals (30 December 2026, phone and desktop)
+The owner had the miner's box made two by two tiles on every map and the crystals of map 5 cut from 68 tiles to 32, and asked for the balance to be put right after that. What was wanted: longer matches, the leader at half time winning less often, a lost miner that is no lost match, both sides even. About 14,000 matches, Hard against Hard unless it says otherwise.
+
+| | Small box, nothing else changed (300 matches) | Now (500 matches) |
+|---|---|---|
+| Astronauts win, maps 1 to 5 | 54, 77, 60, 18, 70% | 46, 43, 42, 51, 41% (plus or minus 10) |
+| Median length | 11.3 min | 14.6 min |
+| Over in less than 6 minutes | 9% | 4% |
+| Leader at minute 5 wins | 89% | 82% |
+| Leader at half time wins | 92% | 90% |
+| Won from more than 10% behind | 13% | 20% |
+| Not decided after 40 minutes | 1% | 4% (11 of 100 on map 1) |
+
+**What was tried and what stayed** (120 matches a line at first, so 5 points either way are chance)
+- **Mending at home from the start,** not only with a Technology Centre: the leader at minute 5 won 77 to 82% instead of 89%, and up to twice as many matches turned round. While only the Centre gave it, it helped whoever was ahead. The Centre now doubles it.
+- **ClawTanks and Reapers at speed 5, Trikes at 8:** on map 1 matches grew from 7 to 12 minutes, because new troops come out before the winner of a fight arrives.
+- **Technology Centre $2,500 instead of $3,500:** more sides that are behind get one.
+- **No help, or worse:** miners for $1,000 (shorter matches), tougher units (shorter), tougher buildings (the half-time leader won 98%), turrets for $900, lower unit limits, a headquarters that shoots, a weaker headquarters. Turrets twice as strong left 31 of 77 matches undecided.
+- **Crystals on map 5** give 900 at home and 2,400 in the middle instead of 600 and 1,500: about two minutes more.
+- **Starting places:** map 2 astronauts, map 4 both, map 1 and map 5 aliens moved by one tile. Map 4 goes from 0 to 76% within one tile, so play it again after every change.
+- **Map 1:** only the astronauts have a place for a driller on six crystals, theirs earned twice as much, and they won 62 to 67% wherever the headquarters stood. More than four crystals now bring nothing extra there (`dig`).
+
+**The computer.** It sent hurt tanks into the next attack and turned back with three times the enemy's army, so one match in five on maps 1 and 3 took more than 25 minutes. Now it waits until its machines have mended, does not turn back when it has twice what it knows of the enemy, and buys the superweapon without waiting for spare money after minute nine. Four miners first (ways 10 to 12) beat the old ways of maps 2 to 4 in about 65%, so Hard plays those there.
+
+**Rush, greed, turtle, solid defense,** as building lists for equal commanders on all maps: greed beats turtling 85% of 30, solid defense beats a rush 94% of 25 and turtling 73% of 35. A rush beats greed only with three ClawTanks at once, and only on maps 3 to 5 (11 of 13); on maps 1 and 2 greed wins 8 of 10. Solid defense beats greed in 28%.
+
+**Tricks:** ten of the best known, 80 matches each on all maps against Hard and Lunatic (before the last changes to maps 1, 3 and 5): none over 39%. `own24` and `landmen` win 12 of 16 on map 4.
+
+**Lunatic** beats Hard in 70 of 120: 19, 15, 10, 10 and 16 of 24 on maps 1 to 5. So on maps 3 and 4 it is no better than Hard now, because Hard has learned its ways. **Still weak:** the half-time leader wins as often as before; long matches on map 1; greed is hardly punished on the two maps with long roads.
+
 ## Correction
 Earlier notes gave income five times too low, because the game multiplies what a miner or driller brings by five. A miner really brings $1,100 to $1,400 a minute and has paid for itself after about one minute, not five or six. A driller on full crystals brings $2,300 a minute and pays for itself in 80 seconds, not six and a half minutes. That is why drillers now cost $3,000, come late, stop at two and earn by the crystals under them.
 
