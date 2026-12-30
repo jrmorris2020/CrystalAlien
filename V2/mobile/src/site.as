@@ -101,7 +101,7 @@ function BuildingSite(parent, type, free)
       var L = this.parent.parent;
       var U = cfUsed(L);
       var bad = new Array();
-      this.foe = !this.valid && !this.free && ccBeyond(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
+      this.foe = !this.valid && !this.free && ccBeyond(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y,true);
       this.far = this.foe || !this.valid && !this.free && ccFar(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
       // a skirmish driller: any free ground will do as long as enough of it holds crystals
       var dig = ccSkOn && this.stats.refinery;
@@ -150,12 +150,19 @@ function BuildingSite(parent, type, free)
       }
       if(m.message != s){ m.message = s; }
    };
+   // a new headquarters: is it the fog, or is nobody of ours beside it
+   this.fog = function()
+   {
+      var f = this.foot;
+      var L = this.parent.parent;
+      return ccFogBy(L,L.parent.team,this.tilePos.x + f[0],this.tilePos.y + f[1],f[2],f[3]);
+   };
    this.breakGround = function()
    {
       var L = this.parent.parent;
       if(!this.valid)
       {
-         L.parent.hud.showMessage(dialogue(this.foe ? "int_cc_foe" : this.far ? ccBig && this.stats.weapon ? "int_cc_tower" : ccBig && this.stats.isHQ ? "int_cc_nest" : "int_cc_far" : this.dry ? this.road ? "int_cc_road" : "int_cc_dry" : this.stats.refinery && !ccSkOn ? "int_cc_crystals" : "int_cc_room"));
+         L.parent.hud.showMessage(dialogue(this.foe ? "int_cc_foe" : this.far ? ccBig && this.stats.weapon ? "int_cc_tower" : ccBig && this.stats.isHQ ? this.fog() ? "int_cc_nest" : "int_cc_alone" : "int_cc_far" : this.dry ? this.road ? "int_cc_road" : "int_cc_dry" : this.stats.refinery && !ccSkOn ? "int_cc_crystals" : "int_cc_room"));
          return undefined;
       }
       if(this.free && ccDbLost(L,this.type,L.parent.team))
@@ -164,6 +171,8 @@ function BuildingSite(parent, type, free)
          return undefined;
       }
       ccOrder(L,L.parent.team,this.free ? "make" : "place",{n:this.type,x:this.tilePos.x,y:this.tilePos.y});
+      // it stands: what was said about its place has done its work
+      if(L.parent.hud.ccTill){ L.parent.hud.ccTill = 1; }
       this.destroy(true);
       return true;
    };

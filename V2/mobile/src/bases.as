@@ -259,6 +259,27 @@ function ccTower(L, side, x0, y0, w, h)
    }
    return false;
 }
+// what a new headquarters asks of its place, said when it is finished, when its icon is tapped and when it is picked up. The conditions
+// are those of ccCanPlace: free ground, ccBeyond, ccFogBy, and ccFar for the troops or buildings beside it
+function ccBaseLine(o){ return ccBig && o.isHQ ? "int_cc_base" : ""; }
+function ccBaseSay(L, o)
+{
+   if(!ccBaseLine(o).length){ return false; }
+   ccLong(L.parent.hud,dialogue("int_cc_base"));
+   return true;
+}
+// a line too long for the usual second and a half and the usual two rows: it stands a row higher and stays for eight seconds, or until
+// the next one comes (hud.draw, showMessage)
+function ccLong(H, s)
+{
+   var m = H.MC.messageUp;
+   H.showMessage(s);
+   H.ccUp = true;
+   H.ccTill = getTimer() + 8000;
+   m._y -= 24;
+   m.gotoAndStop(20);
+   m.message.message = s.toUpperCase();
+}
 // a new headquarters keeps one tile away from fog of any kind: all of its ground and the ring round it is open
 function ccFogBy(L, side, x0, y0, w, h)
 {

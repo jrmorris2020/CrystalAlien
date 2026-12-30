@@ -108,7 +108,8 @@ function ccSayNow(L, snd, line, o)
       ccSave();
       s = s.split("#").join(Math.round(ccTrap.arm / 23)).split("*").join(Math.round(ccTrap.life / 23));
    }
-   L.parent.hud.showMessage(s);
+   if(line == "int_cc_base"){ ccLong(L.parent.hud,s); }
+   else { L.parent.hud.showMessage(s); }
 }
 function ccWake(u, me)
 {
@@ -428,7 +429,8 @@ function ccCanPlace(L, side, type, x, y, past)
 ccOurs = 0.8;
 ccOursGun = 0.6;
 ccOursOre = 1.25;
-function ccBeyond(L, side, type, x, y)
+// real: only because of the border, not for a rock or the edge of the map (what the player is told, site.as)
+function ccBeyond(L, side, type, x, y, real)
 {
    if(!L.ccD){ return false; }
    var f = ccFoot[type.substr(0,2)];
@@ -444,7 +446,7 @@ function ccBeyond(L, side, type, x, y)
       var j = y + (ccBig ? f[1] + f[3] - 1 : f[1]);
       while(j < y + f[1] + f[3])
       {
-         if(A[i][j] && B[i][j] ? A[i][j] > B[i][j] * n : ccBig){ return true; }
+         if(A[i][j] && B[i][j] ? A[i][j] > B[i][j] * n : ccBig && !real){ return true; }
          j++;
       }
       i++;

@@ -657,6 +657,11 @@
          this.ccTr = t;
          this.MC.training._visible = t == 1;
       }
+      if(this.ccTill && getTimer() > this.ccTill)
+      {
+         this.ccTill = 0;
+         this.MC.messageUp.play();
+      }
       // the line of help at the top of the map
       var w = "";
       var am = L.control.advancedCursorState;

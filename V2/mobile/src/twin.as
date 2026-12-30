@@ -306,7 +306,7 @@ function ccTwoRun(L, side)
       if(p >= s[Y.b].constructionTime)
       {
          Y.bDone = true;
-         ccSay(L,side,"INT_constructioncomplete_building","");
+         ccSay(L,side,"INT_constructioncomplete_building",ccBaseLine(s[Y.b]));
       }
    }
    if(Y.u.length && !Y.uDone)
