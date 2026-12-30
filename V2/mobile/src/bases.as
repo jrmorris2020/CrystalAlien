@@ -13,8 +13,9 @@ ccBigOurs = 0.85;
 // towers stand side by side: each one touches another tower of its side. A line of them begins at a headquarters, with at most so
 // many free tiles between
 ccTowerGap = 1;
-// a tile of crystals grows back until it has given so much: those at home, and those in the middle
-ccBigOre = [600,1500];
+// a tile of crystals grows back until it has given so much: those at home, and those in the middle. There are few of them, so each
+// one is worth having
+ccBigOre = [900,2400];
 // ---- bases ----
 // steps on foot from every base; L.ccD keeps the steps to the nearest one of each side, L.ccD0 those to the first ones
 function ccBases(L)

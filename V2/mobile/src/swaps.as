@@ -672,6 +672,10 @@
       {
          w = dialogue("int_cc_stop");
       }
+      else if(ccPC && L.control.selected.length && ccTip(L))
+      {
+         w = dialogue(L.control.selected[0].isBuilding ? "int_deselect_b" : "int_deselect").toUpperCase();
+      }
       if(w != this.ccWord)
       {
          this.ccWord = w;

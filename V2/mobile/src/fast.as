@@ -604,7 +604,6 @@ function cfBox(C, all)
    }
    if(n){ L.parent.sfx.play("INT_cursor_select"); }
 }
-// how to let go of a selection is said in the training missions, and elsewhere until the player has done it three times
 // ---- which tiles are taken, worked out only in turns when somebody asks ----
 function cfUsed(L)
 {

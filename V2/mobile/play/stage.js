@@ -127,7 +127,7 @@ function end(n){n.$leave();if(n.$c)for(const c of n.$c)end(c)}
 // ---- the queue: scripts of a frame run after all clips have moved on ----
 const queue=[];const later=(c,f)=>queue.push(c,f);
 function flush(){for(let i=0;i<queue.length;i+=2){const c=queue[i],f=queue[i+1];if(c.$gone)continue;try{f(c)}catch(e){fail('script',e)}if(i>20000){fail('queue','does not end');break}}queue.length=0}
-P.frame=()=>{for(let i=all.length-1;i>=0;i--){const c=all[i];if(!c.$gone)c.$run()}flush();let j=0;for(let i=0;i<all.length;i++)if(!all[i].$gone)all[j++]=all[i];all.length=j;P.dirty=true;settle()};
+P.frame=()=>{for(let i=all.length-1;i>=0;i--){const c=all[i];if(!c.$gone)c.$run()}flush();let j=0;for(let i=0;i<all.length;i++)if(!all[i].$gone)all[j++]=all[i];all.length=j;P.dirty=true;rest();settle()};
 P.flush=flush;P.clips=all;
 
 // ---- sizes and touching ----
@@ -181,7 +181,7 @@ function outline(n,m,o){ // everything a mask covers, as one path
  const r=(x0,y0,x1,y1)=>{const p=new Path2D();p.rect(x0,y0,x1-x0,y1-y0);add(p,m)};if(n instanceof Picture)return r(0,0,n.$b.width,n.$b.height);if(n instanceof Field){for(const [p,x,y] of n.$layout().run)add(p,mul(m,[n.$lay.z,0,0,n.$lay.z,x,y]));return}if(n instanceof Words){const w=P.staticText(n.$id),q=mul(m,w.m);for(const [p,x,y,z] of w.run)add(p,mul(q,[z,0,0,z,x,y]));return}
  if(n.$g)for(const l of n.$g.o)if(l.f)add(l.path,m);for(const c of n.$c)outline(c,mul(m,c.$m),o)}
 function cutTo(C,n,m){const o=new Path2D();outline(n,m,o);C.setTransform(1,0,0,1,0,0);C.clip(o)}
-function paint(C,n,M,K){if(!n.$v||n.$masks)return;const k=n.$cx?join(K,n.$cx):K;if(k[3]+k[7]/255<=.002)return;const m=mul(M,n.$m),cut=n.$mask;if(cut){C.save();cutTo(C,cut,mul(P.view,cut.$world()))}if(n.$f&&n.$f.length&&P.fx!==false)filtered(C,n,m,k);else inside(C,n,m,k);if(cut)C.restore()}
+function paint(C,n,M,K){if(!n.$v||n.$masks||n===P.apart)return;const k=n.$cx?join(K,n.$cx):K;if(k[3]+k[7]/255<=.002)return;const m=mul(M,n.$m),cut=n.$mask;if(cut){C.save();cutTo(C,cut,mul(P.view,cut.$world()))}if(n.$f&&n.$f.length&&P.fx!==false)filtered(C,n,m,k);else inside(C,n,m,k);if(cut)C.restore()}
 function inside(C,n,m,k){
  if(n instanceof Shape){const s=P.shape(n.$id);if(off(C,m,s.b[0],s.b[2],s.b[1],s.b[3]))return;for(const l of s.o)layer(C,l,m,k);return}
  if(n instanceof Morph){for(const l of P.morph(n.$id,n.$r).o)layer(C,l,m,k);return}
@@ -234,6 +234,8 @@ function filtered(C,n,m,k){const s=P.fs;if(n.$f.every(f=>f.t==='blur'&&f.x<1.5&&
   c=n.$cache=through(o,n.$f,s);c.key=P.missing>was?NaN:h;c.w0=w;c.t0=t;P.filtered=(P.filtered||0)+1;if(P.watch)P.watch(n,w,t)}
  C.setTransform(c.sx,0,0,c.sy,x0,y0);C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));C.imageSmoothingEnabled=true;const d=tinted(k)?dyed(c.w,c.h,k,x=>copy(x,c)):null;C.drawImage(d||c.c,0,0,c.w,c.h,0,0,c.w,c.h);giveBack(d);C.globalAlpha=1}
 P.fs=1; // how much larger than the game's own dots everything is drawn; filters grow with it
+P.apart=null; // a clip the page draws by itself, on a canvas of its own: the desktop's pointer, which cannot wait for the next picture
+P.lone=(C,n,M)=>{const v=P.view,s=P.fs;P.view=mul(M,inv(n.$world())||PLAIN);P.fs=M[0];inside(C,n,M,n.$cx||ONE);P.view=v;P.fs=s};
 P.draw=()=>{const C=P.C;P.missing=0;P.fs=P.view[0];C.setTransform(1,0,0,1,0,0);C.globalAlpha=1;C.fillStyle='#000';C.fillRect(0,0,C.canvas.width,C.canvas.height);paint(C,P.root,P.view,ONE);P.dirty=false;return P.missing};
 Object.assign(P,{box,touches,paint,Clip,Button,Field,Shape,create,timeline,ONE});
 
@@ -292,11 +294,11 @@ class XML{constructor(s){this.childNodes=[];if(s!==undefined)this.parseXML(s)}ge
 const keysDown=new Set(),listeners=[];P.keysDown=keysDown;P.listeners=listeners;
 const saved={};class Shared{constructor(n){this.$n=n;let d={};try{d=JSON.parse(localStorage.getItem('cac:'+n))||{}}catch(e){}this.data=d}flush(){try{localStorage.setItem('cac:'+this.$n,JSON.stringify(this.data))}catch(e){return false}return true}clear(){this.data={};this.flush()}}
 P.save=()=>{for(const n in saved)saved[n].flush()};
-P.calls={};P.host={};
+P.calls={};P.host={};P.size=[866,400];P.mouse=true;
 const timers=new Map();
 Object.assign(G,{Math,Array,Object,Date,Number:v=>num(v),String:function(v){return arguments.length?text(v):''},Boolean:v=>!!v,Function,NaN,Infinity,
- Key:{isDown:c=>keysDown.has(num(c)),addListener(){},SHIFT:16,CONTROL:17,SPACE:32,ESCAPE:27,ENTER:13,LEFT:37,UP:38,RIGHT:39,DOWN:40},Mouse:{show(){},hide(){},addListener(o){if(!listeners.includes(o))listeners.push(o)},removeListener(o){const i=listeners.indexOf(o);if(i>=0)listeners.splice(i,1)}},
- Stage:{width:866,height:400},Sound,Color,XML,flash:{display:{BitmapData},geom:{Matrix,Point,Rectangle},filters:{GlowFilter,BlurFilter},external:{ExternalInterface:{available:true,addCallback(n,o,f){P.calls[n]=(...a)=>{const r=f.apply(o,a);flush();P.dirty=true;return r};return true},call:(n,...a)=>P.host[n]&&P.host[n](...a)}}},
+ Key:{isDown:c=>keysDown.has(num(c)),addListener(){},SHIFT:16,CONTROL:17,SPACE:32,ESCAPE:27,ENTER:13,LEFT:37,UP:38,RIGHT:39,DOWN:40},Mouse:{show(){P.mouse=true},hide(){P.mouse=false},addListener(o){if(!listeners.includes(o))listeners.push(o)},removeListener(o){const i=listeners.indexOf(o);if(i>=0)listeners.splice(i,1)}},
+ Stage:{get width(){return P.size[0]},get height(){return P.size[1]},get displayState(){return P.host.full&&P.host.full()?'fullScreen':'normal'},set displayState(v){if(P.host.full)P.host.full(v==='fullScreen')}},Sound,Color,XML,flash:{display:{BitmapData},geom:{Matrix,Point,Rectangle},filters:{GlowFilter,BlurFilter},external:{ExternalInterface:{available:true,addCallback(n,o,f){P.calls[n]=(...a)=>{const r=f.apply(o,a);flush();P.dirty=true;return r};return true},call:(n,...a)=>P.host[n]&&P.host[n](...a)}}},
  SharedObject:{getLocal:n=>saved[n=text(n)]||(saved[n]=new Shared(n))},ContextMenu:class{constructor(){this.customItems=[];this.builtInItems={}}hideBuiltInItems(){}},ContextMenuItem:class{constructor(c,f){this.caption=c;this.onSelect=f}},
  ASnative:(a,b)=>a===800&&b===2?c=>keysDown.has(num(c)):()=>undefined,getTimer:()=>P.time(),random:n=>H.rnd(n),int:H.int,parseInt:(s,r)=>parseInt(text(s),r),parseFloat:s=>parseFloat(text(s)),isNaN:v=>Number.isNaN(num(v)),isFinite:v=>Number.isFinite(num(v)),trace(){},fscommand(){},getURL:(u,t)=>P.url(text(u),t),getUrl:(u,t)=>P.url(text(u),t),updateAfterEvent(){P.dirty=true},
  setInterval(f,a,...r){const o=typeof f==='object'?f:null,ms=o?r.shift():a;const id=window.setInterval(()=>{if(P.paused)return;const g=o?o[a]:f;try{if(typeof g==='function')g.apply(o||P.root,r)}catch(e){fail('timer',e)}flush();P.dirty=true},Math.max(10,num(ms)));timers.set(id,1);return id},clearInterval(id){clearInterval(id);timers.delete(id)}});
@@ -311,21 +313,28 @@ const live=n=>n instanceof Button?n.enabled!==false:n.$clip&&n!==P.root&&n.enabl
 function pick(n,x,y,m){if(!n.$v||n.$masks||n.$mask&&!touches(n.$mask,x,y))return null;if(live(n)){if(n instanceof Button?n.$hit(x,y,m):touchesAt(n,x,y,m))return n;if(n instanceof Button)return null}
  if(!n.$clip)return null;const cuts=[];let ok=true;const order=n.$c.map(c=>{if(cuts.length&&c.$d>cuts[0]){cuts.length=0;ok=true}if(c.$cd){cuts[0]=c.$cd;ok=touchesAt(c,x,y,mul(m,c.$m));return null}return ok?c:null});for(let i=order.length-1;i>=0;i--){const c=order[i];if(c){const r=pick(c,x,y,mul(m,c.$m));if(r)return r}}return null}
 function tell(n,ev,bit){if(!n||n.$gone)return;if(n instanceof Button)n.$do(bit);if(typeof n[ev]==='function')later(n,T=>typeof T[ev]==='function'&&T[ev]())}
-const cast=ev=>{for(let i=all.length-1;i>=0;i--){const c=all[i];if(!c.$gone&&typeof c[ev]==='function')later(c,T=>T[ev]())}for(const o of listeners)if(typeof o[ev]==='function')later(P.root,()=>o[ev]())};
+const cast=ev=>{const n=queue.length;for(let i=all.length-1;i>=0;i--){const c=all[i];if(!c.$gone&&typeof c[ev]==='function')later(c,T=>T[ev]())}for(const o of listeners)if(typeof o[ev]==='function')later(P.root,()=>o[ev]());return queue.length>n};
 // The game looks at the finger once a turn, and on a busy phone a tap can be over sooner: then its end waits for the turn
 let fresh=false,late=null;
-function settle(){fresh=false;if(late){const l=late;late=null;P.pointer('up',l[0],l[1])}}
+function settle(){fresh=false;if(late){const l=late,x=P.mx,y=P.my;late=null;P.pointer('up',l[0],l[1]);if(P.mx!==x||P.my!==y)P.pointer('move',x,y)}}
 P.pointer=(type,x,y)=>{if(type==='up'&&fresh){late=[x,y];return}if(type==='down'){settle();fresh=true}P.mx=tw(x);P.my=tw(y);const hit=pick(P.root,P.mx,P.my,P.root.$m);
- if(type==='move')cast('onMouseMove');if(type==='down')cast('onMouseDown');if(type==='up')cast('onMouseUp');flush();
+ // a move alone changes nothing on the screen, unless a script or a button answers to it
+ let some=cast(type==='move'?'onMouseMove':type==='down'?'onMouseDown':'onMouseUp')||type!=='move'||hit!==over;flush();
  if(down){if(hit===down&&over!==down){tell(down,'onDragOver',32);if(down instanceof Button)down.$state(4)}else if(hit!==down&&over===down){tell(down,'onDragOut',16);if(down instanceof Button)down.$state(2)}}
  else if(hit!==over){if(over&&!over.$gone){tell(over,'onRollOut',2);if(over instanceof Button)over.$state(1)}if(hit){tell(hit,'onRollOver',1);if(hit instanceof Button)hit.$state(2)}}
  over=hit;if(type==='down'&&hit){down=hit;tell(hit,'onPress',4);if(hit instanceof Button)hit.$state(4)}
  if(type==='up'&&down){const d=down;down=null;if(!d.$gone){if(hit===d){tell(d,'onRelease',8);if(d instanceof Button)d.$state(2)}else{tell(d,'onReleaseOutside',64);if(d instanceof Button)d.$state(1)}}if(hit&&hit!==d&&!hit.$gone){tell(hit,'onRollOver',1);if(hit instanceof Button)hit.$state(2)}}
- flush();P.dirty=true};
+ flush();if(some)P.dirty=true};
+// is there something under the pointer that takes a click?
+P.hot=()=>!!over&&!over.$gone&&over.useHandCursor!==false;
 // a second finger has come: whatever the first one held is let go without counting
 P.drop=()=>{const d=down;down=over=null;fresh=false;late=null;if(d&&!d.$gone){tell(d,'onReleaseOutside',64);if(d instanceof Button)d.$state(1)}cast('onMouseUp');flush();P.dirty=true};
 P.wheel=d=>{for(const o of listeners)if(typeof o.onMouseWheel==='function')later(P.root,()=>o.onMouseWheel(d));flush();P.dirty=true};
-P.key=(c,on)=>{on?keysDown.add(c):keysDown.delete(c)};
+// The game asks once a turn which keys are down, so one that is let go stays down until it has asked: a short tap counts, and Shift
+// still belongs to the click it was held for
+const going=new Set();function rest(){for(const c of going)keysDown.delete(c);going.clear()}
+P.key=(c,on)=>{if(on){keysDown.add(c);going.delete(c)}else if(keysDown.has(c))going.add(c)};
+P.keysUp=()=>{keysDown.clear();going.clear()};
 // buttons that answer to a key (the menus' Enter, Space and arrows)
 const KC={1:37,2:39,3:36,4:35,5:45,6:46,8:8,13:13,14:38,15:40,16:33,17:34,18:9,19:27};
 P.press=code=>{const go=n=>{if(!n.$v)return false;if(n instanceof Button)for(const a of n.$def.ba){const k=a.f>>9;if(k&&(KC[k]||k)===code){later(n.$p,P.script(a.p,a.l));return true}}if(n.$clip)for(let i=n.$c.length-1;i>=0;i--)if(go(n.$c[i]))return true;return false};go(P.root);flush();P.dirty=true};
@@ -333,7 +342,7 @@ P.press=code=>{const go=n=>{if(!n.$v)return false;if(n instanceof Button)for(con
 // ---- start ----
 let fineSheets=[],retroSheets=[];
 P.boot=(buf)=>{const [js,at]=P.readPack(buf);P.setTags(P.inflate(new Uint8Array(buf,at+js.tags[0],js.tags[1]),js.tags[2]));for(const [c,p,l] of tags(0,P.B.length))if(c===2||c===22||c===32||c===83||c===46||c===84||c===34||c===37||c===11||c===33||c===48||c===75)defs[u16(p)]={c,p,l};else if(c===39)defs[u16(p)]={c,p:p+4,l:l-4,n:u16(p+2)};
- Object.assign(exportsBy,js.exp);P.addPack(js,buf,at);if(js.fine)fineSheets=P.addPack(js.fine,null,0,'fine');if(js.retro)retroSheets=P.addRetro(js.retro);for(const i in js.snd){const [o,l,rate,n,seek]=js.snd[i];snd[i]={d:buf.slice(at+o,at+o+l),rate,n,seek}}P.rate=js.rate;
+ Object.assign(exportsBy,js.exp);P.addPack(js,buf,at);if(js.fine)fineSheets=P.addPack(js.fine,null,0,'fine');if(js.retro)retroSheets=P.addRetro(js.retro);if(js.size)P.size=js.size;for(const i in js.snd){const [o,l,rate,n,seek]=js.snd[i];snd[i]={d:buf.slice(at+o,at+o+l),rate,n,seek}}P.rate=js.rate;
  let n=1;for(const [c] of tags(0,P.B.length))if(c===1)n++;const root=P.root=H.root=new Clip({c:39,p:0,l:P.B.length,n:n-1});all.push(root);P.view=PLAIN;return root};
 P.more=(set,buf)=>{const [js,at]=P.readPack(buf);P.fillPack(set==='retro'?retroSheets:fineSheets,js,buf,at)};
 })();

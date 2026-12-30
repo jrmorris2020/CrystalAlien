@@ -111,7 +111,7 @@
    this.ccPos = function()
    {
       var a = this.parent.arena;
-      this.posX = Math.round((limit(PX,@VX@ + 1,866) - @VX@) / a.ccZ - a.MC._x);
+      this.posX = Math.round((limit(PX,@VX@ + 1,@W@) - @VX@) / a.ccZ - a.MC._x);
       this.posY = Math.round(limit(PY - (this.parent.construction.buildingSite ? 40 : 0),1,400) / a.ccZ - a.MC._y) * 2;
       this.tilePos = a.translatePos(this.posX,this.posY);
    };
@@ -196,7 +196,7 @@
    };
    this.ccDown = function(x, y)
    {
-      var lx = (x - 46) / @S@;
+      var lx = (x - @HX@) / @S@;
       var ly = y / @S@;
       ccG = {m:"map",x:x,y:y,ly:y};
       ccG.k = this.ccKey(x,y);
@@ -232,7 +232,7 @@
       var dy = y - g.y;
       if(g.m == "radar")
       {
-         this.parent.arena.radar.ccJump((x - 46) / @S@,y / @S@);
+         this.parent.arena.radar.ccJump((x - @HX@) / @S@,y / @S@);
       }
       if(g.m == "map" && !this.isDragging && !this.advancedCursorState && dx * dx + dy * dy > 200)
       {
@@ -280,7 +280,7 @@
       if(PX < 780){ g.er = true; }
       if(PY > 72){ g.eu = true; }
       if(PY < 318){ g.ed = true; }
-      var r = g.er ? this.ccPull(866 - PX) : 0;
+      var r = g.er ? this.ccPull(@W@ - PX) : 0;
       var l = g.el ? this.ccPull(PX - @VX@) : 0;
       var u = g.eu ? this.ccPull(PY * 1.4) : 0;
       var d = g.ed ? this.ccPull(400 - PY) : 0;
@@ -365,7 +365,7 @@
       }
       if(g.m == "hud")
       {
-         this.ccHud((x - 46) / @S@,y / @S@);
+         this.ccHud((x - @HX@) / @S@,y / @S@);
          return undefined;
       }
       if(g.m == "map")

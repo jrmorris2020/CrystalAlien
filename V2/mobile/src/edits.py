@@ -1,12 +1,12 @@
 import re,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import map4,map5
-SC=1.2;VX=46+int(150*SC);W=866
-def tok(s): return s.replace('@VX@',str(VX)).replace('@S@',str(SC))
-def run(S,D,cc):
-    os.makedirs(D,exist_ok=True)
+from target import PHONE,PC
+def run(S,D,cc,T=PHONE):
+    """the patched scripts of one of the two games (target.py) go from S to D"""
+    os.makedirs(D,exist_ok=True);here=os.path.dirname(cc)
     def load(n): return re.sub(r'^var §.*\n','',open(f'{S}/DoAction{n}.as').read(),flags=re.M)
-    F={n:load(n) for n in ['','_3','_4','_5','_9','_10','_11','_12','_13','_14','_15','_16','_17','_18','_19','_22','_23','_24','_25','_26','_27','_28']}
+    F={n:load(n) for n in ['']+['_2']*T.PC+['_3','_4','_5','_9','_10','_11','_12','_13','_14','_15','_16','_17','_18','_19','_22','_23','_24','_25','_26','_27','_28']}
     def r(n,a,b,c=1):
         k=F[n].count(a);assert k==c or c==0 and k,(n,a[:70],k);F[n]=F[n].replace(a,b)
     def cut(n,a,z,b):
@@ -33,8 +33,8 @@ def run(S,D,cc):
    };
    this.addBlip = function''')
     # 11 arena: wider view, zoom and pan
-    r('_11','this.viewWidth = 450;',f'this.viewWidth = {W-VX};')
-    r('_11','this.arenaMC._x = 150;',f'this.arenaMC._x = {VX};')
+    r('_11','this.viewWidth = 450;',f'this.viewWidth = {T.VW};')
+    r('_11','this.arenaMC._x = 150;',f'this.arenaMC._x = {T.VX};')
     r('_11','   this.posX = 0;\n','''   this.ccZ = 1;
    this.ccSync = function(mx, my)
    {
@@ -73,8 +73,8 @@ def run(S,D,cc):
       this.radar.ccPortal();
    };
    this.posX = 0;
-'''%(VX,W-VX,W-VX))
-    r('_12','this.maxOnScreen = 6;','this.maxOnScreen = 3.75;')
+'''%(T.VX,T.VW,T.VW))
+    r('_12','this.maxOnScreen = 6;',f'this.maxOnScreen = {T.ICONS};')
     r('_15','this.health -= weapon.dmg;','this.health -= ccDmg(this,weapon.dmg);')
     # 15 a building put down in plain view leaves the view where it is; the original jumped there every time
     r('_15','      this.parent.camera.focus = this;\n','      var ax = this.posX + this.parent.arena.MC._x;\n      var ay = this.posY / 2 + this.parent.arena.MC._y;\n      if(!(this.parent.count > 5 && ax > 90 && ax < this.parent.arena.viewWidth - 90 && ay > 50 && ay < this.parent.arena.viewHeight - 20))\n      {\n         this.parent.camera.focus = this;\n      }\n')
@@ -287,7 +287,7 @@ def run(S,D,cc):
     # 13 a building in hand: checked by the same rule as the order, its tiles kept from turn to turn
     # 12 the menu is made anew at every building won or lost: the wipe over what is being built comes back with it
     r('_12','            MC.progress._visible = false;\n','            MC.progress._visible = _loc3_.progress > 0;\n            MC.progress.gotoAndStop(_loc3_.progress > 0 ? Math.ceil(100 * _loc3_.progress / _loc3_.constructionTime) : 1);\n')
-    F['_13']=open(os.path.dirname(cc)+'/site.as').read().replace('@SNAP@','190')
+    F['_13']=open(here+'/site.as').read()
     # 15/19 alerts and tallies
     r('_15','      if(weapon.dmg)\n      {\n','      if(weapon.dmg)\n      {\n         this.parent.ccAlert(this);\n')
     r('_15','            this.parent.parent.sfx.play("INT_damage_" + (random(3) + 1));\n','            this.parent.parent.sfx.play("INT_damage_" + (random(3) + 1));\n            if(this.friend && this.stats.isHQ && this.active && this.parent.active)\n            {\n               ccSnd("CC_redalert",false);\n            }\n')
@@ -348,7 +348,41 @@ def run(S,D,cc):
 '''+body+F['_22'][j:]
     r('_22','      this.setup();\n','      this.setup();\n      for(var cu in this.units)\n      {\n         if(this.units[cu].friend)\n         {\n            this.ccMade++;\n         }\n      }\n      if(this.level < 41)\n      {\n         cmStart(this);\n      }\n')
     r('_22','         this.cash += cash * 5;\n','         this.cash += cash * 5;\n         this.ccMined += cash;\n')
-    # 23 control
+    # 23 control: what the hands do
+    (mouse if T.PC else fingers)(r,cut,here)
+    cut('_23','      if(this.cursorState == "superweapon")\n      {\n         this.parent.cash +=','      this.cursorState = "standard";\n      for(var _loc2_ in this.selected)','')
+    # 24 hud
+    r('_24','   this.MC.gotoAndStop(this.parent.team);\n','   this.MC.gotoAndStop(this.parent.team);\n   this.MC._x = %d;\n   this.MC._xscale = %g;\n   this.MC._yscale = %g;\n   this.MC.popup._x = %g;\n   this.MC.popup._xscale = %g;\n   this.MC.popup._yscale = %g;\n'%(T.HX,T.S*100,T.S*100,(T.OX-T.HX)/T.S,100/T.S,100/T.S))
+    for f in ['pressRestart','pressQuit','pressResume']: r('_24',f'   this.{f} = function()\n   {{\n',f'   this.{f} = function()\n   {{\n      ccClose();\n')
+    # 27 panel: centre, keep keyboard closed, game speed
+    r('_27','   this.MC.parent = this;\n','   this.MC.parent = this;\n   this.MC._x = %d;\n'%T.OX)
+    cut('_27','            if(String(Selection.getFocus())','            this.MC.splash.side_good.start_button.gotoAndStop("active");','')
+    r('_27','      this.game.handle();\n','''      ccAcc += ccSpeeds[CC.speed];
+      while(ccAcc >= 1)
+      {
+         ccAcc--;
+         this.game.handle();
+      }
+''')
+    r('_27','      this.MC.gotoAndStop(this.state);\n','      this.MC.gotoAndStop(this.state);\n      if(this.state == "movie" && !this.MC.ccb)\n      {\n         var bk = this.MC.attachMovie("cc_dim","ccb",-16384);\n         bk._x = -%d;\n      }\n      this.MC.ccb._visible = this.state == "movie";\n'%T.OX)
+    r('_27','            this.level = _loc3_ - 1;\n','            this.level = _loc3_ - 1;\n            ccUnlock(Number(_loc3_));\n            ccSave();\n')
+    # 28 boot
+    r('_28','SCREENX = 600;',f'SCREENX = {T.W};');r('_28','SCREENX2 = 300;',f'SCREENX2 = {T.W//2};')
+    r('_28','initDialogue();\n','ccInit();\ninitDialogue();\n')
+    r('_28','   panel.handle();\n','   panel.handle();\n   ccFrame();\n')
+    core(F,r)
+    extras(F,r)
+    sound(F,r,T)
+    fast(F,r,cut,here,T)
+    debug(F,r,cut)
+    soft(F,r,T)
+    own={n:open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','tech.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','debug.as','online.as')+('pc/hands.as',)*T.PC}
+    # phone and desktop play the same match: nothing in the rules may ask which of the two it is
+    for n,t in list(own.items())[1:11]+[(n,F[n]) for n in ('_5','_6','_7','_12','_13','_14','_15','_16','_17','_18','_19','_22')]: assert 'ccPC' not in t,f'{n} asks for ccPC'
+    F['_28']=''.join(own.values())+open(cc).read()+F['_28']
+    for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(s if n=='_26' else T.tok(s))   # 26 holds the maps, and those letters mean something else
+def fingers(r,cut,here):
+    """the phone's control: control.as"""
     cut('_23','      if(Key.isDown(27) || MOUSEDOWN','      this.UP = Key','''      if(Key.isDown(27))
       {
          ccPause();
@@ -379,40 +413,22 @@ def run(S,D,cc):
 ''')
     cut('_23','      if(_xmouse < SCREENX - this.parent.arena.viewWidth)\n      {\n         this.cursorState = "standard";\n      }\n      this.updateCursor','      this.updateCursor','')
     r('_23','      this.cursorMC._x = _xmouse;\n      this.cursorMC._y = _ymouse;\n','''      this.cursorMC._visible = this.advancedCursorState != false;
-      this.cursorMC._x = (PX - 46) / @S@;
+      this.cursorMC._x = (PX - @HX@) / @S@;
       this.cursorMC._y = PY / @S@;
 ''')
-    cut('_23','   this.doConfirmedPress = function()','   this.doDblClick = function()',open(os.path.dirname(cc)+'/control.as').read())
-    cut('_23','      if(this.cursorState == "superweapon")\n      {\n         this.parent.cash +=','      this.cursorState = "standard";\n      for(var _loc2_ in this.selected)','')
-    # 24 hud
-    r('_24','   this.MC.gotoAndStop(this.parent.team);\n','   this.MC.gotoAndStop(this.parent.team);\n   this.MC._x = 46;\n   this.MC._xscale = %g;\n   this.MC._yscale = %g;\n   this.MC.popup._x = %g;\n   this.MC.popup._xscale = %g;\n   this.MC.popup._yscale = %g;\n'%(SC*100,SC*100,87/SC,100/SC,100/SC)+'')
-    for f in ['pressRestart','pressQuit','pressResume']: r('_24',f'   this.{f} = function()\n   {{\n',f'   this.{f} = function()\n   {{\n      ccClose();\n')
-    # 27 panel: centre, keep keyboard closed, game speed
-    r('_27','   this.MC.parent = this;\n','   this.MC.parent = this;\n   this.MC._x = 133;\n')
-    cut('_27','            if(String(Selection.getFocus())','            this.MC.splash.side_good.start_button.gotoAndStop("active");','')
-    r('_27','      this.game.handle();\n','''      ccAcc += ccSpeeds[CC.speed];
-      while(ccAcc >= 1)
-      {
-         ccAcc--;
-         this.game.handle();
-      }
-''')
-    r('_27','      this.MC.gotoAndStop(this.state);\n','      this.MC.gotoAndStop(this.state);\n      if(this.state == "movie" && !this.MC.ccb)\n      {\n         var bk = this.MC.attachMovie("cc_dim","ccb",-16384);\n         bk._x = -133;\n      }\n      this.MC.ccb._visible = this.state == "movie";\n')
-    r('_27','            this.level = _loc3_ - 1;\n','            this.level = _loc3_ - 1;\n            ccUnlock(Number(_loc3_));\n            ccSave();\n')
-    # 28 boot
-    r('_28','SCREENX = 600;',f'SCREENX = {W};');r('_28','SCREENX2 = 300;',f'SCREENX2 = {W//2};')
-    r('_28','initDialogue();\n','ccInit();\ninitDialogue();\n')
-    r('_28','   panel.handle();\n','   panel.handle();\n   ccFrame();\n')
-    core(F,r)
-    extras(F,r)
-    sound(F,r)
-    here=os.path.dirname(cc)
-    fast(F,r,cut,here,'(TOUCHING || CCLINGER) && this.MC.hitTest(PX,PY,true)','{x:PX,y:PY}')
-    debug(F,r,cut)
-    soft(F,r)
-    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','tech.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
-    for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(tok(s))
-def sound(F,r):
+    cut('_23','   this.doConfirmedPress = function()','   this.doDblClick = function()',open(here+'/control.as').read())
+def mouse(r,cut,here):
+    """the desktop's control: pc/control.as. What it does with whatever lies under the pointer (doCursor) is the same in both"""
+    cut('_23','   this.doConfirmedPress = function()','   this.doDrag = function(firsttime)','')
+    # over the black bars beside the game the pointer stays at its edge
+    r('_23','      this.cursorMC._x = _xmouse;\n      this.cursorMC._y = _ymouse;\n','      this.cursorMC._x = limit(_root._xmouse,0,SCREENX - 6);\n      this.cursorMC._y = limit(_root._ymouse,0,SCREENY - 6);\n')
+    cut('_23','   this.handle = function()','   this.doCursor = function()',open(here+'/pc/control.as').read())
+    # 28 each press and release is kept with its place until the control's turn: a quick click is over before that
+    r('_28','   MOUSEDOWN = true;\n','   MOUSEDOWN = true;\n   ccEvent("down");\n')
+    r('_28','   MOUSEDOWN = false;\n};','   MOUSEDOWN = false;\n   ccEvent("up");\n};')
+    # 2 some hints depend on which mouse buttons are used for what
+    r('_2','   var _loc2_ = this.dialogueStore[id];\n','   var _loc2_ = this.dialogueStore[id];\n   if(CC.classic && this.dialogueStore[id + "_c"].length)\n   {\n      _loc2_ = this.dialogueStore[id + "_c"];\n   }\n')
+def sound(F,r,T):
     """Music and effects each on a clip of their own, so that each has its own volume."""
     r('_25','   this.sound = new Sound(this.MC);\n','   this.sound = new Sound(this.MC);\n   this.MCm = this.parent.MC.attachMovie("soundFX","soundMusic",5);\n   this.soundM = new Sound(this.MCm);\n   this.ccOff = false;\n   this.ccVol = function()\n   {\n      this.sound.setVolume(this.ccOff ? 0 : ccVolume("sfx"));\n      this.soundM.setVolume(this.ccOff ? 0 : ccVolume("mus"));\n   };\n   this.ccVol();\n')
     # what the player's own touches sound like comes before the noise of battle, which can be ten turns behind
@@ -423,8 +439,8 @@ def sound(F,r):
     r('_25','      this.sound.setVolume(Number(!onOrOff) * 100);\n','      this.ccOff = onOrOff ? true : false;\n      this.ccVol();\n')
     # the films' own effects follow the effects slider; their music comes from the music clip (build.py)
     r('_27','         this.MC.movieholder.attachMovie(','         new Sound(this.MC.movieholder).setVolume(ccVolume("sfx"));\n         this.MC.movieholder.attachMovie(')
-    r('_24','   this.MC._x = 46;\n','   this.MC._x = 46;\n   ccKeysNew(this);\n')
-def soft(F,r):
+    r('_24',f'   this.MC._x = {T.HX};\n',f'   this.MC._x = {T.HX};\n   ccKeysNew(this);\n')
+def soft(F,r,T):
     """Soft fog, the satellite's pulse and the bear trap: soft.as and trap.as. All of it asks for a skirmish first."""
     # whoever moves or is built looks round
     r('_19','         cbSee(this.parent.ccEye[this.team],x,y,this.stats.spread);\n      }\n','         cbSee(this.parent.ccEye[this.team],x,y,this.stats.spread);\n      }\n      if(this.parent.ccFog && this.active)\n      {\n         ccStamp(this.parent,this.team,x,y,ccSoftEye(this));\n         if(this.ccShotT > this.parent.count)\n         {\n            ccShotAt(this.parent,this);\n         }\n      }\n')
@@ -448,7 +464,7 @@ def soft(F,r):
     # one Scout, tapped again, sets a trap; an engineer can be sent to a vehicle in one
     r('_23','               if(this.activeTarget.selected)\n               {\n','               if(ccSkOn && this.selected.length == 1 && this.activeTarget == this.selected[0] && this.activeTarget.type.substr(0,2) == "US")\n               {\n                  this.cursorState = "deploy";\n                  return undefined;\n               }\n               if(this.activeTarget.selected)\n               {\n')
     r('_23','this.activeTarget.stats.repairable && this.activeTarget.healthPerc < 100)','(this.activeTarget.stats.repairable && this.activeTarget.healthPerc < 100 || this.activeTarget.ccHeld))')
-    r('_23','               t.selected = !t.selected;\n               L.parent.sfx.play("INT_cursor_select");\n','               t.selected = !t.selected;\n               L.parent.sfx.play("INT_cursor_select");\n               ccTrapHint(L,t);\n')
+    if not T.PC: r('_23','               t.selected = !t.selected;\n               L.parent.sfx.play("INT_cursor_select");\n','               t.selected = !t.selected;\n               L.parent.sfx.play("INT_cursor_select");\n               ccTrapHint(L,t);\n')
 def debug(F,r,cut):
     """The debug mode behind the code beeblebrox: see debug.as."""
     r('_27','         this.MC.splash.bottom.code.result = "TESTMODE";\n         TESTMODE = true;\n','         TESTMODE = true;\n         CHEATMODE = true;\n')
@@ -606,7 +622,7 @@ def neighbours():
             }}
          }}''')
     return '\n'.join(o)
-def fast(F,r,cut,here,hover,at):
+def fast(F,r,cut,here,T):
     """The parts that made every frame expensive, replaced. See fast.as, route.as, fog.as and swaps.as."""
     S={};name=None
     for l in open(f'{here}/swaps.as'):
@@ -635,7 +651,7 @@ def fast(F,r,cut,here,hover,at):
     r('_11','      this.posY = this.MC._y = Math.round(- c.posY / 2 + this.viewHeight2);\n','      this.posY = this.MC._y = Math.round(- c.posY / 2 + this.viewHeight2);\n      this.ccX = this.posX;\n      this.ccY = this.posY;\n      this.ccG.look();\n')
     # 12 build icons: only those on offer, and only what changed
     r('_12','   this.qU = new Array();\n   this.doPrereq','   this.qU = new Array();\n   this.ccAct = new Array();\n   this.doPrereq')
-    cut('_12','      this.overOption = false;\n','   this.scroll = function()\n',S['construction.icons'].replace('@HOVER@',hover).replace('@AT@',at))
+    cut('_12','      this.overOption = false;\n','   this.scroll = function()\n',S['construction.icons'])
     r('_12','      this.buildings = 0;\n      this.units = 0;\n','      this.buildings = 0;\n      this.units = 0;\n      this.ccAct = new Array();\n')
     r('_12','            this[_loc4_]++;\n','            this[_loc4_]++;\n            this.ccAct.push(_loc3_);\n            _loc3_.ccA = 100;\n            _loc3_.ccGl = false;\n')
     # 13 the building being placed reads the map of taken tiles
@@ -654,7 +670,7 @@ def fast(F,r,cut,here,hover,at):
     cut('_22','      _loc13_ = this.arena.scorchMC.attachMovie("superweapon_scorch"','      this.camera.shake += 200;\n','      this.arena.ccG.scorch(x,y / 2,true);\n')
     r('_22','      this.parent.sfx.play("INT_windscape_stop");\n','      this.parent.sfx.play("INT_windscape_stop");\n      this.arena.ccG.free();\n      this.arena.shroud.free();\n')
     # 23 lines kept from turn to turn
-    r('_23','      this.drawMC = this.parent.arena.tileMC.createEmptyMovieClip("draw",9999998);\n','      cfLines(this);\n')
+    if not T.PC: r('_23','      this.drawMC = this.parent.arena.tileMC.createEmptyMovieClip("draw",9999998);\n','      cfLines(this);\n')
     r('_23','this.parent.arena.shroud.active && this.parent.arena.shroud.MC["shroud_" + this.tilePos.x + "_" + this.tilePos.y]._currentframe == 1','this.parent.arena.shroud.dark(this.tilePos.x,this.tilePos.y)')
     # 23 the nearest unit under the pointer, not the first in the list; and boxes that touch are enough
     cut('_23','      for(var _loc2_ in this.parent.units)\n      {\n         if(this.parent.units[_loc2_].checkForHit(this.posX,this.posY))\n','      if(!this.activeTarget)\n','      var _loc2_ = cfHit(this.parent,this.posX,this.posY);\n      if(_loc2_)\n      {\n         this.activeTarget = _loc2_;\n         if(_loc2_.friend)\n         {\n            this.cursorState = "select";\n         }\n      }\n')
@@ -702,25 +718,55 @@ XML={
  'level1_ind1':'tap the miner','level1_ind6':'you can deselect the miner by tapping with two fingers','level1_ind7':'you can move around the map by dragging with two fingers, and pinch to zoom',
  'level4_ind4':'use the radar to dominate mars &lt;BR&gt;(tap the radar to jump there)',
  'level9_ind4':None,'level11_ind2':'Tap the Drone','level11_ind5':'you can move around the map by dragging with two fingers, and pinch to zoom','level13_ind4':'tap the extracter'}
-def xml(src,dst):
+# the phone's page has one-finger controls as well (solo.as), and its texts speak of those
+SOLO={'deselect':'TAP DESELECT OR HOLD THE MAP','level1_ind6':'to deselect the miner, tap the deselect button in the lower right corner',
+ 'level1_ind7':'you can move around the map by dragging. to select a group, hold, then drag','level11_ind5':'you can move around the map by dragging. to select a group, hold, then drag'}
+# the desktop's wording: the original's texts fit a mouse already, except where the buttons do something else now
+XML_PC={
+ 'deselect':'RIGHT CLICK TO MOVE.  CLICK THE GROUND TO DESELECT','buildingsite_deselect':'CLICK TO BUILD.  RIGHT CLICK: PUT IT BACK.  DELETE: REFUND',
+ 'gameComplete2':XML['gameComplete2'],'gameComplete3':XML['gameComplete3'],'gameComplete4':XML['gameComplete4'],
+ 'level1_ind2':'right click here to move the miner','level1_ind3':'right click the crystals',
+ 'level1_ind6':'to deselect the miner, click the empty ground','level1_ind7':'move the mouse to the edge of the screen to look around, or use the arrow keys.  zoom with the wheel',
+ 'level11_ind3':'right click here to move the drone','level11_ind5':'move the mouse to the edge of the screen to look around, or use the arrow keys.  zoom with the wheel',
+ 'level13_ind5':'right click here to move the extracter'}
+# the same hints when the mouse is set to CLASSIC, the original's one-button way
+CLASSIC={'deselect':'RIGHT CLICK TO DESELECT','deselect_b':'RIGHT CLICK TO DESELECT','level1_ind2':'click here to move the miner','level1_ind3':'mine some crystals',
+ 'level1_ind6':'to deselect the miner, right click','level11_ind3':'click here to move the drone','level13_ind5':'click here to move the extracter'}
+# lines of our own, for both
+LINES={'cc_sell':'TAP A BUILDING TO SELL IT','cc_repair':'TAP A BUILDING TO REPAIR IT','cc_army':'TAP TWICE FOR THE WHOLE MAP, HOLD FOR TROOPS ON FOOT',
+ 'cc_superweapon':'TAP THE TARGET','cc_strike':'ENEMY SUPERWEAPON INCOMING!','cc_far':'TOO FAR FROM YOUR BASE','cc_foe':'TOO CLOSE TO THE ENEMY','cc_room':'NO ROOM HERE',
+ 'cc_late':'TOO LATE TO CANCEL, OVER 75% DONE','cc_bin':'FINISHED. DRAG IT INTO THE BIN FOR A REFUND','cc_stop':'TIME STOPPED: DRAG ANYTHING ONTO THE MAP, FREE',
+ 'cc_free':'LET GO TO PUT IT DOWN, OR DROP IT IN THE BIN','cc_go':'TIME RUNS AGAIN','cc_pad':'IT NEEDS ITS LANDING PAD FIRST',
+ 'cc_side_good':'YOU NOW LEAD THE ASTRONAUTS','cc_side_evil':'YOU NOW LEAD THE ALIENS','code_cheatDebug':'DEBUG MODE ON','cc_crystals':'IT HAS TO STAND ON CRYSTALS'}
+# and what the desktop says instead, for any of LINES and WORDS
+LINES_PC={'deselect_b':'CLICK THE GROUND TO DESELECT','cc_sell':'CLICK A BUILDING TO SELL IT','cc_repair':'CLICK A BUILDING TO REPAIR IT',
+ 'cc_army':'PRESS A TWICE FOR THE WHOLE MAP, T FOR TROOPS ON FOOT','cc_superweapon':'CLICK THE TARGET','cc_bin':'FINISHED. RIGHT CLICK ITS ICON FOR A REFUND',
+ 'cc_stop':'TIME STOPPED: PUT ANYTHING ON THE MAP, FREE','cc_free':'CLICK TO PUT IT DOWN.  RIGHT CLICK TO CANCEL',
+ 'cc_trap':'CLICK THE SCOUT AGAIN TO SET A TRAP NEXT TO CRYSTALS'}
+def xml(src,T):
+    """the game's texts: the original's, reworded, and our own"""
     t=open(src,'rb').read().decode('utf-16')
-    for k,v in XML.items():
+    for k,v in (XML_PC if T.PC else {**XML,**SOLO}).items():
         p=re.compile(rf'(<int_{k}>)(.*?)(</int_{k}>)',re.S);assert p.search(t),k
         if v is None: t=p.sub(lambda m:m[1]+re.sub('click on','tap',m[2],flags=re.I)+m[3],t)
         else: t=p.sub(lambda m:m[1]+v+m[3],t)
-    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_army>TAP TWICE FOR THE WHOLE MAP, HOLD FOR TROOPS ON FOOT</int_cc_army>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_foe>TOO CLOSE TO THE ENEMY</int_cc_foe>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_late>TOO LATE TO CANCEL, OVER 75% DONE</int_cc_late>\r\n  <int_cc_bin>FINISHED. DRAG IT INTO THE BIN FOR A REFUND</int_cc_bin>\r\n  <int_cc_stop>TIME STOPPED: DRAG ANYTHING ONTO THE MAP, FREE</int_cc_stop>\r\n  <int_cc_free>LET GO TO PUT IT DOWN, OR DROP IT IN THE BIN</int_cc_free>\r\n  <int_cc_go>TIME RUNS AGAIN</int_cc_go>\r\n  <int_cc_pad>IT NEEDS ITS LANDING PAD FIRST</int_cc_pad>\r\n  <int_cc_side_good>YOU NOW LEAD THE ASTRONAUTS</int_cc_side_good>\r\n  <int_cc_side_evil>YOU NOW LEAD THE ALIENS</int_cc_side_evil>\r\n  <int_code_cheatDebug>DEBUG MODE ON</int_code_cheatDebug>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'+''.join(f'  <int_{k}>{v}</int_{k}>\r\n' for k,v in WORDS.items())+''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))+'</root>');assert 'int_cc_sell' in t
-    left=[x for x in re.findall(r'<int_(\w+)>([^<]*)<',t) if re.search(r'click|mouse|cursor|press',x[1],re.I)]
-    print('mouse wording left:',left)
-    open(dst,'wb').write(t.encode('utf-16'))
-
-def solo(D,src,xmlsrc):
-    """One self-contained SWF: text packed inside, one-finger controls."""
-    global XML
-    keep=dict(XML)
-    XML.update({'deselect':'TAP DESELECT OR HOLD THE MAP','level1_ind6':'to deselect the miner, tap the deselect button in the lower right corner',
-      'level1_ind7':'you can move around the map by dragging. to select a group, hold, then drag','level11_ind5':'you can move around the map by dragging. to select a group, hold, then drag'})
-    xml(xmlsrc,'/tmp/solo.xml');XML.clear();XML.update(keep)
-    t=open('/tmp/solo.xml','rb').read().decode('utf-16');t=t[t.index('<root'):] if '<root' in t else re.sub(r'^\s*<\?xml.*?\?>','',t)
+    own={**LINES,**WORDS}
+    if T.PC: own={**own,**LINES_PC,**{k+'_c':v for k,v in CLASSIC.items()}}
+    for n in range(41,46): own[f'level{n}_start']='DESTROY THE ENEMY HEADQUARTERS';own[f'level{n}_complete']='ENEMY HEADQUARTERS DESTROYED'
+    assert t.count('</root>')==1;t=t.replace('</root>',''.join(f'  <int_{k}>{v}</int_{k}>\r\n' for k,v in own.items())+'</root>')
+    left=[x for x in re.findall(r'<int_(\w+)>([^<]*)<',t) if re.search(r'\btap|finger|pinch|touch|bin\b' if T.PC else r'click|mouse|cursor|press',x[1],re.I)]
+    print('finger' if T.PC else 'mouse','wording left:',left)
+    return t
+def solo(r,T):
+    """the one-finger controls (solo.as) listen in on the mouse"""
+    r('   MOUSEDOWN = true;\n','   MOUSEDOWN = true;\n   ccSoloDown();\n')
+    r('   MOUSEDOWN = false;\n};','   MOUSEDOWN = false;\n   ccSoloUp();\n};\nonMouseMove = function()\n{\n   ccSoloMove();\n};')
+    r('   ccFrame();\n','   ccFrame();\n   ccSoloFrame();\n')
+    r('   else if(k == "speed"){',T.tok('   else if(k == "zoom"){ CC.zoom = ((CC.zoom ? CC.zoom : 0) + 1) % 3; var ar = panel.game.level.arena; ar.ccPan(0,0,ccZooms[CC.zoom] / ar.ccZ,@MID@,200); }\n   else if(k == "speed"){'))
+    r('   if(k == "queue"){ return','   if(k == "zoom"){ return "ZOOM: " + ccZoomNames[CC.zoom ? CC.zoom : 0]; }\n   if(k == "queue"){ return')
+def pack(D,here,src,T=PHONE):
+    """One self-contained SWF: the texts packed inside, and on the phone the one-finger controls."""
+    t=xml(src,T);t=t[t.index('<root'):] if '<root' in t else re.sub(r'^\s*<\?xml.*?\?>','',t)
     t=re.sub(r'>\s+<','><',t).replace('\r','').replace('\n',' ').replace('\t',' ')
     q=lambda x:x.replace('\\','\\\\').replace('"','\\"')
     parts=[t[i:i+4000] for i in range(0,len(t),4000)]
@@ -730,12 +776,8 @@ def solo(D,src,xmlsrc):
         nonlocal s
         assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
     r('ccInit();\ninitDialogue();\n','ccInit();\nccLoad();\n')
-    r('   MOUSEDOWN = true;\n','   MOUSEDOWN = true;\n   ccSoloDown();\n')
-    r('   MOUSEDOWN = false;\n};','   MOUSEDOWN = false;\n   ccSoloUp();\n};\nonMouseMove = function()\n{\n   ccSoloMove();\n};')
-    r('   ccFrame();\n','   ccFrame();\n   ccSoloFrame();\n')
-    r('   else if(k == "speed"){','   else if(k == "zoom"){ CC.zoom = ((CC.zoom ? CC.zoom : 0) + 1) % 3; var ar = panel.game.level.arena; ar.ccPan(0,0,ccZooms[CC.zoom] / ar.ccZ,546,200); }\n   else if(k == "speed"){')
-    r('   if(k == "queue"){ return','   if(k == "zoom"){ return "ZOOM: " + ccZoomNames[CC.zoom ? CC.zoom : 0]; }\n   if(k == "queue"){ return')
-    s=tok(open(src).read())+'''
+    if not T.PC: solo(r,T)
+    s=('' if T.PC else T.tok(open(here+'/solo.as').read()))+'''
 function ccLoad()
 {
    this.dialogueStore = {length:0};
@@ -758,6 +800,7 @@ function ccGo()
 }
 '''+s
     open(p,'w').write(s)
+    if T.PC: return
     p=f'{D}/DoAction_22.as';s=open(p).read()
     k='      this.setup();\n';assert s.count(k)==1
-    s=s.replace(k,k+'      if(CC.zoom)\n      {\n         this.arena.ccPan(0,0,ccZooms[CC.zoom],546,200);\n      }\n');open(p,'w').write(s)
+    s=s.replace(k,k+T.tok('      if(CC.zoom)\n      {\n         this.arena.ccPan(0,0,ccZooms[CC.zoom],@MID@,200);\n      }\n'));open(p,'w').write(s)

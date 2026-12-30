@@ -253,12 +253,13 @@ def finer(L,hd,clones,wraps,first,off,extra={},old=None):
     wraps: symbols in which each picture becomes a little clip holding all versions, which can be switched where it stands: _global.ccSet
     is the frame to show, 1 the original, 2 the finer, 3 the 16-bit one. Scripts cannot reach into a button; what stands in one looks by itself."""
     AT=index(L);X={n:i for t,q in L if t==56 for i,n in exports(q)};Z=zipfile.ZipFile(hd);B={int(k):v for k,v in json.loads(Z.read('box.json')).items()};B.update({i:b for i,(_,b) in extra.items()});get=lambda i: extra[i][0] if i in extra else Z.read(f'{i}.jpg')
-    names=set(Z.namelist())|{f'{i}.jpg' for i in extra};N=[];free=[first];PIC={};COPY={};BT={H(q,0):n for n,(t,q) in enumerate(L) if t==34}
-    def new(t,body): i=free[0];free[0]+=1;assert i not in AT;N.append((t,struct.pack('<H',i)+body));return i
+    names=set(Z.namelist())|{f'{i}.jpg' for i in extra};N=[];free=[first,first+15000];PIC={};COPY={};BT={H(q,0):n for n,(t,q) in enumerate(L) if t==34}
+    # the finer pictures have numbers of their own, so that phone and desktop can share one file of them: the 16-bit ones differ
+    def new(t,body,k=0): i=free[k];free[k]+=1;assert i not in AT and (k or i<first+15000);N.append((t,struct.pack('<H',i)+body));return i
     def pic(i):
         if i not in PIC:
             PIC[i]=None
-            if f'{i}.jpg' in names: g=get(i);PIC[i]=new(*g) if isinstance(g,tuple) else new(35 if B[i][4] else 21,g)
+            if f'{i}.jpg' in names: g=get(i);PIC[i]=new(*(g if isinstance(g,tuple) else (35 if B[i][4] else 21,g)),1)
         return PIC[i]
     def fine(ty,i,m):
         # what is stretched out of shape, like the sidebar's edge and the frame around the map, stays the original

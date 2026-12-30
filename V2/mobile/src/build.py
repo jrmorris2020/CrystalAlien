@@ -1,29 +1,34 @@
 #!/usr/bin/env python3
-"""Rebuild V2/mobile/CrystAlien.swf from original/game.swf: apply script edits, widen art to 866x400, expose original art for reuse, add the new art.
-Usage: FFDEC=/path/to/ffdec-cli.jar python3 build.py [test.swf]   (a file name builds a test copy with cheat hooks)"""
+"""Makes the game from original/game.swf: applies the script edits, widens the art, exposes original art for reuse, adds the new art.
+Usage: FFDEC=/path/to/ffdec-cli.jar python3 build.py [--pc] [test.swf]
+The phone's game goes to V2/mobile/CrystAlien.swf, with --pc the desktop's to pc.swf in this folder (target.py holds what differs).
+A file name builds a test copy with cheat hooks instead. Then web.py packs it for the browser."""
 import zlib,struct,subprocess,os,re,shutil,sys
-W=866;OX=133;HX=46;S=1.2;VX=46+int(150*S);VW=W-VX;K=W/600
-HERE=os.path.dirname(os.path.abspath(__file__));TEST=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else None
+sys.dont_write_bytecode=True;HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
+import target
+ARGS=[a for a in sys.argv[1:] if a!='--pc'];T=target.PC if '--pc' in sys.argv else target.PHONE
+W,OX,HX,S,VX,VW=T.W,T.OX,T.HX,T.S,T.VX,T.VW;K=W/600
+TEST=os.path.abspath(ARGS[0]) if ARGS else None;IMP,TMP=('imp_pc','tmp_pc.swf') if T.PC else ('imp','tmp.swf')
 os.chdir(HERE);ROOT=os.path.dirname(os.path.dirname(os.path.dirname(HERE)));ORIG=ROOT+'/original/game.swf'
 JAR=os.environ.get('FFDEC','ffdec/ffdec-cli.jar')  # JPEXS ffdec-cli.jar
 # the original scripts are decompiled locally on the first build and never committed
 if not os.path.isdir('out/game'): subprocess.run(['java','-Xmx3g','-jar',JAR,'-config','autoDeobfuscate=1','-format','script:as','-export','script','out/game',ORIG],check=True)
 import importlib.util
 spec=importlib.util.spec_from_file_location('edits',HERE+'/edits.py');ed=importlib.util.module_from_spec(spec);spec.loader.exec_module(ed)
-shutil.rmtree('imp',ignore_errors=True);ed.run('out/game/scripts/frame_201','imp/scripts/frame_201',HERE+'/cc.as')
-SOLO=True;OUT=TEST or ROOT+'/V2/mobile/CrystAlien.swf'
-ed.solo('imp/scripts/frame_201',HERE+'/solo.as',ROOT+'/original/dialogue.xml')
-os.makedirs('imp/scripts/DefineSprite_973_smoke/frame_1');shutil.copy(HERE+'/smoke.as','imp/scripts/DefineSprite_973_smoke/frame_1/DoAction.as')
+shutil.rmtree(IMP,ignore_errors=True);ed.run('out/game/scripts/frame_201',IMP+'/scripts/frame_201',HERE+'/cc.as',T)
+OUT=TEST or ROOT+'/'+T.OUT
+ed.pack(IMP+'/scripts/frame_201',HERE,ROOT+'/original/dialogue.xml',T)
+os.makedirs(IMP+'/scripts/DefineSprite_973_smoke/frame_1');shutil.copy(HERE+'/smoke.as',IMP+'/scripts/DefineSprite_973_smoke/frame_1/DoAction.as')
 # the menu's own clip starts the briefing films: from the set of pictures in use
 f_='DefineSprite_4961_panel/frame_70';t=re.sub(r'^var §.*\n','',open(f'out/game/scripts/{f_}/DoAction.as').read(),flags=re.M);k='movieholder.attachMovie("movie",';assert t.count(k)==1
-os.makedirs(f'imp/scripts/{f_}');open(f'imp/scripts/{f_}/DoAction.as','w').write(t.replace(k,'new Sound(movieholder).setVolume(_root.ccVolume("sfx"));\nmovieholder.attachMovie(_root.cfFine("movie"),'))
+os.makedirs(f'{IMP}/scripts/{f_}');open(f'{IMP}/scripts/{f_}/DoAction.as','w').write(t.replace(k,'new Sound(movieholder).setVolume(_root.ccVolume("sfx"));\nmovieholder.attachMovie(_root.cfFine("movie"),'))
 if TEST:
-    p='imp/scripts/frame_201/DoAction_28.as';t=open(p).read();k='   var g = panel.game;\n   var ct = g.level.control;\n';assert t.count(k)==1
-    open(p,'w').write(ed.tok(open(HERE+'/hooks.as').read())+t.replace(k,k+'   var hk = ccHook(c,a,b,d,e,f);\n   if(hk != undefined){ return hk; }\n'))
-r=subprocess.run(['java','-Xmx3g','-jar',JAR,'-config','autoDeobfuscate=1','-importScript',ORIG,'tmp.swf','imp'],capture_output=True,text=True)
+    p=IMP+'/scripts/frame_201/DoAction_28.as';t=open(p).read();k='   var g = panel.game;\n   var ct = g.level.control;\n';assert t.count(k)==1
+    open(p,'w').write(T.tok(open(HERE+'/hooks.as').read())+t.replace(k,k+'   var hk = ccHook(c,a,b,d,e,f);\n   if(hk != undefined){ return hk; }\n'))
+r=subprocess.run(['java','-Xmx3g','-jar',JAR,'-config','autoDeobfuscate=1','-importScript',ORIG,TMP,IMP],capture_output=True,text=True)
 o=[l for l in (r.stdout+r.stderr).splitlines() if 'JAVA' not in l and l.strip()]
 if any('rror' in l or 'xception' in l for l in o): print('\n'.join(o[-25:]));sys.exit(1)
-d=open('tmp.swf','rb').read();b=zlib.decompress(d[8:]) if d[:3]==b'CWS' else d[8:]
+d=open(TMP,'rb').read();b=zlib.decompress(d[8:]) if d[:3]==b'CWS' else d[8:]
 class Bits:
     def __init__(s,b): s.v=''.join(f'{x:08b}' for x in b);s.p=0
     def u(s,n):
@@ -84,8 +89,8 @@ ART=60001
 R={(921,85):wide,(4961,85):wide,(4961,86):wide,(4940,1):wide,(4940,2):wide,(4940,25):wide,(4940,29):wide,(4940,12):None,
  (4940,38):shift(HX-OX),(4940,55):shift(OX-HX),(4569,39):shift(-17),(4954,2):wide,(4827,1):wide,(4827,2):None,(4827,4):wide,
  (4566,1):wide,(4566,2):wide,(4974,1):wide,(4974,2):wide,(4569,1):lambda a,t:([a[0]*K/S,a[1]/S],[-HX/S,0]),(4569,18):lambda a,t:([a[0],a[1]*.645],[130,323.3])}
-BAR=lambda a,t:([a[0]*1.5,a[1]],[t[0]-150,t[1]])
-R[(4885,1)]=BAR
+if T.PC: del R[4569,39],R[4569,18]   # the cash and the power bars stay where they were in the original's side panel
+R[(4885,1)]=lambda a,t:([a[0]*T.BAR[0],a[1]],[t[0]+T.BAR[1],t[1]])   # the bar at the foot of the title
 SWAP={(4569,26):60001,(4911,1):60003,(4935,1):60003}
 TEXTPOS=(VX+VW/2-HX)/S-375
 # ---- the title and pop-ups: filters that had to be worked out again every frame ----
@@ -160,7 +165,7 @@ def fix(sid,q):
             if f&2:ch=struct.unpack('<H',p[k:k+2])[0];k+=2
             fn=R.get((sid,dep));sw=SWAP.get((sid,dep))
             if sid==4569 and ch==4536: fn=shift(TEXTPOS)
-            if sid==4569 and ch==4528: fn=shift(TEXTPOS,-58)
+            if sid==4569 and ch==4528: fn=shift(TEXTPOS,T.UPY)
             if sid==4944 and dep==3:btn_text=p
             np=p
             if sw and ch: np=np[:k-2]+struct.pack('<H',sw)+np[k:]
@@ -247,10 +252,12 @@ def newtags():
     A=lambda i,name,body,fr=1:(N.append(sprite(i,body,fr)),EX.append((i,name)))
     EX=[]
     k=VW/S/449;ky=1/S;hx=HX/S
-    # sidebar art untouched; map frame stretched over the wider view; silver edge mirrored outwards under the notch
+    # sidebar art untouched; map frame stretched over the wider view; on the phone the silver edge mirrored outwards under the notch
     # cut out as plain rectangles: masks would cost four extra drawing steps every frame
-    N.append(crop(60002,4511,[(0,0,150.5,325,1,1,0,0),(0,325,150.5,8.6,1,1,0,400/S-400),(150,0,VW/S,400*ky,k,ky,150-151*k,0),(-hx,0,hx,400*ky,60,ky,-106,0)]));A(60001,'cc_hudart',place(1,60002)+SF)
-    N.append(crop(61005,4886,[(0,0,600,400,1,1,0,0),(-HX,0,HX,400,30,1,-136,0)]));A(60003,'cc_side',place(1,61005)+SF)
+    if T.PC: hud=[(0,0,150.5,400,1,1,0,0),(150,0,VW,400,k,1,150-151*k,0)];side=[]
+    else: hud=[(0,0,150.5,325,1,1,0,0),(0,325,150.5,8.6,1,1,0,400/S-400),(150,0,VW/S,400*ky,k,ky,150-151*k,0),(-hx,0,hx,400*ky,60,ky,-106,0)];side=[(-HX,0,HX,400,30,1,-136,0)]
+    N.append(crop(60002,4511,hud));A(60001,'cc_hudart',place(1,60002)+SF)
+    N.append(crop(61005,4886,[(0,0,600,400,1,1,0,0)]+side));A(60003,'cc_side',place(1,61005)+SF)
     A(60004,'cc_panel',place(1,4964)+SF)
     A(60005,'cc_bg',place(1,4952,(K,1))+SF)
     A(60006,'cc_dim',place(1,4537 if 0 else 174,(K,1))+SF)
@@ -313,7 +320,7 @@ for n_,(t,q) in enumerate(L):
         I=list(art.inner(q));k=sum(tt==15 and p in FILM for tt,p in I)
         if k: films+=k;L[n_]=(39,q[:4]+b''.join(art.raw(12,CALL(FILM.index(p))) if tt==15 and p in FILM else art.raw(tt,p) for tt,p in I))
 assert films==31,films
-spec=importlib.util.spec_from_file_location('newart',HERE+'/newart.py');newart=importlib.util.module_from_spec(spec);spec.loader.exec_module(newart);MORE,KEYS=newart.add(art,L,HERE+'/new')
+spec=importlib.util.spec_from_file_location('newart',HERE+'/newart.py');newart=importlib.util.module_from_spec(spec);spec.loader.exec_module(newart);MORE,KEYS=newart.add(art,L,HERE+'/new',T.PC)
 OFF=art.trim(L)
 def finesheets(Z,B):
     """the ground sheets again, from the larger tiles"""
@@ -323,7 +330,7 @@ def finesheets(Z,B):
     small=picture(960);return [('cc_tiles_hd',grid(rock+ore,10),88),('cc_snow_hd',grid([snow(c) for c in rock]+ore,10),88),('cc_scorch_hd',cv2.resize(small,(small.shape[1]*2,small.shape[0]*2),interpolation=cv2.INTER_CUBIC),88)]
 CLONES=['unit','building','baseplate','explosion','superweapon','weapon','movie']
 WRAPS=['hud','panel','mugshots','scorePopup','cursor','indicator','pulse','terrain','cc_hudart','cc_panel','cc_bg','cc_btn','cc_good','cc_evil','cc_chev','cc_side']+KEYS
-OLD=retro.Old(L,CLONES+WRAPS,JTAB)
+OLD=retro.Old(L,CLONES+WRAPS,T,JTAB)
 N,EX2,HB,HZ=art.finer(L,ROOT+'/original/hd.zip',CLONES,WRAPS,20000,OFF,MORE,OLD.fill);nid=max(struct.unpack('<H',q[:2])[0] for _,q in N)+1
 for nm,o,q_ in finesheets(HZ,HB): t_,d_=art.jpeg(o,q_);N.append((t_,struct.pack('<H',nid)+d_));EX2.append((nid,nm));nid+=1
 t_=35 if HB[966][4] else 21;N.append((t_,struct.pack('<H',nid)+HZ.read('966.jpg')));EX2.append((nid,'cc_scorch2_hd'));nid+=1

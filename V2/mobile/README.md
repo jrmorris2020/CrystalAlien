@@ -120,6 +120,7 @@ Build it with `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py`, the
 | `player.js` | Reads the packed game: pictures, shapes, fonts, texts |
 | `script.js` | Turns the compiled scripts into JavaScript |
 | `stage.js` | Clips and timelines, drawing, filters, sound, the built-in classes the scripts use, touches |
+| `sets.js` | Loads the upscaled and the 16-bit pictures when they are switched on, and lets go of the set that is no longer in use. The desktop's page takes it too |
 | `main.js`, `index.html` | The page: loading, fingers, sleep and waking, saving |
 | `sw.js` | Keeps the game on the phone, so that it starts without a connection |
 | `game.bin`, `fine.bin`, `retro.bin` | Made by `src/web.py`: the game with the original pictures, the upscaled ones and the 16-bit ones. The first knows the numbers of the other two, so files of two versions never mix |

@@ -18,20 +18,8 @@ addEventListener('resize',()=>{layout();draw()});addEventListener('orientationch
 async function load(url,show,fresh){const r=await fetch(url,fresh?{cache:'reload'}:{});if(!r.ok)throw Error(url+' '+r.status);const all=+r.headers.get('x-size')||SIZE[url.split('?')[0]]||0;if(!r.body||!r.body.getReader)return r.arrayBuffer();
  const g=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await g.read();if(done)break;parts.push(value);n+=value.length;if(all)show(Math.min(1,n/all))}const o=new Uint8Array(n);let p=0;for(const x of parts){o.set(x,p);p+=x.length}return o.buffer}
 const SIZE={'game.bin':/*GAME*/6554809,'fine.bin':/*FINE*/10110108,'retro.bin':/*RETRO*/0},bar=s=>f=>{$(s+' i').style.width=Math.round(f*100)+'%'};
-let quiet=0;const say=t=>{const e=$('#say');e.textContent=t;e.style.display='block';clearTimeout(quiet);quiet=setTimeout(()=>{e.style.display='none'},7000)};
-// ---- the three sets of pictures. Two of them load when they are first switched on, and the game waits for them ----
-const NAME={fine:'upscaled',retro:'16-bit'},have={}; // have: 1 loaded, 2 on its way out
-let asking=false,set='';
-const wants=()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('cac:')){const d=JSON.parse(localStorage.getItem(k));if(d&&d.cc&&(d.cc.px||d.cc.hd))return d.cc.px?'retro':'fine'}}}catch(e){}return ''};
-// the game says which one it shows: 0 the original's, 1 the upscaled ones, 2 the 16-bit ones
-P.host.ccArt=k=>{set=['','fine','retro'][k]||'';if(set&&have[set]!==1){P.recall(set);have[set]=0}P.dirty=true;clean()};
-// only one of the two stays in memory
-function clean(){const o=set==='fine'?'retro':'fine';if(!set||have[set]!==1||!have[o])return;have[o]=2;if(P.shed(o))have[o]=0;else setTimeout(clean,3000)}
-async function getSet(s,show){if(have[s]===1||asking)return;asking=true;const url=s+'.bin?'+P.packs[s].id;
- try{try{P.more(s,await load(url,show))}catch(e){P.more(s,await load(url,show,true))}have[s]=1;clean()} // the second try goes past everything the phone has kept
- catch(e){P.fail('pictures: '+s,e);const r=P.root;if(r&&r.CC){r.ccArtLost();P.flush();say(/another version/.test(e)?'There is a new version of the game. Close it and open it again to get the '+NAME[s]+' pictures.':(navigator.onLine===false?'No connection: the ':'The ')+NAME[s]+' pictures could not be loaded, so you see the original ones.')}}
- P.want=false;P.dirty=true;asking=false}
-(async()=>{layout();try{const b=await load('game.bin',bar('#bar'));P.boot(b);const w=wants();if(w)await getSet(w,bar('#bar'));
+P.sets.load=(s,show,fresh)=>load(s+'.bin?'+P.packs[s].id,show,fresh);
+(async()=>{layout();try{const b=await load('game.bin',bar('#bar'));P.boot(b);await P.sets.start(bar('#bar'));
   // the pictures the first screens need, so that nothing pops up late
   layout();cover.className='ready';
   note.textContent=crashed?'The game stopped by itself last time. It now draws with less memory.':navigator.standalone||matchMedia('(display-mode: standalone)').matches?'':/iPhone|iPod/.test(navigator.userAgent)?'For full screen: Share, then Add to Home Screen':''}
@@ -46,9 +34,9 @@ function wake(){const a=P.audio();if(a&&a.state!=='running'&&a.resume)a.resume()
 
 // ---- clock ----
 let last=0,acc=0;
-function draw(){if(!on)return;const m=P.draw();if(P.want&&!asking){const s=P.want;P.want=false;if(s===set){$('#wait').style.display='flex';getSet(s,bar('#bar2')).then(()=>{$('#wait').style.display='none'})}}return m}
+function draw(){if(!on)return;const m=P.draw();P.sets.ask(bar('#bar2'));return m}
 function loop(t){requestAnimationFrame(loop);if(!on||P.paused){last=t;return}const d=Math.min(250,t-last);last=t;acc+=d;const step=1000/P.rate;let n=0;
- if(asking){acc=0;return}
+ if(P.sets.busy){acc=0;return}
  while(acc>=step){acc-=step;if(!stall&&n<2){P.frame();n++}}
  // a picture that is still being unpacked holds the clock for a moment, so nothing is ever missing
  if(P.dirty||stall){const m=draw();stall=m?stall||t:0;if(stall&&t-stall>2500)stall=0}}

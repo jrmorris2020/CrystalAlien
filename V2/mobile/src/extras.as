@@ -7,13 +7,14 @@ ccXU = {
    // the scout: first unit on the field, fast and frail
    US:{max:2,threat:3,spread:4,maxHealth:75,size:24,vibrate:5,speed:10,weapon:"laser",maxWeaponCharge:30,weaponRange:200,cost:300,repairable:false,obstruct:false,carriable:true},
    // the Reaper and its twin: lasers instead of rockets and no passenger, so its job is soldiers
-   UR:{max:3,threat:7,spread:3,maxHealth:500,size:70,vibrate:20,speed:6,weapon:"laser",maxWeaponCharge:8,weaponRange:250,cost:900,repairable:true,obstruct:true,carrier:false},
+   UR:{max:3,threat:7,spread:3,maxHealth:500,size:70,vibrate:20,speed:5,weapon:"laser",maxWeaponCharge:8,weaponRange:250,cost:900,repairable:true,obstruct:true,carrier:false},
    // the Switch Fighter: cheaper, and it stays in the air while it fights
    UP:{max:2,cost:1200},
-   // the ClawTank: a fast middleweight instead of the answer to everything
-   UF:{speed:7,maxHealth:625},
+   // the ClawTank: a middleweight instead of the answer to everything. As slow as in the missions: with speed 7 the winner of the
+   // first fight stood in the other base before anything new could come out of the factory there
+   UF:{maxHealth:625},
    // the Trike and the Explorer: worth their money now
-   UE:{cost:450},
+   UE:{cost:450,speed:8},
    UC:{speed:6},
    // the fighter: cheaper, and it lives through its strike. Two at first, more with a Technology Centre (ccXMore)
    UG:{max:2,maxHealth:300,cost:1000},
@@ -24,10 +25,10 @@ ccXU = {
 };
 ccXB = {
    BL:{max:2,width:2,height:3,threat:1,isThreat:true,cost:3000,power:0,maxHealth:3000,refinery:true,revenue:100,revenueCount:300},
-   // turrets: cheaper and tougher, now that armies are quicker, so that a base can hold out while it rebuilds
+   // turrets: cheaper and tougher, so that a base can hold out while it rebuilds
    BD:{maxHealth:900,cost:1200},
    // the step into the second age (tech.as)
-   BG:{cost:3500,maxHealth:1200},
+   BG:{cost:2500,maxHealth:1200},
    // more than one Radar Station: each further one makes the satellite's pulse a little more frequent (soft.as)
    BF:{max:3}
 };

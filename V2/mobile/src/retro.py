@@ -17,11 +17,12 @@ def bayer(h,w): return BAYER[np.arange(h)[:,None]%4,np.arange(w)%4]
 def chequer(h,w): return (np.arange(h)[:,None]+np.arange(w))%2==1
 # ---- how large a dot is ----
 STEPS=[(1,8),(1,4),(1,3),(2,5),(1,2),(3,5),(5,7),(3,4),(1,1)]
-BIG={4830:(1.443,1),4821:(1.443,1),4828:(1.443,1),4963:(1.2,1),4539:(1.2,1),4836:(1.43,1.43),60313:(1.43,1.43),60314:(1.43,1.43)}   # drawn larger than the picture is
 FLAT=(4539,4541,4543,4547)   # belong to the side panel's clip, but are not drawn larger with it
-def scale(symbol,i,sx,sy):
-    """dots for each dot of the original, across and down, for a picture that a shape draws at sx by sy: so many that one covers two points of the screen"""
-    x,y=BIG.get(i,(1.2,1.2) if symbol in('hud','mugshots') and i not in FLAT else (1,1));return tuple(min(STEPS,key=lambda s:abs(s[0]/s[1]-v/2)) for v in(sx*x,sy*y))
+def scale(symbol,i,sx,sy,T):
+    """dots for each dot of the original, across and down, for a picture that a shape draws at sx by sy: so many that one covers two
+    points of the screen. T is the build (target.py): the original's screens are drawn as wide as its stage, the side panel T.S larger"""
+    K=T.W/600;big={4830:(K,1),4821:(K,1),4828:(K,1),4963:(1.2,1),4539:(1.2,1),4836:(1.43,1.43),60313:(1.43,1.43),60314:(1.43,1.43)}
+    x,y=big.get(i,(T.S,T.S) if symbol in('hud','mugshots') and i not in FLAT else (1,1));return tuple(min(STEPS,key=lambda s:abs(s[0]/s[1]-v/2)) for v in(sx*x,sy*y))
 def blocks(o,kx,ky):
     """kx=(3,5): three dots for every five. The points of the original that each of the new dots stands for, in the third dimension"""
     h,w=o.shape[:2];H,W=(-(-n*k[0]//k[1]) for n,k in((h,ky),(w,kx)));o=o.repeat(ky[0],0).repeat(kx[0],1);o=np.pad(o,((0,H*ky[1]-o.shape[0]),(0,W*kx[1]-o.shape[1]),(0,0)),mode='edge')
@@ -33,17 +34,17 @@ def small(o,kx,ky,even=False):
     blue=np.clip((q[...,2:]-np.maximum(q[...,:1],q[...,1:2]))/255,0,1)
     k=(np.abs(q-m).sum(-1,keepdims=True)/255+.12+6*blue)*a+1e-6;return (q*k).sum(2)/k.sum(2),a.mean((2,3))
 # ---- how each kind is painted ----
-# n: colours. edge: outlines that much darker. line: lines that are black in the original stay whole. mix: where two colours of the
-# palette together come closer than one, they are chequered; the larger the number, the less often. grey: no colour at all. punch:
-# stronger colours. vote: a dot takes the colour most of its points have, which keeps drawings crisp. mean: no detail counts more
-# than another, for fine lines in grey. soft: a shade that fades out, in so many steps, chequered in between. haze: the same over
-# half the screen, where chequered steps would show as rings
-UNIT=dict(n=15,edge=.42,punch=1);FILM=dict(n=63,mix=.06,punch=1);REST=dict(n=15,punch=1);SHADE=dict(n=6,soft=8);HAZE=dict(n=6,haze=16);PANEL=dict(n=15,mix=.12,line=1);METAL=dict(PANEL,grey=1);STRIP=dict(n=31,grey=1,line=1);SIGN=dict(n=15,vote=1);DRAWN=dict(n=15,vote=1);FACE=dict(n=31,vote=1);LINES=dict(n=12,mean=1)
+# n: colours. edge: outlines that much darker. line: what is black in the original, and at least that solid, stays whole. mix: where
+# two colours of the palette together come closer than one, they are chequered; the larger the number, the less often. grey: no
+# colour at all. punch: stronger colours. vote: a dot takes the colour most of its points have, which keeps drawings crisp. mean: no
+# detail counts more than another, for fine lines in grey. soft: a shade that fades out, in so many steps, chequered in between.
+# haze: the same over half the screen, where chequered steps would show as rings
+UNIT=dict(n=15,edge=.42,punch=1);FILM=dict(n=63,mix=.06,punch=1);REST=dict(n=15,punch=1);SHADE=dict(n=6,soft=8);HAZE=dict(n=6,haze=16);PANEL=dict(n=15,mix=.12,line=128);METAL=dict(PANEL,grey=1);STRIP=dict(n=31,grey=1,line=128);SIGN=dict(n=15,vote=1);DRAWN=dict(n=15,vote=1);FACE=dict(n=31,vote=1);LINES=dict(n=12,mean=1)
 KINDS={'unit':UNIT,'building':UNIT,'movie':FILM,'mugshots':dict(n=24,vote=1),'hud':PANEL,'panel':SIGN}
-PICS={169:dict(FILM,haze=16),214:dict(n=15,haze=16),4830:dict(n=31,mix=.03,punch=1),4821:HAZE,4828:HAZE,4846:SHADE,4501:SHADE,966:SHADE,4499:FACE,4511:dict(n=31,mix=.12,haze=16),4840:FACE,4843:FACE,4857:FACE,4860:FACE,4864:FACE,4824:FACE,4848:DRAWN,4851:DRAWN,4889:LINES,4912:LINES,4872:DRAWN,4874:DRAWN}
+PICS={169:dict(FILM,haze=16),214:dict(n=15,haze=16),4830:dict(n=31,mix=.03,punch=1),4821:HAZE,4828:HAZE,4846:SHADE,4501:SHADE,966:SHADE,4499:FACE,4511:dict(n=31,mix=.12,line=255,haze=16),4840:FACE,4843:FACE,4857:FACE,4860:FACE,4864:FACE,4824:FACE,4848:DRAWN,4851:DRAWN,4889:LINES,4912:LINES,4872:DRAWN,4874:DRAWN}
 METALS=(4963,4539,4541,4543,4547);PICS.update({i:METAL for i in METALS})   # the panels and buttons have one palette together
 PLAIN=('cc_tiles','cc_snow','cc_scorch','cc_scorch2')
-LABELS={'cc_clear':(0,44,99,20),'cc_bin':(0,44,99,20),'cc_army':(0,44,99,20)}   # to be read: x, y, width and height in the picture
+LABELS={'cc_clear':[(0,44,99,20)],'cc_bin':[(0,44,99,20)],'cc_army':[(0,44,99,20)],4511:[(3,3,14,13),(88,2,16,24),(105,6,44,18)]}   # to be read: x, y, width and height in the picture
 def kind(symbol,i): return STRIP if symbol=='strip' else PICS.get(i) or KINDS.get(symbol) or (SIGN if symbol.startswith('cc_') and symbol not in PLAIN else REST)
 def dots(o,K,kx,ky):
     """colours and see-through steps of a picture at fewer dots, not yet reduced to a palette"""
@@ -51,7 +52,7 @@ def dots(o,K,kx,ky):
     if 'punch' in K: c=255*(np.clip(c,0,255)/255)**.9;g=(c@LUM)[...,None];c=np.clip((g+(c-g)*1.15-128)*1.1+128,0,255)
     b=a[...,None]+1e-4;c=np.clip(1.35*c-.35*cv2.GaussianBlur(c*b,(0,0),.9)/cv2.GaussianBlur(b,(0,0),.9)[...,None],0,255) # sharper
     if 'grey' in K: c=np.repeat((c@LUM)[...,None],3,2)
-    if 'line' in K: b=blocks(o,kx,ky);d=(b[...,3]>=128)&(b[...,:3]@LUM<64);on=d.mean(-1)>=.3;c[on]=((b[...,:3]*d[...,None]).sum(2)/np.maximum(d.sum(2),1)[...,None])[on];a=np.where(on,1,a)
+    if 'line' in K: b=blocks(o,kx,ky);d=(b[...,3]>=K['line'])&(b[...,:3]@LUM<64);on=d.mean(-1)>=.3;c[on]=((b[...,:3]*d[...,None]).sum(2)/np.maximum(d.sum(2),1)[...,None])[on];a=np.where(on,1,a)
     return c,see(o,a,K,c)
 def see(o,a,K,c=None):
     """how solid each dot is, 0 to 255; outlines get darker on the way"""
@@ -113,9 +114,13 @@ def group(job):
     for n,(i,o,kx,ky) in enumerate(l):
         r=R[n];r[r[...,3]==0]=0
         if i in ARROWS and kx==ky==(1,2): arrow(r,*ARROWS[i])
-        for name,(x,y,b,t) in LABELS.items():
-            if symbol.startswith(name): # all of the original's dots, but only the label's own are small
-                r=r.repeat(2,0).repeat(2,1)[:o.shape[0],:o.shape[1]];p=o[y:y+t,x:x+b];r[y:y+t,x:x+b]=np.dstack([pal[nearest(p[...,:3].astype(np.float32),pal)],np.where(p[...,3]>=128,255,0)]);R[n]=r
+        for name,boxes in LABELS.items():
+            if kx==ky==(1,2) and (i==name or symbol.startswith(str(name))): # all of the original's dots, but only the label's own are small
+                r=r.repeat(2,0).repeat(2,1)[:o.shape[0],:o.shape[1]];R[n]=r
+                for x,y,b,t in boxes:
+                    p=o[y:y+t,x:x+b];m=p[...,3]>=0
+                    if i==name: m=cv2.dilate(np.uint8(p[...,:3].min(-1)>140),CROSS)>0   # in the panel what is white, and its outline
+                    r[y:y+t,x:x+b][m]=np.dstack([pal[nearest(p[...,:3].astype(np.float32),pal)],np.where(p[...,3]>=128,255,0)])[m]
     return R
 def make(jobs):
     """a list of such groups, side by side on all processors"""
@@ -129,7 +134,8 @@ def store(o):
     return 20 if full else 36,art.store(0,0,ix.reshape(h,w).astype(np.uint8),(p,n))[2:]
 class Old:
     """the 16-bit versions of all pictures that belong to some of the game's symbols"""
-    def __init__(s,L,symbols,tables=b''):
+    def __init__(s,L,symbols,T,tables=b''):
+        s.T=T
         # the films share some of their pictures with a scene that is also there by itself, though nothing shows it by that name
         own=art.owners(L);s.sym=sym=lambda i: {'kingIntro':'movie'}.get(n:=art.family(own[i][1])[0],n);name=lambda i: METALS if i in METALS else i if i in PICS else art.family(own[i][1])
         D={art.H(q,0):(t,q) for t,q in L if t in art.PIC};J=collections.OrderedDict();s.P={};s.new={}
@@ -149,7 +155,7 @@ class Old:
         for l,r in zip(back,make(jobs)):
             for k,o in zip(l,r): s.P[k]=o if s.P[k] is None else np.vstack([s.P[k],o])
         s.size={i:o.shape[:2] for i,o in R.items()};print('16-bit pictures:',len(s.P),'%.1f million dots'%(sum(o.shape[0]*o.shape[1] for o in s.P.values())/1e6))
-    def scale(s,i,m): a,d,b,c=(v/65536/20 for v in m[:4]);return scale(s.sym(i),i,np.hypot(a,b),np.hypot(c,d))
+    def scale(s,i,m): a,d,b,c=(v/65536/20 for v in m[:4]);return scale(s.sym(i),i,np.hypot(a,b),np.hypot(c,d),s.T)
     def fill(s,ty,i,m,new):
         """how the 16-bit version fills a shape instead of picture i: never smoothed, each dot as large as those it stands for"""
         k=(i,*s.scale(i,m))
