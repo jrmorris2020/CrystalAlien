@@ -23,5 +23,5 @@ Rollback needs three things: the same orders must always give the same result, t
 - Shared fields for both sides, crates and the turn of the next crate are plain numbers (`L.ccD`, `L.ccXM`, `L.ccXT`).
 - No rule depends on the order of `for ... in` any more: the players do not agree on it.
 
-## Done on the last day of 2026
+## Done on 30 December 2026
 Two people can play a skirmish against each other, on the phone and on the desktop. How it works stands in [online.md](online.md). What was still open here was solved another way than planned: the original's state did not have to leave its clips, because the match runs a second time without any, and every write in it can be taken back. The story missions still draw a few numbers from Flash's own dice and are not made for two.

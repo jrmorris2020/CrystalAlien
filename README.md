@@ -6,16 +6,16 @@
 
 | Folder | What it is |
 |---|---|
-| `V1/pc/` | PC version, live now: web page, game and its own source in `V1/pc/src` |
+| `V1/pc/` | The first PC version, live until V2 takes its place: web page, game and its own source in `V1/pc/src` |
 | `V1/mobile/` | The first iPhone version: `CrystAlien.swf` for FlashArch and its own source in `V1/mobile/src` |
-| `V2/mobile/` | iPhone version, live now, for Safari and for FlashArch: skirmish with new units for both sides, see its README |
-| `V2/` | The big overhaul, one step at a time. The PC side has not started |
+| `V2/mobile/` | The game now: the sources for iPhone and PC, and the iPhone version, for Safari and for FlashArch. See its README |
+| `V2/pc/` | The PC version made from the same sources. A PC and an iPhone can play a skirmish against each other |
 | `original/` | The untouched 2008 offline edition. Both V1 games are built from it. `hd.zip` holds its pictures upscaled to twice the size |
 | `design/` | Notes that steer future work, such as the multiplayer rules |
 | `site/`, `index.html`, `sw.js` | Art and front page for the website |
-| `tools/` | `publish.sh` puts V1's PC version and V2's iPhone version on the live website, at the addresses above. `upscale.py` made `hd.zip` |
+| `tools/` | `publish.sh` puts the games on the live website, at the addresses above. `testpage.py` puts them on test pages next to those. `upscale.py` made `hd.zip` |
 
-`pc` and `mobile` share no code, in V1 as in V2. A change to one never reaches the other unless it is made there too.
+In V1 `pc` and `mobile` share no code. In V2 both games come from `V2/mobile/src`.
 
 ## What V1 adds to the original
 - **Skirmish:** one base each against a computer commander, four maps, either side, four skills, superweapons on or off.
@@ -50,10 +50,10 @@ Ruffle draws the whole picture again every frame, and every clip with a filter i
 - PC only: in a browser that draws without a graphics chip, `V1/pc/index.html` has Ruffle use its plain canvas, 3 to 15 times faster there. It does the same if the title stays below fourteen pictures a second. The plain canvas knows no glows, so `outlines()` in `V1/pc/src/build.py` gives light texts dark copies for that case. `?draw=plain` and `?draw=chip` after the address force either way.
 
 ## Releasing
-1. Agree which version gets the update: PC, mobile or both.
-2. Edit that folder's `src`, then build it: `FFDEC=/path/to/ffdec-cli.jar python3 V1/pc/src/build.py` (or `V2/mobile/src/build.py`, then `V2/mobile/src/web.py`). Needs Java, JPEXS 22, and Python with numpy, Pillow and opencv.
-3. Check that the game loads and a mission starts.
-4. Commit to `main`, push, then run `tools/publish.sh`.
+1. Edit `V2/mobile/src`, then build both games: `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py` and `python3 V2/mobile/src/web.py`, then the same two with `--pc`. Needs Java, JPEXS 22, and Python with numpy, Pillow and opencv.
+2. Test: `V2/tools/test/README.md`.
+3. Put it on the test pages: `python3 tools/testpage.py /tmp/pages push`. They are at [/mobile/test/](https://jrmorris2020.github.io/CrystalAlien/mobile/test/) and [/pc/test/](https://jrmorris2020.github.io/CrystalAlien/pc/test/).
+4. When it is to go live: commit to `main`, push, then run `tools/publish.sh`.
 
 The website is served from `docs/` on the `ios-port` branch. That branch is a published copy, so never edit it by hand.
 

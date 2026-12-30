@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__));ARG=[a for a in sys.argv[1:] if a!='--pc'];DESK='--pc' in sys.argv
 SWF=ARG[0] if ARG else HERE+('/pc.swf' if DESK else '/../CrystAlien.swf');OUT=ARG[1] if len(ARG)>1 else HERE+('/../../pc' if DESK else '/../play')
-sys.path.insert(0,HERE);sys.dont_write_bytecode=True;import art
+sys.path.insert(0,HERE);sys.dont_write_bytecode=True;import art,target
 d=open(SWF,'rb').read();b=zlib.decompress(d[8:]) if d[:3]==b'CWS' else d[8:]
 r=art.Bits(b);n=r.u(5);size=[r.u(n)//20 for _ in range(4)][1::2]   # the stage
 u16=lambda p:struct.unpack_from('<H',b,p)[0];u32=lambda p:struct.unpack_from('<I',b,p)[0]
@@ -55,11 +55,6 @@ def webp(o,lossy):
 def blob(js,parts):
     h=json.dumps(js,separators=(',',':')).encode();h+=b' '*(-len(h)%4);return b'CAC1'+struct.pack('<I',len(h))+h+b''.join(parts)
 sizes={};more={}
-def rules():
-    """a name for everything that can decide a match, the same for phone and desktop. Two players meet online only when theirs agree"""
-    import glob
-    f=glob.glob(HERE+'/*.as')+glob.glob(HERE+'/pc/*.as')+glob.glob(HERE+'/../play/*.js')+[HERE+'/'+n for n in('edits.py','build.py','target.py','map4.py','map5.py')]
-    return hashlib.sha256(b''.join(open(x,'rb').read() for x in sorted(f) if os.path.exists(x) and os.path.basename(x) not in('main.js','sw.js','sets.js'))).hexdigest()[:8]
 # the game's own part last: its directory also lists what is in the others
 for n,name in((2,'retro'),(1,'fine'),(0,'game')):
     groups=collections.OrderedDict()
@@ -82,7 +77,7 @@ for n,name in((2,'retro'),(1,'fine'),(0,'game')):
             if c==14:
                 f=b[p+2];k=u32(p+3);z=b[p+9:p+l];assert f>>4==2,'only MP3';s[str(u16(p))]=[at,len(z),[5512,11025,22050,44100][f>>2&3],k,struct.unpack_from('<h',b,p+7)[0]];parts.append(z);at+=len(z);continue
             keep.append(b[q:p+l])
-        raw=b''.join(keep);z=zlib.compress(raw,9)[2:-4];js.update(tags=[at,len(z),len(raw)],snd=s,exp=exp,rate=u16(START-4)/256,size=size,rules=rules(),**more);parts.append(z);at+=len(z)
+        raw=b''.join(keep);z=zlib.compress(raw,9)[2:-4];js.update(tags=[at,len(z),len(raw)],snd=s,exp=exp,rate=u16(START-4)/256,size=size,rules=target.rules(),**more);parts.append(z);at+=len(z)
     else: js['id']=hashlib.sha256(json.dumps(js).encode()+b''.join(parts)).hexdigest()[:10];more[name]=js
     r=blob(js,parts);open(f'{OUT}/{name}.bin','wb').write(r);sizes[name]=len(r);print(name,'pictures',len(ids),'%.1f million dots'%(dots/1e6),'sheets',len(sh),'%.1f MB'%(len(r)/1e6))
 # the page shows how far loading is, and browsers fetch everything anew when a number changes: the phone's in sw.js, the desktop's

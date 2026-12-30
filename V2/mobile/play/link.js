@@ -28,7 +28,9 @@ P.link={LOBBY,on(what,f){ears[what]=f;if(what==='msg'&&f)soon(pour)}};
 // ---- the link that joins: the page's address with #123456 or ?join=123456 behind it ----
 let wanted='';
 const look=()=>{const m=/^#(\d{6})$/.exec(location.hash)||/[?&]join=(\d{6})(?:&|$)/.exec(location.search);if(!m)return false;wanted=m[1];try{history.replaceState(null,'',location.pathname)}catch(e){}return true};
-look();addEventListener('hashchange',()=>{if(look())cc('want')});
+// a friend may open it on the other kind of device. The page says in OTHER who is better off with the other version, and where that is
+if(look()){const o=window.OTHER;if(o&&window.matchMedia&&matchMedia(o.on).matches)location.replace(o.at+'#'+wanted)}
+addEventListener('hashchange',()=>{if(look())cc('want')});
 const link=()=>location.origin+location.pathname+'#'+N.code,touch='ontouchstart'in window&&navigator.maxTouchPoints>0;
 function share(){const u=link(),copy=()=>{const c=navigator.clipboard;return c&&c.writeText?c.writeText(u):Promise.reject()},show=()=>{window.prompt('Send this link to the other player',u)};
  if(touch&&navigator.share)navigator.share({url:u}).catch(e=>{if(!e||e.name!=='AbortError')copy().then(()=>cc('copied')).catch(show)});else copy().then(()=>cc('copied')).catch(show)}
