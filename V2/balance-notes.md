@@ -71,6 +71,23 @@ Two equal computers at Hard. The numbers of the units are those of 25 December; 
 - **What beats what, $7,200 a side:** Reapers beat infantry and Trikes. ClawTanks beat Reapers, Explorers and Switch Fighters. Infantry beats ClawTanks two times in three. Trikes beat infantry and draw with ClawTanks. Explorers and Switch Fighters beat everything that has only lasers.
 - **One side with, the other without (25 December, 40 matches each, 50% means no difference):** Reaper 45%, Astro Fighter 45%, Trike 50%, driller 53%, scout 58%, Switch Fighter 63%, turrets 40%, ClawTank 93%. So nothing new is a must, and the ClawTank is still the backbone.
 
+## Counters and the late ClawTank (30 December 2026, phone and desktop)
+
+The owner wanted the half-time leader to win less often than 90%, and picked the triangle: soldiers beat medium vehicles, those beat light ones, light ones beat soldiers, with the ClawTank as a goliath of the late game. Code: `arms.as`. Hard against Hard, all numbers from the simulator; "half" leaves out matches undecided after 40 minutes.
+
+| | Before | Now |
+|---|---|---|
+| Half-time leader wins | 90% of 480 | 85% of 154; 86% of 1,061 with every version that has the counters at full strength |
+| Leader at minute 5 wins | 82% | 78% |
+| How much a lead grows in two minutes, minute 2 to 7 | 43% | 22% |
+| The same from minute 7 to 15 | 49% | 51% |
+
+- **Equal fights in the open:** soldiers need 56 to 58% of the money to beat Reapers or ClawTanks (first draft, grenade 60; it is 90 now), Trikes 68% to beat soldiers, Reapers 50% to beat Trikes, ClawTanks 53% to beat Reapers or Trikes.
+- **Tried without effect on "half":** faster driving near home with an earlier retreat (90% of 97), raids of a side that is behind (85% of 93), both (89% of 95), Trikes that do double damage to miners (87% of 97), soldiers with speed 3 (87 and 88%). All of it is out again.
+- **Left out one at a time, 60 matches each:** ClawTanks, superweapon, fighters, drillers. None of them is the reason why a lead grows late.
+- **Extremes, 100 matches each:** units that cannot hurt miners, 91% and 21 undecided; 40% less damage near home, 87%; both sides share all mining income, 81% and 47 undecided. So sheltering miners would not lower it, and about 80% is the floor of this game. A fair random walk of the lead, where being ahead helps nothing, gives 73%.
+- **Not even yet:** with these rules the astronauts win about 40% on maps 3 to 5 and about two thirds on map 2 (some 30 matches each).
+
 ## Lunatic without the map (27 December 2026, phone)
 Lunatic used to see the whole map from the start. Now it explores with scouts like Hard; its other advantages stayed.
 

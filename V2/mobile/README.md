@@ -14,13 +14,14 @@ It starts from V1's phone version and shares no code with V1.
 | Astronauts | Aliens | Price | Health | Limit | What has to stand first | Good for |
 |---|---|---|---|---|---|---|
 | Pathfinder Scout (new) | Skitter Scout (new) | $300 | 75 | 2 | Training Camp | Finding the enemy and fetching supply crates. Faster than a Trike |
-| Crystal Reaper | Crystal Ravager (new) | $900 | 500 | 3 | Vehicle Factory | Cutting down soldiers and Trikes. Loses to ClawTanks |
+| Crystal Reaper | Crystal Ravager (new) | $900 | 500 | 5 | Vehicle Factory | Cutting down Trikes. Loses to soldiers and ClawTanks |
 | MT-201 Driller | Crystal Leech (new) | $3,000 | 3,000 | 2 | Headquarters, Vehicle Factory, Radar Station and Technology Centre | Steady money. Has to be defended where it stands |
 | Switch Fighter | Alien Infiltrator | $1,200 | 400 | 2 | Radar Station and Technology Centre | Flying over walls of vehicles. Lasers cannot reach it, rockets can |
 
 **The Technology Centre is the step into a second age** (`tech.as`; the aliens' is the Experiment Lab). It costs $2,500 (was $2,000) and takes 60 seconds at the yard's bare speed (was 11), less with power plants, more while money is short. The yard can build nothing else meanwhile, no turret and no power plant: that minute is the enemy's chance. It still needs a Vehicle Factory and a Radar Station and has 1,200 health (was 500). While it stands,
 - jet troopers, Switch Fighters, the Satellite Uplink with the superweapon, and now drillers can be ordered,
-- the limits go up: ClawTanks 5 to 7, Reapers 3 to 4, soldiers 5 to 8, fighters 2 to 4 (`ccXMore`),
+- ClawTanks can be ordered, three at most,
+- the limits go up: Reapers 5 to 6, soldiers 7 to 10, fighters 2 to 4 (`ccXMore`),
 - machines mend twice as fast at home, 4% of their health a second instead of 2%, unless power is low.
 
 If it falls, all of that stops until the next one stands; troops above the old limits stay. Whoever has had one builds the next for $1,250 in half the time. The computer on Hard and Lunatic has ways that go for it at once, after three ClawTanks, or after an army of five has attacked, and it calls the building off only in the first fifth.
@@ -37,7 +38,20 @@ If it falls, all of that stops until the next one stands; troops above the old l
 - **Drillers** go on explored ground with at least two crystal tiles under their two by three, and may not narrow a road. Every 13 seconds they pay $165 for two crystal tiles, $250 for three, $335 for four, $415 for five and $500 for six. On map 1 more than four bring nothing extra (`dig` in `ccMaps`), because only the astronauts have a place for six there. The place shows its pay before you let go.
 - **Supply crates** come down near the middle of the map, the first after 80 seconds, one more every 80 seconds, two at most. Any ground unit of either side picks one up: $500. They are gold dots on the radar.
 - **Machines mend at home,** for both sides and from the first minute: whatever stands within five tiles of one of its own buildings (turrets do not count) and has not been hit for eight seconds gets 2% of its health back every second. So whoever loses a fight and pulls back in time is not beaten yet, and an attack far from home has to be worth it.
-- **ClawTanks** are frailer (625 health, was 800) and as slow as in the missions (speed 5). For a while they had speed 7, and whoever won the first fight stood in the other base before anything new came out of the factory there. Reapers have speed 5 too, Trikes 8 (was 10).
+- **What beats what** (`arms.as`). In the missions every shot does the same damage to everything. In a skirmish it depends on who shoots at whom:
+
+  | | Strong against | Weak against |
+  |---|---|---|
+  | Soldier ($200) | Reapers and ClawTanks, with the grenade | Trikes |
+  | Trike ($450) | Soldiers (3 times the damage) | Reapers, ClawTanks |
+  | Reaper ($900) | Trikes (2.2 times the damage) | Soldiers (half the damage), ClawTanks |
+  | ClawTank ($2,400) | Reapers (1.3 times), buildings and turrets (1.25 times) | Soldiers (half the damage) |
+
+  For the same result the right answer costs a half to two thirds of what it beats. Aircraft, scouts and turrets do even damage as before.
+- **The anti-tank grenade:** a soldier throws one at a Reaper or ClawTank instead of a shot, within the soldier's own range, and has the next one after seven seconds. It does as much as 3.6 shots and flies like a rocket, so whoever keeps moving can dodge it.
+- **The ClawTank is a goliath of the late game:** $2,400 (was $1,200), 1,500 health (was 625), it shoots faster, needs a Technology Centre and there are three at most. Speed 5 as before.
+- **Troops that nobody commands** shoot first at what they are good against.
+- **Speeds:** Reapers and ClawTanks 5, Trikes 8 (was 10).
 - **Cheaper or better, because nobody bought them:** Trike $450 (was $600), turret $1,200 with 900 health (was $1,500 with 600).
 - **Headquarters** have 9,000 health (was 6,000). An engineer gives one back 1,500 of them, not everything.
 - **Own ground:** a building has to stand clearly nearer to its own headquarters than to the enemy's, at most 0.8 times as many steps away over the ground. Turrets stay further back, 0.6 times, so that their reach ends about half way (`gun` in `ccMaps` can set another share for one map; none does now). Only drillers may go a little past half way, up to 1.25 times. Further out the squares turn red: "Too close to the enemy". Without this rule a row of turrets walks up to any base, or shuts the enemy off from the crystals in the middle.

@@ -1,5 +1,5 @@
 // ---- the second age: what the Technology Centre is for in a skirmish ----
-// It is the big step of a match. It costs as much as two ClawTanks and keeps the yard busy for about a minute, in which no turret
+// It is the big step of a match. It costs as much as a ClawTank, which needs it, and keeps the yard busy for about a minute, in which no turret
 // and no power plant can be built: that minute is the enemy's chance. Once it stands it opens jet troopers, Switch Fighters, drillers
 // and the satellite (ccXNeed), lets a side have more troops (ccXMore), and doubles the speed at which machines mend at home.
 // All of that lasts as long as it stands. A side that has had one builds the next for half the price in half the time.
