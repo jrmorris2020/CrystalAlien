@@ -112,7 +112,7 @@ function ccBaseGone(L, b)
    }
    if(!n || !L.active){ return n > 0; }
    ccBaseSum(L,b.team);
-   if(b.friend){ L.parent.hud.showMessage(dialogue("int_cc_basegone")); }
+   ccSay(L,b.team,"","int_cc_basegone");
    return true;
 }
 // where new miners come out: the base that was tapped last, or the newest
@@ -144,6 +144,8 @@ function ccNear(u)
 // one tile's growth in a turn. A tile that has given everything is open ground from then on
 function ccOreTurn(A, t, v, g)
 {
+   // on the screen of an online match: gone when the twin says so
+   if(ccMir && !t.ccOf.ccGone){ return true; }
    if(v < 100 && t.ccLeft > 0)
    {
       A.baits[t.x][t.y] = v + g;
@@ -152,7 +154,8 @@ function ccOreTurn(A, t, v, g)
    }
    if(v >= 1){ return true; }
    // the last crumbs
-   A.baits[t.x][t.y] = 0;
+   if(!ccMir){ A.baits[t.x][t.y] = 0; }
+   t.ccGone = true;
    A.ccG.bare(t);
    cfRadarBare(A.radar,t);
    return false;
@@ -178,11 +181,7 @@ function ccDrill(b)
    if(!n && !b.ccSpent)
    {
       b.ccSpent = true;
-      if(b.friend && !b.parent.ccB[b.team])
-      {
-         b.parent.parent.hud.showMessage(dialogue("int_cc_drilled"));
-         b.parent.parent.sfx.play("INT_powerwarning");
-      }
+      ccSay(b.parent,b.team,"INT_powerwarning","int_cc_drilled");
    }
    return ccXPay(n);
 }
@@ -211,11 +210,7 @@ function ccSpent(n)
    u.ccBox = false;
    n.lastFed = false;
    n.feeding = false;
-   if(u.friend && !L.ccB[u.team])
-   {
-      L.parent.hud.showMessage(dialogue("int_cc_spent"));
-      L.parent.sfx.play("INT_powerwarning");
-   }
+   ccSay(L,u.team,"INT_powerwarning","int_cc_spent");
 }
 // ---- building ground ----
 // one of our fighters or engineers is near enough: the building lies in the four by four tiles round a two by two he stands in

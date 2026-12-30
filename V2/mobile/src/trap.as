@@ -100,7 +100,6 @@ function ccTraps(L)
 function ccTrapLay(L, u)
 {
    var n = u.nav;
-   var me = u.team == L.parent.team && !L.ccB[u.team];
    if(n.npath || n.progress || n.path.length > 1)
    {
       u.ccLay = 1;
@@ -109,11 +108,7 @@ function ccTrapLay(L, u)
    if(!ccTrapFits(L,u.team,u.tilePos.x,u.tilePos.y))
    {
       u.ccLay = 0;
-      if(me)
-      {
-         L.parent.sfx.play("INT_invalid");
-         L.parent.hud.showMessage(dialogue("int_cc_trap_no"));
-      }
+      ccSay(L,u.team,"INT_invalid","int_cc_trap_no");
       return undefined;
    }
    u.ccLay++;
@@ -137,15 +132,7 @@ function ccTrapLay(L, u)
    var t = {s:u.team,team:u.team,x:u.tilePos.x,y:u.tilePos.y,t:L.count,health:ccTrap.health,seen:false,active:true,posX:(u.tilePos.x - 0.5) * 96,posY:(u.tilePos.y - 0.5) * 96,stats:{size:0,altitudeT2:0},parent:L,pain:ccTrapPain};
    L.ccTraps.push(t);
    ccTrapPic(L,t);
-   if(me)
-   {
-      L.parent.sfx.play("INT_constructioncomplete_unit");
-      // when it is live and when it is gone, the first three times
-      if(CC.trs > 2){ return undefined; }
-      CC.trs = CC.trs ? CC.trs + 1 : 1;
-      ccSave();
-      L.parent.hud.showMessage(dialogue("int_cc_trap_set").split("#").join(Math.round(ccTrap.arm / 23)).split("*").join(Math.round(ccTrap.life / 23)));
-   }
+   ccSay(L,u.team,"INT_constructioncomplete_unit","int_cc_trap_set");
 }
 // found by an enemy Scout close by, and then shot at by soldiers who have nothing better to do
 function ccTrapWatch(L, t)
@@ -161,11 +148,7 @@ function ccTrapWatch(L, t)
          if(k == "US" && !t.seen && distance(u.posX,u.posY,t.posX,t.posY) < ccTrap.look * 96)
          {
             t.seen = true;
-            if(u.team == L.parent.team && !L.ccB[u.team])
-            {
-               L.parent.sfx.play("INT_warning");
-               L.parent.hud.showMessage(dialogue("int_cc_trap_seen"));
-            }
+            ccSay(L,u.team,"INT_warning","int_cc_trap_seen");
          }
          if(k == "UA" && t.seen && t.active && !u.target && !u.weaponCharge && distance(u.posX,u.posY,t.posX,t.posY) < u.stats.weaponRange){ u.shoot(t); }
       }
@@ -204,14 +187,8 @@ function ccTrapStep(u)
          u.MC.attachMovie("cc_trap_shut","trap",60);
          // whoever set it sees what is in it
          ccStamp(L,t.s,t.x,t.y,1);
-         var m = L.parent.team;
-         if(!L.ccB[m])
-         {
-            var mine = t.s == m;
-            L.ccAl = {x:u.posX,y:u.posY,t:L.count};
-            L.parent.sfx.play(mine ? "INT_cursor_target" : "INT_warning");
-            L.parent.hud.showMessage(dialogue(mine ? u.stats.miner ? "int_cc_trap_miner" : "int_cc_trap_hit" : u.stats.miner ? "int_cc_trapped_miner" : "int_cc_trapped"));
-         }
+         ccSay(L,t.s,"INT_cursor_target",u.stats.miner ? "int_cc_trap_miner" : "int_cc_trap_hit",u);
+         ccSay(L,u.team,"INT_warning",u.stats.miner ? "int_cc_trapped_miner" : "int_cc_trapped",u);
          return undefined;
       }
       i--;
