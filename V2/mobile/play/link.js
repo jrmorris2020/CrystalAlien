@@ -12,7 +12,10 @@ let kept=[];
 // a moment later, in the same order: some of this happens while the game is calling (ccNet), and called back from there it would start
 // over with the click it is at
 const soon=f=>{Promise.resolve().then(f).catch(e=>{P.fail('online',e)})};
-N.on('state',(s,d)=>soon(()=>{if(s==='opening'||s==='joining')kept=[];stay();if(ears.state)ears.state(s,d);cc('state',s,d)}));
+N.on('state',(s,d)=>soon(()=>{if(s==='opening'||s==='joining')kept=[];stay();
+ // the match's own copy of the scripts is made ready now, while nobody is playing: it takes a moment (twin.js)
+ if(s==='open'&&P.twinLoad)setTimeout(P.twinLoad,400);
+ if(ears.state)ears.state(s,d);cc('state',s,d)}));
 // the lobby is silent during a match, so whatever is still kept when it speaks belongs to an older one
 N.on('msg',o=>soon(()=>{if(o&&LOBBY.includes(o.k)){kept=[];cc('msg',o)}else{kept.push(o);pour()}}));
 N.on('fast',o=>{if(ears.fast)ears.fast(o)});
