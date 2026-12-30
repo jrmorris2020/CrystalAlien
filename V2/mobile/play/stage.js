@@ -160,9 +160,10 @@ function gradientFill(C,f,k){if(f.t==='lin'){const g=C.createLinearGradient(-819
  const n=f.spread?2:1,g=C.createRadialGradient(819.2*(f.fo||0),0,0,0,0,819.2*n);for(let i=0;i<n;i++){const back=i&&f.spread===1;for(const [o,c] of back?[...f.st].reverse():f.st)g.addColorStop(Math.min(1,(i+(back?1-o:o))/n),css(c,k))}return g}
 // upright rectangles, and frames of upright lines, end on whole dots of the screen: two side by side leave no line between them
 function whole(m,x0,y0,x1,y1){const a=Math.round(m[0]*x0+m[4]),b=Math.round(m[3]*y0+m[5]),c=Math.round(m[0]*x1+m[4]),d=Math.round(m[3]*y1+m[5]);return [Math.min(a,c),Math.min(b,d),Math.abs(c-a)||1,Math.abs(d-b)||1]}
-// a picture inside an outline, side by side as often as it takes
-function tiled(C,path,m,M,w,h,rep,smooth,k,one){C.save();setm(C,m);C.clip(path,'evenodd');setm(C,M);C.imageSmoothingEnabled=smooth;C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));
- if(!rep)one(0,0);else{const i=inv(M);if(i){const b=rect(null,i,0,0,C.canvas.width,C.canvas.height),x1=Math.ceil(b[2]/w),y1=Math.ceil(b[3]/h);for(let y=Math.floor(b[1]/h);y<y1;y++)for(let x=Math.floor(b[0]/w);x<x1;x++)if(!off(C,M,x*w,y*h,x*w+w,y*h+h))one(x*w,y*h)}}C.restore()}
+// a picture inside an outline, side by side as often as it takes. Large upright ones, like the ground, end on whole dots of the screen
+// too: otherwise Safari lets the black behind them show as a thin line where two meet
+function tiled(C,path,m,M,w,h,rep,smooth,k,one){C.save();setm(C,m);C.clip(path,'evenodd');const up=rep&&!M[1]&&!M[2]&&M[0]*w>=64&&M[3]*h>=64;if(up)C.setTransform(1,0,0,1,0,0);else setm(C,M);C.imageSmoothingEnabled=smooth;C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));
+ if(!rep)one(0,0,w,h);else{const i=inv(M);if(i){const b=rect(null,i,0,0,C.canvas.width,C.canvas.height),x1=Math.ceil(b[2]/w),y1=Math.ceil(b[3]/h);for(let y=Math.floor(b[1]/h);y<y1;y++)for(let x=Math.floor(b[0]/w);x<x1;x++)if(!off(C,M,x*w,y*h,x*w+w,y*h+h))one(...(up?whole(M,x*w,y*h,x*w+w,y*h+h):[x*w,y*h,w,h]))}}C.restore()}
 function layer(C,l,m,k){
  if(l.s){const s=l.s,sc=Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]))||1;setm(C,m);C.lineWidth=Math.max(s.w,1/sc);C.lineCap=s.cap===1?'butt':s.cap===2?'square':'round';C.lineJoin=s.join===1?'bevel':s.join===2?'miter':'round';if(s.lim)C.miterLimit=s.lim;C.strokeStyle=s.c?css(s.c,k):s.f.t==='rgb'?css(s.f.c,k):s.f.st?css(s.f.st[0][1],k):'#000';C.stroke(l.path);return}
  const f=l.f;if(f.t==='rgb'){C.fillStyle=css(f.c,k);if(l.rect&&!m[1]&&!m[2]){const q=l.rect;C.setTransform(1,0,0,1,0,0);C.fillRect(...whole(m,q[0],q[1],q[2],q[3]))}
@@ -172,8 +173,8 @@ function layer(C,l,m,k){
   if(l.src===undefined){l.src=null;if(l.rect&&!f.m[1]&&!f.m[2]){const u0=(l.rect[0]-f.m[4])/f.m[0],u1=(l.rect[2]-f.m[4])/f.m[0],v0=(l.rect[1]-f.m[5])/f.m[3],v1=(l.rect[3]-f.m[5])/f.m[3],a=Math.min(u0,u1),b=Math.max(u0,u1),c=Math.min(v0,v1),d=Math.max(v0,v1);if(a>-1.01&&c>-1.01&&b<p.w+1.01&&d<p.h+1.01){const x=Math.max(0,a),y=Math.max(0,c);l.src=[x,y,Math.min(p.w,b)-x,Math.min(p.h,d)-y]}}}
   const M=mul(m,f.m);if(l.src){const [u,v,w,h]=l.src;if(off(C,M,u,v,u+w,v+h))return;C.imageSmoothingEnabled=soft;C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));let to;const flat=p.full&&!M[1]&&!M[2]&&M[0]>0&&M[3]>0;if(flat){C.setTransform(1,0,0,1,0,0);to=whole(M,u,v,u+w,v+h)}else{setm(C,M);to=[u,v,w,h]}
    if(!tinted(k))blit(C,p,u,v,w,h,...to);else{const t=flat&&C.globalAlpha===1&&towards(k);if(t){blit(C,p,u,v,w,h,...to);C.fillStyle=t;C.fillRect(...to)}else{const d=dyed(w,h,k,x=>{x.imageSmoothingEnabled=q===p;blit(x,p,u,v,w,h,0,0,w,h);x.imageSmoothingEnabled=true});C.drawImage(d,0,0,w,h,...to);giveBack(d)}}C.globalAlpha=1;return}
-  const c=tinted(k)?dyed(p.w,p.h,k,x=>{x.imageSmoothingEnabled=q===p;blit(x,p,0,0,p.w,p.h,0,0,p.w,p.h);x.imageSmoothingEnabled=true}):null;tiled(C,l.path,m,M,p.w,p.h,f.rep,soft,k,(x,y)=>c?C.drawImage(c,0,0,p.w,p.h,x,y,p.w,p.h):blit(C,p,0,0,p.w,p.h,x,y,p.w,p.h));giveBack(c);return}
- if(f.t==='bmp'){if(!f.b.$dead)tiled(C,l.path,m,mul(m,f.m),f.b.width,f.b.height,f.rep,false,k,(x,y)=>f.b.$draw(C,x,y,f.b.width,f.b.height));return}
+  const c=tinted(k)?dyed(p.w,p.h,k,x=>{x.imageSmoothingEnabled=q===p;blit(x,p,0,0,p.w,p.h,0,0,p.w,p.h);x.imageSmoothingEnabled=true}):null;tiled(C,l.path,m,M,p.w,p.h,f.rep,soft,k,(...to)=>c?C.drawImage(c,0,0,p.w,p.h,...to):blit(C,p,0,0,p.w,p.h,...to));giveBack(c);return}
+ if(f.t==='bmp'){if(!f.b.$dead)tiled(C,l.path,m,mul(m,f.m),f.b.width,f.b.height,f.rep,false,k,(...to)=>f.b.$draw(C,...to));return}
  setm(C,mul(m,f.m));C.fillStyle=gradientFill(C,f,k);C.fill(l.gp,'evenodd')}
 function outline(n,m,o){ // everything a mask covers, as one path
  if(!n.$v&&!n.$masks)return;const add=(p,q)=>o.addPath(p,dom(q));if(n instanceof Shape||n instanceof Morph){for(const l of (n instanceof Shape?P.shape(n.$id):P.morph(n.$id,n.$r)).o)if(l.f)add(l.path,m);return}
