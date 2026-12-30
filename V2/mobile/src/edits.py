@@ -559,6 +559,8 @@ def core(F,r):
     r('_15','0.125 * random(8)','0.125 * ccRnd(8)')
     F['_16']=F['_16'].replace('random(','ccRnd(')
     F['_17']=F['_17'].replace('random(','ccRnd(')
+    r('_18','         this.increment = this.oincrement / 1.5;\n','         this.increment = ccTechPace(this.parent,this.oincrement / 1.5);\n')
+    r('_18','         this.increment = this.oincrement;\n','         this.increment = ccTechPace(this.parent,this.oincrement);\n')
     r('_18','Math.random()','ccRndF()',2)
     F['_18']=F['_18'].replace('(random(3) + 1)','(RANDOM3 + 1)').replace('random(','ccRnd(').replace('RANDOM3','random(3)')
     r('_19','angle = random(16) * 0.0625;','angle = ccRnd(16) * 0.0625;')

@@ -11,7 +11,7 @@ ccXU = {
    // the Switch Fighter: cheaper, and it stays in the air while it fights
    UP:{max:2,cost:1200},
    // the ClawTank: a goliath of the late game. It needs a Technology Centre, and only soldiers bring it down cheaply (arms.as)
-   UF:{max:3,maxHealth:1800,maxWeaponCharge:3,cost:2400},
+   UF:{max:3,maxHealth:1500,maxWeaponCharge:4,cost:2400},
    // soldiers: enough of them to stop an attack of machines
    UA:{max:7},
    // the Trike and the Explorer: worth their money now

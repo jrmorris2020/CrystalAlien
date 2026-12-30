@@ -5,14 +5,14 @@
 // ccArms: how much of its damage a type does to each kind of target; what is not listed is 1
 ccArms = {
    UA:{light:0.8},
-   UE:{foot:2.5,medium:0.7,heavy:0.5},
-   UR:{foot:0.7,light:1.7},
+   UE:{foot:3,medium:0.7,heavy:0.35},
+   UR:{foot:0.5,light:2.2},
    UF:{foot:0.5,medium:1.3,build:1.25,gun:1.25}
 };
 ccArmKind = {UA:"foot",UB:"foot",US:"light",UE:"light",UR:"medium",UF:"heavy",UD:"miner"};
 // the soldier's anti-tank grenade: it takes the place of one shot, against Reapers and ClawTanks within the soldier's own range,
 // and the next one is ready after so many turns. It flies like a rocket, so it can be dodged
-ccNade = {dmg:60,every:160,at:{medium:true,heavy:true}};
+ccNade = {dmg:90,every:160,at:{medium:true,heavy:true}};
 function ccArmOf(o)
 {
    if(o.isBuilding){ return o.stats.weapon ? "gun" : "build"; }

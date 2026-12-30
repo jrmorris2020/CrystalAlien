@@ -9,7 +9,7 @@
 // time: turns of work at the yard's normal speed of 8, 23 turns a second; again: price and time of every further one;
 // heal: part of its health a machine gets back every second, and with the Centre (more), after so many turns without a hit
 // (quiet), at most so far from a building of its side that is no turret (home; a tile is 96)
-ccTech = {time:11000,again:0.5,heal:0.02,more:0.04,quiet:184,home:480};
+ccTech = {time:11000,again:0.5,heal:0.02,more:0.04,quiet:184,home:480,quick:1.4};
 function ccTechSetup(L)
 {
    L.ccAge = {good:false,evil:false};
@@ -51,6 +51,12 @@ function ccTechHome(L, u)
       i--;
    }
    return false;
+}
+// fighting machines drive faster there too (quick), so a beaten army gets away and the one at home is where it is needed first
+function ccTechPace(u, inc)
+{
+   if(!ccSkOn || !(ccTech.quick > 1) || !u.stats.weapon || !u.stats.mechanical || u.stats.flying || !ccTechHome(u.parent,u)){ return inc; }
+   return 100 / Math.round(100 / (inc * ccTech.quick));
 }
 function ccTechMend(u, part)
 {
