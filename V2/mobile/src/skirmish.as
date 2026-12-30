@@ -8,7 +8,7 @@ ccMaps = [
    // a ground of its own (map4.py): crystals at home for both, a second field in the south, a pass through the ridge
    {m:51,good:[4,5],evil:[17,4],grow:0.1,see:8,ways:[10,11,12],fair:[11,18,21,22]},
    // the big one with its own rules (bases.as); lift: where the first transports stand
-   {m:50,good:[21,35],evil:[20,5],grow:0.1,see:8,ways:[14,15,23,25],fair:[23,25],big:true,lift:{good:[24,37],evil:[17,4]}}
+   {m:50,good:[21,35],evil:[20,5],grow:0.1,see:8,ways:[13,14,16,23],fair:[15,25],big:true,lift:{good:[24,37],evil:[17,4]}}
 ];
 // a headquarters six times as tough as in the missions, so one lucky strike or one lost battle does not end a match
 ccSkHQ = 6;
