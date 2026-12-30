@@ -6,6 +6,9 @@
 // for those of the release. A steps file exports async h => {...}. All places are in the game's own points (712 x 400). h has:
 //   g the page, w wait, ev run in the page, cc the game's commands and hooks, state, until, mission, skirmish
 //   at, click, dbl, right, middle, drag, down, up, wheel, key, hold, let, shot, ok (a check with a name), log
+// and in a battle: L a look into the level (P g L C A and on(unit) are at hand), unit by its number, sel what is selected,
+//   spots free ground in view, make a unit there, built buildings near the base, field the emptiest part of the map, apart n places
+//   far from each other
 const fs=require('fs'),path=require('path'),http=require('http'),PW=require(process.env.PW||'playwright');
 const V2=path.resolve(__dirname,'../..'),MAP={'/pc/':V2+'/pc/','/mobile/':V2+'/mobile/','/site/':path.resolve(V2,'../site')+'/'},T={'.js':'text/javascript','.html':'text/html','.bin':'application/octet-stream','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};
 const [,,PACK,...ST]=process.argv,[SW,SH]=(process.env.SIZE||'1920x1080').split('x').map(Number);
@@ -27,6 +30,13 @@ const h={g,c,b,w,ev,X,Y,url,cut:v=>{dead=v},cc:(...a)=>ev(a=>{const r=Player.cal
  shot:n=>g.screenshot({path:n+'.png'}),log:(...a)=>console.log(...a),ok:(n,v,t='')=>{v?good++:bad++;console.log((v?'ok   ':'BAD  ')+n+(t!==''?'  '+t:''))},
  state:async()=>{const s=await h.cc('state'),o={s};for(const x of s.split(';')){const i=x.indexOf('=');o[x.slice(0,i)]=x.slice(i+1)}return o},until:async(f,ms=30000)=>{for(const t=Date.now();Date.now()-t<ms;){const s=await h.state();if(f(s))return s;await w(150)}console.log('TIMEOUT')},
  mission:async(n,d=1,seed=5)=>{await h.cc('mis',n,d);await h.until(s=>s.state==='movie'||s.mode==='battle');await w(400);await h.cc('skip',seed);await h.cc('freeze',false);return h.until(s=>s.mode==='battle')},
- skirmish:async(side='good',map=1,lv=1,seed=7)=>{await h.cc('sk',side,map,lv,undefined,seed);return h.until(s=>s.mode==='battle')}};
+ skirmish:async(side='good',map=1,lv=1,seed=7)=>{await h.cc('sk',side,map,lv,undefined,seed);return h.until(s=>s.mode==='battle')},
+ L:f=>ev(f=>{const P=Player,g=P.root.panel.game,L=g.level,C=L.control,A=L.arena,on=u=>({id:u.ccId,type:u.type,x:(u.posX+A.MC._x)*A.ccZ+150,y:(u.posY/2+A.MC._y-(u.isUnit?(u.stats.altitude||0)+u.stats.size2/2:0))*A.ccZ,sel:!!u.selected,friend:u.friend,px:u.posX,py:u.posY,hp:u.health,path:u.nav&&u.nav.path?u.nav.path.length:0,t:u.target?u.target.ccId:0});return new Function('P','g','L','C','A','on','return '+f)(P,g,L,C,A,on)},f),
+ unit:id=>h.L(`(u=>u?on(u):null)(L.units.filter(u=>u.ccId===${id}&&u.active)[0])`),sel:()=>h.L('C.selected.map(u=>u.type).join(" ")'),
+ spots:(n=40,near=140)=>h.L(`(()=>{const r=[],B=L.buildings.concat(L.units).filter(u=>u.active);for(let ty=1;ty<A.rows;ty++)for(let tx=1;tx<A.cols;tx++){const x=((tx-.5)*96+A.MC._x)*A.ccZ+150,y=((ty-.5)*48+A.MC._y)*A.ccZ;if(x<205||x>650||y<60||y>340||A.tiles[tx][ty]||B.some(b=>Math.abs(b.posX-(tx-.5)*96)<${near}&&Math.abs(b.posY-(ty-.5)*96)<${near}))continue;r.push({tx,ty,x,y})}return r.slice(0,${n})})()`),
+ make:async(type,p,a=.5)=>{await h.cc('mk',type,p.tx,p.ty,a);await w(120);return h.L('on(L.units[L.units.length-1])')},
+ field:async()=>{const o=await h.L('(()=>{let b=-1,r;for(let y=5;y<A.rows-4;y++)for(let x=4;x<A.cols-3;x++){let n=0;for(let i=-2;i<3;i++)for(let j=-4;j<5;j++)if(!A.tiles[x+i][y+j])n++;if(n>b){b=n;r={x,y}}}return r})()');await h.at(430,200);await h.cc('cam',o.x,o.y);await w(1500)},
+ built:async(...l)=>{for(const t of l){const p=await h.L(`(()=>{const b=L.findBuilding("BA_"+g.team,g.team),X=Math.ceil(b.posX/96),Y=Math.ceil(b.posY/96);let r,m=1e9;for(let y=1;y<A.rows;y++)for(let x=1;x<A.cols;x++){const d=Math.hypot(x-X,y-Y);if(d<m&&P.root.ccCanPlace(L,g.team,"${t}",x,y)){m=d;r={x,y}}}return r})()`);if(p)await h.cc('mb',t,p.x,p.y);await w(150)}await w(500)},
+ apart:async(n)=>{const sp=await h.spots(),far=(p,l)=>Math.min(...l.map(q=>Math.hypot(p.x-q.x,p.y-q.y))),r=[sp[0]];while(r.length<n)r.push(sp.slice().sort((p,q)=>far(q,r)-far(p,r))[0]);return r}};
 await h.start();for(const f of ST){console.log('--- '+path.basename(f));try{await require(path.resolve(f))(h)}catch(e){bad++;console.log('STEPERR',(e.stack||e.message).slice(0,600))}}
 if(good+bad)console.log(good+' good, '+bad+' bad');await b.close();s.close();process.exit(bad?1:0)})().catch(e=>{console.log('ERR',e.message);process.exit(2)});
