@@ -18,6 +18,7 @@ Build a test copy first; it has the hooks from `V2/mobile/src/hooks.as`:
 | `traps.js /tmp/sim` | Do the bear trap, the soft fog and the satellite's pulse keep to their rules? |
 | `rules.js /tmp/sim` | Do buildings hide in the dim fog, does whoever fires show, do towers, headquarters, build speed and pulses keep to their rules? |
 | `browser.js /tmp/t match.js` | Does the browser version give the same match as the simulator? |
+| `pictures.js /tmp/t` | Does the IMAGES button bring all three sets, also after a reload, without a connection, with a missing file and during a match? `pc` behind it with a folder of the desktop's test copy tests that page |
 | `browser.js /tmp/t shown.js` | Is everything in the battle also on the screen, and nothing else? |
 | `browser.js /tmp/t mash.js` | Does the debug mode survive random taps? `SEED=3`, `MIS=10` for a mission |
 | `ruffle.js /tmp/t/test.swf steps.js` | How does the file for FlashArch do? The same in Ruffle, the player FlashArch is built on. A steps file gets `cc`, `state`, `until`, `tap`, `drag`, `down`, `move`, `up`, `shot`, `w` |
