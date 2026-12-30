@@ -256,6 +256,7 @@ function ccOnWhy(d)
    if(d == "rules"){ return "BOTH PLAYERS NEED THE SAME VERSION. RELOAD THE PAGE"; }
    if(d == "apart"){ return "THE TWO GAMES NO LONGER MATCHED"; }
    if(d == "gave"){ return "YOU HAVE SURRENDERED"; }
+   if(d == "beat"){ return "THE OTHER PLAYER HAS SURRENDERED"; }
    return "THE CONNECTION WAS LOST";
 }
 function ccOnFail(d)
@@ -530,7 +531,8 @@ function ccOnDebrief(g, why)
    var r = ccOnRec();
    if(!why.length){ why = ""; }
    var none = why == "lost" || why == "apart";
-   var win = why == "left" || why != "gave" && !none && L.victory;
+   var win = why == "left" || why == "beat" || why != "gave" && !none && L.victory;
+   ccRollStop();
    o.match = false;
    if(win){ r.w++; }
    else if(!none){ r.l++; }

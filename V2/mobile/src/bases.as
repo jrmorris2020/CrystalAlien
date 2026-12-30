@@ -144,15 +144,19 @@ function ccNear(u)
 // one tile's growth in a turn. A tile that has given everything is open ground from then on
 function ccOreTurn(A, t, v, g)
 {
-   // on the screen of an online match: gone when the twin says so
-   if(ccMir && !t.ccOf.ccGone){ return true; }
-   if(v < 100 && t.ccLeft > 0)
+   // on the screen of an online match: gone when the twin has said so for a second (roll.as)
+   if(ccMir)
+   {
+      t.ccN = t.ccOf.ccGone ? t.ccN + 1 : 0;
+      if(t.ccN < 23){ return true; }
+   }
+   if(v < 100 && t.ccLeft > 0 && !ccMir)
    {
       A.baits[t.x][t.y] = v + g;
       t.ccLeft -= g;
       return true;
    }
-   if(v >= 1){ return true; }
+   if(v >= 1 && !ccMir){ return true; }
    // the last crumbs
    if(!ccMir){ A.baits[t.x][t.y] = 0; }
    t.ccGone = true;

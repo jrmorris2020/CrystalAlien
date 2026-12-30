@@ -44,6 +44,7 @@ function ccDbText(H, L)
 // which key of the bar lies under a finger
 function ccDbKey(x, y)
 {
+   if(ccMir){ return ""; }
    if(!TESTMODE || y < ccDbY - 4 || x < ccDbX || x >= ccDbX + 224){ return ""; }
    return ccDbKeys[Math.floor((x - ccDbX) / 56)];
 }
