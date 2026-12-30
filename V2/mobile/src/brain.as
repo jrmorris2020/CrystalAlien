@@ -690,11 +690,6 @@ function cbMend(L, B, P)
 cbNoBack = 0.2;
 // with this much money there is no need to choose between guns and growth
 cbPoor = 4000;
-// in a skirmish it turns back that much sooner than in a mission: a lost fight costs less when most of the army comes home
-cbSoon = 1.5;
-// raids of a side that is behind: when its army is worth less than this part (less) of what it knows of the other's, up to so many
-// fast machines (n) go for miners again after so many turns (gap), at even odds (odds) instead of good ones
-cbDare = {less:0.75,n:4,gap:600,odds:0.9};
 // from then on (turns) the superweapon does not wait for spare money any more: somebody has to open these walls
 cbLate = 13000;
 // so many turrets are built in answer to an army that is only bigger, and to one that overruns the base
@@ -1816,7 +1811,7 @@ function cbPick(L, B, P, V, us, kind)
          var have = cbStrength(us,g);
          var odds = need ? have / need : 9;
          v += min(12,odds * 5);
-         if(kind == "raid" && odds < (B.low ? cbDare.odds : 1.6)){ v = -9999; }
+         if(kind == "raid" && odds < 1.6){ v = -9999; }
          if(odds < 1){ v -= (1 - odds) * 60; }
          if(k == "BA" && (odds > 1.7 || B.rich)){ v += 60; }
          v -= distance(c.x,c.y,e.posX,e.posY) / 160;
@@ -1923,20 +1918,19 @@ function cbLaunch(L, B, P, V, guns)
 {
    var t = L.count;
    // a few fast units to hunt miners
-   B.low = ccSkOn && P.odds && cbDare.n && cbSum(V.pool) < cbDare.less * cbSum(V.foes);
-   if(P.raid && t > (B.low ? 2800 : P.raid) && t > B.raidT && cbGroups(B,"raid") < 1)
+   if(P.raid && t > P.raid && t > B.raidT && cbGroups(B,"raid") < 1)
    {
       var r = new Array();
       var i = 0;
-      while(i < V.pool.length && r.length < (B.low ? cbDare.n : 3))
+      while(i < V.pool.length && r.length < 3)
       {
-         if(V.pool[i].type.substr(0,2) == "UE" || B.low && V.pool[i].type.substr(0,2) == "UC"){ r.push(V.pool[i]); }
+         if(V.pool[i].type.substr(0,2) == "UE"){ r.push(V.pool[i]); }
          i++;
       }
       if(r.length >= 2)
       {
          cbStartGroup(L,B,V,"raid",r);
-         B.raidT = t + (B.low ? cbDare.gap : 1700) + ccRnd(900);
+         B.raidT = t + 1700 + ccRnd(900);
          return undefined;
       }
    }
@@ -2247,7 +2241,7 @@ function cbGroup(L, B, P, V, G, us)
       }
       var mine = cbStrength(us,near);
       var his = cbStrength(near,us);
-      if(P.back && !B.brave && !G.sure && !G.bold && his > 0 && mine < his * (ccSkOn ? P.back * cbSoon : P.back) && !(mark.stats.isHQ && mark.health < 900))
+      if(P.back && !B.brave && !G.sure && !G.bold && his > 0 && mine < his * P.back && !(mark.stats.isHQ && mark.health < 900))
       {
          cbState(G,L,"back");
          return undefined;
