@@ -2,13 +2,15 @@
 """Packs V2/mobile/CrystAlien.swf for the browser player in V2/mobile/play. Run it after build.py.
 The game itself stays as it is; pictures move into sheets that Safari decodes by itself, sounds stay MP3.
   game.bin  everything but the other two sets of pictures, which load when they are switched on:
-  fine.bin  the upscaled ones                         retro.bin the 16-bit ones, made here by retro.py
-Layout: 'CAC1', length of the directory, directory (JSON), then the parts it points at."""
-import zlib,struct,sys,os,io,json,collections
+  fine.bin  the upscaled ones                         retro.bin the 16-bit ones
+Layout: 'CAC1', length of the directory, directory (JSON), then the parts it points at. The game's directory also lists what is in the
+other two, and their numbers ("id"), so that the page never mixes files of two versions."""
+import zlib,struct,sys,os,io,json,collections,hashlib
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__));SWF=sys.argv[1] if len(sys.argv)>1 else HERE+'/../CrystAlien.swf';OUT=sys.argv[2] if len(sys.argv)>2 else HERE+'/../play'
+sys.path.insert(0,HERE);sys.dont_write_bytecode=True;import art
 d=open(SWF,'rb').read();b=zlib.decompress(d[8:]) if d[:3]==b'CWS' else d[8:]
 u16=lambda p:struct.unpack_from('<H',b,p)[0];u32=lambda p:struct.unpack_from('<I',b,p)[0]
 START=(5+4*(b[0]>>3)+7)//8+4
@@ -18,117 +20,10 @@ def tags(p,e):
         if l==63: l=u32(p);p+=4
         yield c,p,l,q;p+=l
         if c==0: break
-defs={};exp={};PIC={6,20,21,35,36};SHAPE={2,22,32,83};jt=b'';snd={}
-for c,p,l,q in tags(START,len(b)):
-    if c in PIC|SHAPE|{39,46,84,34,37,11,33,48,75,14}: defs[u16(p)]=(c,p,l)
-    if c==8: jt=b[p:p+l]
-    if c==56:
-        n=u16(p);r=p+2
-        for _ in range(n): z=b.index(b'\0',r+2);exp[b[r+2:z].decode()]=u16(r);r=z+1
-# ---- which picture belongs to what ----
-class Bits:
-    def __init__(s,p): s.p=p*8
-    def u(s,n):
-        if not n: return 0
-        a=s.p>>3;e=(s.p+n+7)>>3;v=int.from_bytes(b[a:e],'big')>>(e*8-s.p-n)&((1<<n)-1);s.p+=n;return v
-    def s(s,n): v=s.u(n);return v-(1<<n) if n and v>>(n-1) else v
-    def al(s): s.p=(s.p+7)&~7
-    def b8(s): s.al();s.p+=8;return b[(s.p>>3)-1]
-    def b16(s): return s.b8()|s.b8()<<8
-    def rect(s): s.al();n=s.u(5);r=[s.s(n) for _ in range(4)];s.al();return r
-    def mat(s):
-        s.al()
-        for _ in range(2):
-            if s.u(1): n=s.u(5);s.u(n);s.u(n)
-        n=s.u(5);s.u(n);s.u(n);s.al()
-def fills(i):
-    """the pictures a shape is filled with; some shapes bring in more of them half way"""
-    c,p,l=defs[i];r=Bits(p+2);r.rect();v={2:1,22:2,32:3,83:4}[c];o=[]
-    if v==4: r.rect();r.b8()
-    def fill():
-        t=r.b8()
-        if t==0: r.p+=32 if v>2 else 24
-        elif t in(0x10,0x12,0x13): r.mat();k=r.b8()&15;r.p+=k*(40 if v>2 else 32)+(16 if t==0x13 else 0)
-        else: o.append(r.b16());r.mat()
-    def styles():
-        n=r.b8()
-        if n==255 and v>1: n=r.b16()
-        for _ in range(n): fill()
-        n=r.b8()
-        if n==255: n=r.b16()
-        for _ in range(n):
-            r.p+=16
-            if v<4: r.p+=32 if v>2 else 24;continue
-            f=r.b16();r.p+=16 if f>>4&3==2 else 0
-            if f&8: fill()
-            else: r.p+=32
-        r.al();return r.u(4),r.u(4)
-    nf,nl=styles()
-    while True:
-        if r.u(1): # an edge: straight or curved
-            if r.u(1): n=r.u(4)+2;both=r.u(1);r.p+=2*n if both else 1+n
-            else: n=r.u(4)+2;r.p+=4*n
-            continue
-        f=r.u(5)
-        if not f: break
-        if f&1: n=r.u(5);r.p+=2*n
-        r.p+=nf*((f>>1&1)+(f>>2&1))+nl*(f>>3&1)
-        if f&16: nf,nl=styles()
-    return [x for x in o if x!=65535]
-def kids(i):
-    """(child, frame) of a sprite or button"""
-    c,p,l=defs[i];o=[]
-    if c==39:
-        f=1
-        for c2,q,l2,_ in tags(p+4,p+l):
-            if c2==1: f+=1
-            elif c2==26 and b[q]&2: o.append((u16(q+3),f))
-            elif c2==70 and b[q]&2: o.append((u16(q+4),f))
-            elif c2==4: o.append((u16(q),f))
-    elif c==34:
-        r=p+5
-        while b[r]:
-            fl=b[r];o.append((u16(r+1),1));x=Bits(r+5);x.mat()
-            if x.u(1): h=1
-            else: h=0
-            m=x.u(1);k=x.u(4);x.u(k*4*(h+m));x.al();r=x.p>>3
-            if fl&16: # filters on a button state: none of them carries a picture, but their length is needed
-                raise SystemExit('button with filters')
-    return o
-wrap={i for i,(c,p,l) in defs.items() if c==39 and any(c2==12 and b'ccW' in b[q:q+l2] for c2,q,l2,_ in tags(p+4,p+l))}
-owner={};seen=set()
-def walk(i,key,fine,deep):
-    if (i,fine) in seen or i not in defs: return
-    seen.add((i,fine));c=defs[i][0]
-    if c in PIC: owner.setdefault(i,(fine,key));return
-    if c in SHAPE:
-        for x in fills(i): walk(x,key,fine,deep)
-    if c in(39,34):
-        for x,f in kids(i): walk(x,key if deep>1 else (key,x),fine or i in wrap and f>1,deep+1)
-for fine in(False,True):
-    for n,i in sorted(exp.items(),key=lambda t:t[1]):
-        if n.endswith('_hd')==fine: walk(i,n,fine,0)
-for i,(c,p,l) in defs.items():
-    assert c not in PIC or i in owner,f'nothing seems to use picture {i}'
-# ---- decoding ----
-def jpeg(x):
-    x=x.replace(b'\xff\xd9\xff\xd8',b'',1) if x.startswith(b'\xff\xd9\xff\xd8') else x
-    if x[:2]==b'\xff\xd8' and b'\xff\xd9\xff\xd8' in x[:4096]: x=x.replace(b'\xff\xd9\xff\xd8',b'',1)
-    return np.array(Image.open(io.BytesIO(x)).convert('RGB'))
-def straight(rgb,a):
-    f=np.where(a>0,255.0/np.maximum(a,1),0)[...,None];return np.dstack([np.rint(np.clip(rgb*f,0,255)).astype(np.uint8),a])
-def picture(i):
-    c,p,l=defs[i]
-    if c==6: x=jpeg(jt[:-2]+b[p+4:p+l] if jt.endswith(b'\xff\xd9') else jt+b[p+2:p+l]);return np.dstack([x,np.full(x.shape[:2],255,np.uint8)])
-    if c==21: x=jpeg(b[p+2:p+l]);return np.dstack([x,np.full(x.shape[:2],255,np.uint8)])
-    if c==35:
-        n=u32(p+2);x=jpeg(b[p+6:p+6+n]);a=np.frombuffer(zlib.decompress(b[p+6+n:p+l]),np.uint8).reshape(x.shape[:2]);return straight(np.minimum(x,a[...,None]).astype(np.float32),a)
-    t,w,h=b[p+2],u16(p+3),u16(p+5);al=c==36
-    if t==3:
-        n=b[p+7]+1;z=np.frombuffer(zlib.decompress(b[p+8:p+l]),np.uint8);k=4 if al else 3;pal=z[:n*k].reshape(n,k);r=(w+3)&~3;ix=z[n*k:n*k+r*h].reshape(h,r)[:,:w];q=pal[np.minimum(ix,n-1)]
-        return straight(q[...,:3].astype(np.float32),q[...,3]) if al else np.dstack([q,np.full((h,w),255,np.uint8)])
-    z=np.frombuffer(zlib.decompress(b[p+7:p+l]),np.uint8).reshape(h,w,4)
-    return straight(z[...,1:].astype(np.float32),z[...,0]) if al else np.dstack([z[...,1:],np.full((h,w),255,np.uint8)])
+L=[(c,b[p:p+l]) for c,p,l,_ in tags(START,len(b))];PIC={art.H(q,0):(c,q) for c,q in L if c in art.PIC};exp={n:i for c,q in L if c==56 for i,n in art.exports(q)};jt=next((q for c,q in L if c==8),b'')
+owner=art.owners(L)
+for i in PIC: assert i in owner,f'nothing seems to use picture {i}'
+def picture(i): return art.read(*PIC[i],jt)
 # ---- sheets ----
 def pack(ids,W=1024,H=1024):
     """shelves, one group after the other, so that what is drawn together lies together"""
@@ -154,49 +49,36 @@ POOL=ThreadPoolExecutor(os.cpu_count())   # the sheets are packed side by side: 
 def webp(o,lossy):
     f=io.BytesIO();im=Image.fromarray(o if o[...,3].min()<255 else o[...,:3])
     im.save(f,'WEBP',**(dict(quality=88,alpha_quality=100,method=5) if lossy else dict(lossless=True,quality=70,method=4)));return f.getvalue()
-used=collections.OrderedDict(((False,[]),(True,[])))
-for i,(fine,key) in owner.items(): used[fine].append((key,i))
 def blob(js,parts):
     h=json.dumps(js,separators=(',',':')).encode();h+=b' '*(-len(h)%4);return b'CAC1'+struct.pack('<I',len(h))+h+b''.join(parts)
-sizes={};extra={}
-# ---- the 16-bit set: one palette for everything that belongs to one unit, building, film scene or key ----
-sys.path.insert(0,HERE);sys.dont_write_bytecode=True;import retro
-groups=collections.OrderedDict()
-for i,(fine,key) in owner.items():
-    if fine: continue
-    k=key if isinstance(key,tuple) else (key,0)
-    if isinstance(k[0],tuple): k=k[0] if k[0][0] in('unit','building','cursor') else k[0]+k[1:]
-    groups.setdefault(k,[]).append(i)
-part=[t for k,g in groups.items() for t in retro.retro({i:picture(i) for i in g},k[0]).items()];sheets,q=pack(part);parts=[];at=0;sh=[]
-for o,z in zip(sheets,POOL.map(lambda o:webp(o,False),sheets)): sh.append([at,len(z),o.shape[1],o.shape[0]]);parts.append(z);at+=len(z)
-full={i:picture(i).shape[:2] for i,_ in part};old={'sheets':sh,'pics':{str(i):v[:3]+((1,) if (v[4],v[3])==full[i] else ()) for i,v in q.items()}}
-r=blob(old,parts);open(f'{OUT}/retro.bin','wb').write(r);sizes['retro']=len(r);print('retro pictures',len(part),'sheets',len(sh),'%.1f MB'%(len(r)/1e6))
-# the upscaled set first: the game's own directory also lists what is in it
-for fine,name in((True,'fine'),(False,'game')):
+sizes={};more={}
+# the game's own part last: its directory also lists what is in the others
+for n,name in((2,'retro'),(1,'fine'),(0,'game')):
     groups=collections.OrderedDict()
-    for k,i in used[fine]: groups.setdefault(k,[]).append(i)
+    for i,(k,key) in owner.items():
+        if k==n: groups.setdefault(art.family(key) if n==2 else key,[]).append(i)
     parts=[];at=0;sh=[];pos={};ids=[]
     # photos and paintings were JPEG before and stay lossy, drawn sprites stay exact
     for lossy in(False,True):
-        part=[(i,picture(i)) for g in groups.values() for i in g if (defs[i][0] in(6,21,35))==lossy];sheets,q=pack(part);ids+=part
+        part=[(i,picture(i)) for g in groups.values() for i in g if (PIC[i][0] in(6,21,35))==lossy];sheets,q=pack(part);ids+=part
         full={i for i,a in part if a[...,3].min()==255}
         for i,v in q.items(): pos[i]=(v[0]+len(sh),)+v[1:]+((1,) if i in full else ()) # 1: nothing see-through in it
         for o,z in zip(sheets,POOL.map(lambda o:webp(o,lossy),sheets)): sh.append([at,len(z),o.shape[1],o.shape[0]]);parts.append(z);at+=len(z)
-        print(name,'lossy' if lossy else 'exact',len(part),'%.1f million dots'%(sum(a.shape[0]*a.shape[1] for _,a in part)/1e6),'%.1f MB'%(sum(x[1] for x in sh[-len(sheets):])/1e6 if sheets else 0))
+        if part: print(name,'lossy' if lossy else 'exact',len(part),'%.1f million dots'%(sum(a.shape[0]*a.shape[1] for _,a in part)/1e6),'%.1f MB'%(sum(x[1] for x in sh[-len(sheets):])/1e6))
     js={'sheets':sh,'pics':{str(i):v for i,v in pos.items()}};dots=sum(a.shape[0]*a.shape[1] for _,a in ids)
-    if not fine:
+    if not n:
         # the file without its pictures and sounds; the sounds become parts of their own
         keep=[];s={}
         for c,p,l,q in tags(START,len(b)):
-            if c in PIC or c in(8,24,69,17): continue # 253 stays: the scrambled scripts jump into it
+            if c in art.PIC or c in(8,24,69,17): continue # 253 stays: the scrambled scripts jump into it
             if c==14:
-                f=b[p+2];n=u32(p+3);z=b[p+9:p+l];assert f>>4==2,'only MP3';s[str(u16(p))]=[at,len(z),[5512,11025,22050,44100][f>>2&3],n,struct.unpack_from('<h',b,p+7)[0]];parts.append(z);at+=len(z);continue
+                f=b[p+2];k=u32(p+3);z=b[p+9:p+l];assert f>>4==2,'only MP3';s[str(u16(p))]=[at,len(z),[5512,11025,22050,44100][f>>2&3],k,struct.unpack_from('<h',b,p+7)[0]];parts.append(z);at+=len(z);continue
             keep.append(b[q:p+l])
-        raw=b''.join(keep);z=zlib.compress(raw,9)[2:-4];js.update(tags=[at,len(z),len(raw)],snd=s,exp=exp,rate=u16(START-4)/256,fine=extra,retro=old);parts.append(z);at+=len(z)
-    else: extra=js
+        raw=b''.join(keep);z=zlib.compress(raw,9)[2:-4];js.update(tags=[at,len(z),len(raw)],snd=s,exp=exp,rate=u16(START-4)/256,**more);parts.append(z);at+=len(z)
+    else: js['id']=hashlib.sha256(json.dumps(js).encode()+b''.join(parts)).hexdigest()[:10];more[name]=js
     r=blob(js,parts);open(f'{OUT}/{name}.bin','wb').write(r);sizes[name]=len(r);print(name,'pictures',len(ids),'%.1f million dots'%(dots/1e6),'sheets',len(sh),'%.1f MB'%(len(r)/1e6))
 # the page shows how far loading is, and phones fetch everything anew when the number in sw.js changes
-import re,hashlib
+import re
 PLAY=HERE+'/../play'
 if os.path.realpath(OUT)==os.path.realpath(PLAY):
     m=open(PLAY+'/main.js').read();m=re.sub(r"/\*GAME\*/\d+",f"/*GAME*/{sizes['game']}",m);m=re.sub(r"/\*FINE\*/\d+",f"/*FINE*/{sizes['fine']}",m);m=re.sub(r"/\*RETRO\*/\d+",f"/*RETRO*/{sizes['retro']}",m);open(PLAY+'/main.js','w').write(m)

@@ -12,10 +12,10 @@ function cfPic(n)
    if(!cfArt[n]){ cfArt[n] = flash.display.BitmapData.loadBitmap(n); }
    return cfArt[n];
 }
-// ---- two sets of pictures: the original's, and the same ones upscaled to twice the size ----
-// units, buildings and films have a complete second version; in the menus and the sidebar every picture is a little clip that
-// holds both and shows the one that _global.ccHD asks for
-function cfFine(n){ return ccHD ? n + "_hd" : n; }
+// ---- three sets of pictures: the original's, the same ones upscaled to twice the size, and in 16-bit at about half of it ----
+// units, buildings and films have complete further versions; in the menus and the sidebar every picture is a little clip that
+// holds all three and shows the one that _global.ccSet asks for: 1, 2 or 3
+function cfFine(n){ return ccSet == 2 ? n + "_hd" : ccSet == 3 ? n + "_px" : n; }
 function cfSwap(m, f)
 {
    if(m.ccW)
@@ -29,11 +29,11 @@ function cfSwap(m, f)
       if(typeof c == "movieclip" && c._parent == m){ cfSwap(c,f); }
    }
 }
-// changes everything that is on the screen
-function cfArtSet(on)
+// changes everything that is on the screen to set 0, 1 or 2
+function cfArtSet(k)
 {
-   _global.ccHD = on;
-   var f = on ? 2 : 1;
+   var f = k + 1;
+   _global.ccSet = f;
    // by hand, since the scripts keep things of the same names on the main timeline
    cfSwap(panel.MC,f);
    cfSwap(panel.game.MC,f);
@@ -124,7 +124,7 @@ function CfGround(A)
    this.fit = function()
    {
       this.free();
-      var K = ccHD ? 2 : 1;
+      var K = ccSet == 2 ? 2 : ccSet == 3 ? 0.5 : 1;
       this.K = K;
       this.src = cfPic(cfFine(this.A.ccSnow ? "cc_snow" : "cc_tiles"));
       this.r = new Array();
@@ -167,8 +167,8 @@ function CfGround(A)
    this.stamp = function(o, k, z)
    {
       var q = cfPic(cfFine(z.big ? "cc_scorch2" : "cc_scorch"));
-      this.p.x = (z.x - k % this.n * 576) * this.K;
-      this.p.y = (z.y - Math.floor(k / this.n) * 384) * this.K;
+      this.p.x = Math.floor((z.x - k % this.n * 576) * this.K);
+      this.p.y = Math.floor((z.y - Math.floor(k / this.n) * 384) * this.K);
       o.copyPixels(q,q.rectangle,this.p,null,null,true);
    };
    this.make = function(k)

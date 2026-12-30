@@ -240,7 +240,8 @@ function ccHook(c, a, b, d, e, f)
       go.gotoAndStop(b);
       return go._currentframe;
    }
-   if(c == "hd"){ CC.hd = a; cfArtSet(a); return 1; }
+   // 0 or false the original pictures, 1 or true the upscaled ones, 2 the 16-bit ones
+   if(c == "hd"){ ccArtSet(Number(a)); return 1; }
    if(c == "hurt")
    {
       var hq = b ? L.buildings[a] : L.units[a];
@@ -248,7 +249,7 @@ function ccHook(c, a, b, d, e, f)
       hq.pain({dmg:1});
       return hq.type;
    }
-   if(c == "fine"){ return cfFine(a) + " " + ccHD + " " + CC.hd; }
+   if(c == "fine"){ return cfFine(a) + " " + ccSet + " " + CC.hd + " " + CC.px; }
    if(c == "win"){ L.win(); return 1; }
    if(c == "lose"){ L.lose(); return 1; }
    if(c == "cash"){ L.cash += a; return 1; }

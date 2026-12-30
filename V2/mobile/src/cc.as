@@ -20,8 +20,8 @@ function ccInit()
       CC.v2 = 1;
       CC.queue = true;
    }
-   _global.ccHD = CC.hd == true;
-   if(CC.px && !ccArt(2)){ CC.px = false; }
+   _global.ccSet = CC.px ? 3 : CC.hd ? 2 : 1;
+   ccArtTell();
    ccUnlock(1);
    ccUnlock(11);
    var i = 1;
@@ -470,23 +470,23 @@ function ccKeysRun(H, L, am)
    }
 }
 function ccOnOff(v){ return v ? "ON" : "OFF"; }
-// tells the browser player which pictures to draw: 0 the original's, 1 upscaled, 2 16-bit. FlashArch does not know the call and has
-// only the first two
-function ccArt(k){ return flash.external.ExternalInterface.call("ccArt",k) == 1; }
-function ccArtNext()
+// which pictures: 0 the original's, 1 upscaled, 2 16-bit. In the browser the page has to know, because it loads the other two sets
+// when they are first wanted; the file for FlashArch holds all three
+function ccArtTell(){ flash.external.ExternalInterface.call("ccArt",ccSet - 1); }
+function ccArtSet(k)
 {
-   var k = CC.px ? 0 : CC.hd ? 2 : 1;
-   if(!ccArt(k) && k == 2){ k = 0; }
    CC.hd = k == 1;
    CC.px = k == 2;
-   cfArtSet(CC.hd);
+   cfArtSet(k);
+   ccArtTell();
 }
-// the pictures asked for cannot be had (no connection): back to the original's, on the button too
+// 16-bit comes before upscaled: it is the small set, and nobody has to load the large one on the way to it
+function ccArtNext(){ ccArtSet(CC.px ? 1 : CC.hd ? 0 : 2); }
+// the page could not load them: back to the original's, on the button too
 function ccArtLost()
 {
-   CC.hd = false;
-   CC.px = false;
-   cfArtSet(false);
+   ccArtSet(0);
+   ccSave();
    if(ccArtB.message){ ccArtB.message = ccLabel("hd"); }
 }
 // the films start their music here, so that it follows the music slider
