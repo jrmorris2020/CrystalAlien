@@ -13,15 +13,12 @@ function layout(){const w=innerWidth,h=innerHeight,d=Math.min(2,window.devicePix
 addEventListener('resize',()=>{layout();draw();follow()});
 
 // ---- loading ----
-async function load(name,show){const [url,size]=FILES[name],r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);if(!r.body||!r.body.getReader)return r.arrayBuffer();
+async function load(name,show,fresh){const [url,size]=FILES[name],r=await fetch(url,fresh?{cache:'reload'}:{});if(!r.ok)throw Error(url+' '+r.status);if(!r.body||!r.body.getReader)return r.arrayBuffer();
  const g=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await g.read();if(done)break;parts.push(value);n+=value.length;show(Math.min(1,n/size))}const o=new Uint8Array(n);let p=0;for(const x of parts){o.set(x,p);p+=x.length}return o.buffer}
 const bar=s=>f=>{$(s+' i').style.width=Math.round(f*100)+'%'};
-const have={};let asking=false;
-// 0: the original's pictures, 1: the upscaled ones, 2: 16-bit. The last two are files of their own, fetched when first switched on
-P.host.ccArt=k=>{P.retro=k===2;P.dirty=true;return 1};
-async function getSet(set,show){if(have[set]||asking)return;asking=true;try{const b=await load(set,show);P.more(set,b);have[set]=true;P.dirty=true}catch(e){P.fail('pictures: '+set,e);P.retro=false;const r=P.root;if(r&&r.CC){r.ccArtLost();P.flush()}P.want=false;P.dirty=true}asking=false}
+P.sets.load=load;
 const saved=()=>{try{return JSON.parse(localStorage.getItem(SAVE))||null}catch(e){return null}};
-(async()=>{layout();try{take();const b=await load('game',bar('#cover'));P.boot(b);[W,H]=P.size;layout();const c=(saved()||{}).cc||{},set=c.px?'retro':c.hd?'fine':'';if(set)await getSet(set,bar('#cover'));cover.className='ready'}
+(async()=>{layout();try{take();const b=await load('game',bar('#cover'));P.boot(b);[W,H]=P.size;layout();await P.sets.start(bar('#cover'));cover.className='ready'}
  catch(e){P.fail('start',e);$('#cover .bar').style.display='none';note.textContent=navigator.onLine===false?'No connection. Try again when you are online.':'The game could not be loaded. Reload the page to try again.'}})();
 
 // ---- the save of the version before this one, which ran in Ruffle at the same address: taken over once ----
@@ -43,10 +40,11 @@ function both(n,o){const a=n.cc,b=o.cc,least=(x,y)=>Math.min(x,y),most=(x,y)=>Ma
 
 // ---- clock ----
 let last=0,acc=0;
-function draw(){if(!on)return 0;dress();const m=P.draw();if(P.want){const set=P.want;$('#wait').style.display='flex';P.want=false;getSet(set,bar('#wait')).then(()=>{$('#wait').style.display='none'})}return m}
+function draw(){if(!on)return 0;dress();const m=P.draw();P.sets.ask(bar('#wait'));return m}
 function loop(t){requestAnimationFrame(loop);if(P.paused){last=t;return}const d=Math.min(250,t-last);last=t;acc+=d;const step=1000/P.rate;let n=0;
- if(asking){acc=0;return}
- while(acc>=step){acc-=step;if(!stall&&n<2){P.frame();n++}}
+ // while pictures load the game waits, but not a match against somebody else (roll.js)
+ const go=P.sets.busy&&P.roll;if(P.sets.busy&&!go){acc=0;return}
+ while(acc>=step){acc-=step;if((!stall||go)&&n<2){P.frame();n++}}
  if(n)hot();
  // a picture that is still being unpacked holds the clock for a moment, so nothing is ever missing
  if(P.dirty||stall){const m=draw();stall=m?stall||t:0;if(stall&&t-stall>2500)stall=0}}

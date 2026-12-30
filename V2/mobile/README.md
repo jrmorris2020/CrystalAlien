@@ -73,7 +73,7 @@ If it falls, all of that stops until the next one stands; troops above the old l
 - **No more invisible walls:** in the original a vehicle shot while it moved on to the next tile could block that tile for good.
 - Pause sits in the top right corner. The deselect key shows in the lower right corner only while something is selected. Sell, repair and pause are half as big again.
 - Options and the pause menu have one slider for music and one for sound effects.
-- **IMAGES has three settings:** ORIGINAL, UPSCALED and 16-BIT. 16-BIT shows every picture as a console of the early nineties would have: half the dots, 15 colours for each unit and building. Only the browser version has it, because its player draws other pictures in place of the game's own; the file for FlashArch keeps the first two.
+- **IMAGES has three settings:** ORIGINAL, 16-BIT and UPSCALED, in this order. 16-BIT shows the game as a console of the early nineties would have, menus, side panel, films and all: a dot covers two by two points of the stage, each unit and building has 15 colours, a film scene 63. Only letters, the drifting haze and snowflakes stay smooth. The file for FlashArch holds all three sets. The browser version loads 16-BIT (1 MB) and UPSCALED (10 MB) when they are first switched on and keeps one of the two in memory; when a set cannot be loaded, a line on the screen says so and the original pictures come back.
 - The build queue is switched on once for everybody; its toggle stays.
 
 `V2/balance-notes.md` has the measurements behind the numbers.
@@ -108,6 +108,7 @@ As in V1 (see the table in the main README), and:
 | `debug.as` | The debug mode |
 | `cc.as` | Sliders and the keys on the map |
 | `new/`, `newart.py` | The new pictures, and what puts them into the game |
+| `art.py`, `retro.py` | The three sets of pictures: how they get into the file and are switched, and how the 16-bit one is painted. What kind of picture gets how many colours is in `KINDS` and `PICS` |
 
 Build it with `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py`, then run `python3 V2/mobile/src/web.py`, which packs the same file for the browser. `build.py` with a file name behind it builds a test copy with the hooks from `hooks.as`.
 
@@ -119,9 +120,10 @@ Build it with `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py`, the
 | `player.js` | Reads the packed game: pictures, shapes, fonts, texts |
 | `script.js` | Turns the compiled scripts into JavaScript |
 | `stage.js` | Clips and timelines, drawing, filters, sound, the built-in classes the scripts use, touches |
+| `sets.js` | Loads the upscaled and the 16-bit pictures when they are switched on, and lets go of the set that is no longer in use. The desktop's page takes it too |
 | `main.js`, `index.html` | The page: loading, fingers, sleep and waking, saving |
 | `sw.js` | Keeps the game on the phone, so that it starts without a connection |
-| `game.bin`, `fine.bin`, `retro.bin` | Made by `src/web.py`: the game, and the upscaled and the 16-bit pictures (`src/retro.py`), which load when they are first switched on |
+| `game.bin`, `fine.bin`, `retro.bin` | Made by `src/web.py`: the game with the original pictures, the upscaled ones and the 16-bit ones. The first knows the numbers of the other two, so files of two versions never mix |
 
 - **Fingers:** as in FlashArch, and two fingers move the map and pinch to zoom.
 - **Same rules:** four skirmishes of 9,000 turns and 30 of the 31 missions gave exactly the same result as the simulator, which matches the game in Ruffle. The other mission, Commander, sets some things up by chance.

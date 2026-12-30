@@ -312,8 +312,8 @@ for i,(t,q,raw) in enumerate(fixed):
         for tt,qq in parts:
             if tt in(39,37,32) and struct.unpack('<H',qq[:2])[0] in emitted:continue
             body+=tag(tt,qq)
-# ---- the pictures: empty borders cut away, and a second set at twice the size for the UPSCALED option ----
-spec=importlib.util.spec_from_file_location('art',HERE+'/art.py');art=importlib.util.module_from_spec(spec);spec.loader.exec_module(art)
+# ---- the pictures: empty borders cut away, and two more sets, one at twice the size and one in 16-bit, for the IMAGES option ----
+sys.path.insert(0,HERE);sys.dont_write_bytecode=True;import art,retro
 L=list(tags(body,0));art.under(L);films=0
 for n_,(t,q) in enumerate(L):
     if t==39 and q[:2]!=struct.pack('<H',164):
@@ -330,9 +330,11 @@ def finesheets(Z,B):
     small=picture(960);return [('cc_tiles_hd',grid(rock+ore,10),88),('cc_snow_hd',grid([snow(c) for c in rock]+ore,10),88),('cc_scorch_hd',cv2.resize(small,(small.shape[1]*2,small.shape[0]*2),interpolation=cv2.INTER_CUBIC),88)]
 CLONES=['unit','building','baseplate','explosion','superweapon','weapon','movie']
 WRAPS=['hud','panel','mugshots','scorePopup','cursor','indicator','pulse','terrain','cc_hudart','cc_panel','cc_bg','cc_btn','cc_good','cc_evil','cc_chev','cc_side']+KEYS
-N,EX2,HB,HZ=art.finer(L,ROOT+'/original/hd.zip',CLONES,WRAPS,20000,OFF,MORE);nid=N and max(struct.unpack('<H',q[:2])[0] for _,q in N)+1
+OLD=retro.Old(L,CLONES+WRAPS,T,JTAB)
+N,EX2,HB,HZ=art.finer(L,ROOT+'/original/hd.zip',CLONES,WRAPS,20000,OFF,MORE,OLD.fill);nid=max(struct.unpack('<H',q[:2])[0] for _,q in N)+1
 for nm,o,q_ in finesheets(HZ,HB): t_,d_=art.jpeg(o,q_);N.append((t_,struct.pack('<H',nid)+d_));EX2.append((nid,nm));nid+=1
 t_=35 if HB[966][4] else 21;N.append((t_,struct.pack('<H',nid)+HZ.read('966.jpg')));EX2.append((nid,'cc_scorch2_hd'));nid+=1
+for i_,nm in((60201,'cc_tiles'),(60202,'cc_snow'),(960,'cc_scorch'),(966,'cc_scorch2')): t_,d_=retro.store(OLD.sheet(i_));N.append((t_,struct.pack('<H',nid)+d_));EX2.append((nid,nm+'_px'));nid+=1
 assert nid<60000
 at=max(i for i,(t,q) in enumerate(L) if idof(t,q))+1
 def stamp(L):
@@ -351,7 +353,7 @@ def stamp(L):
             o+=art.raw(tt,p)
         L[n]=(39,o)
 L[at:at]=N+[(56,struct.pack('<H',len(EX2))+b''.join(struct.pack('<H',i)+nm.encode()+b'\0' for i,nm in EX2))]
-print('finer set:',len(N),'definitions,',round(sum(len(q) for _,q in N)/1e6,1),'MB');stamp(L);body=b''.join(tag(t,q) for t,q in L)
+print('more sets:',len(N),'definitions,',round(sum(len(q) for _,q in N)/1e6,1),'MB');stamp(L);body=b''.join(tag(t,q) for t,q in L)
 b=hdr+body
 open(OUT,'wb').write(b'CWS'+bytes([8])+struct.pack('<I',len(b)+8)+zlib.compress(b,9))
 miss=[k for k,v in R.items() if v and k not in seen]

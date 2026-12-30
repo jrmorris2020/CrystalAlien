@@ -21,6 +21,7 @@ body.battle{cursor:none}
 .bar{width:240px;height:8px;border:2px solid #111;border-radius:3px;background:#0008;box-shadow:0 0 0 1px #ddd}
 .bar i{display:block;width:0;height:100%;background:#f07800}
 #wait{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#say{position:fixed;top:10px;left:4vw;right:4vw;display:none;width:-moz-fit-content;width:fit-content;margin:0 auto;padding:8px 16px;border-radius:8px;background:rgba(0,0,0,.85);color:#fff;font:600 16px/1.35 Arial,Helvetica,sans-serif;text-align:center;pointer-events:none}
 </style>
 </head>
 <body>
@@ -28,11 +29,13 @@ body.battle{cursor:none}
 <canvas id="hand"></canvas>
 <div id="wait"><div class="bar"><i></i></div></div>
 <div id="cover"><img src="../site/start.png" alt="Click to start"><div class="bar"><i></i></div><p id="note"></p></div>
+<p id="say"></p>
 <!-- the numbers behind the names are filled in by web.py: a new one makes browsers fetch the file again -->
 <script>const FILES=/*FILES*/{"game":["game.bin",6600000],"fine":["../mobile/play/fine.bin",10110108],"retro":["../mobile/play/retro.bin",4000000]}/*END*/</script>
 <script src="../mobile/play/player.js"></script>
 <script src="../mobile/play/script.js"></script>
 <script src="../mobile/play/stage.js"></script>
+<script src="../mobile/play/sets.js"></script>
 <script src="../mobile/play/net.js"></script>
 <script src="../mobile/play/link.js"></script>
 <script src="../mobile/play/twin.js"></script>

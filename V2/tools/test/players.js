@@ -21,7 +21,9 @@ module.exports=async function(opt){const far=new Map(),open=[];let lan=opt.lan?'
   if(u.endsWith('/'))u+='index.html';if(u.startsWith('/mobile/play/'))u=u.slice(12);
   // the game's own cache would answer the questions below with old ones
   if(u==='/sw.js'){r.writeHead(404);return r.end()}
-  const f=/^\/(game|fine|retro)\.bin$/.test(u)&&opt.pack?path.join(opt.pack,u):/^\/pc\/(game|fine|retro)\.bin$/.test(u)&&opt.desk?path.join(opt.desk,u.slice(3)):u.startsWith('/site/')?SITE+u.slice(5):u.startsWith('/pc/')?path.resolve(MOB,'../pc')+u.slice(3):path.join(PLAY,u);
+  // the desktop's page may ask for the phone's files too (web.py): here each gets the ones of its own folder
+  const m=u.match(/^\/(pc\/)?((game|fine|retro)\.bin)$/),own=m&&(m[1]||/\/pc\//.test(q.headers.referer||''))?opt.desk:opt.pack;
+  const f=m&&own?path.join(own,m[2]):u.startsWith('/site/')?SITE+u.slice(5):u.startsWith('/pc/')?path.resolve(MOB,'../pc')+u.slice(3):path.join(PLAY,u);
   // the page of the game lies two folders down on the real site
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}if(u.endsWith('.html'))b=Buffer.from(String(b).replace('</body>',REMOTE+'</body>'));r.writeHead(200,{'content-type':T[path.extname(f)]||'','cache-control':'no-store'});r.end(b)})});
  await new Promise(r=>s.listen(opt.port||0,lan,r));const base='http://localhost:'+s.address().port,url=base+(opt.page||'/net.html');

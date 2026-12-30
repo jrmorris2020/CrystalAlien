@@ -22,7 +22,7 @@ Object.defineProperty(Array.prototype,'sortOn',{enumerable:false,configurable:tr
  for(;;){while(l<r){if(cmp(pv,e[l])<=0)break;l++}while(r>low){if(cmp(pv,e[r])>0)break;r--}if(l>=r)break;t=e[l];e[l]=e[r];e[r]=t}
  t=e[low];e[low]=e[r];e[r]=t;st.push([r+1,high]);if(r>0)st.push([low,r-1])}return e}});
 Array.CASEINSENSITIVE=1;Array.DESCENDING=2;Array.UNIQUESORT=4;Array.RETURNINDEXEDARRAY=8;Array.NUMERIC=16;
-var ccHD=false;var $rs=12345;var random=function(n){n=Math.floor(Number(n));if(!(n>0))return 0;$rs=($rs*16807)%2147483647;return $rs%n};
+var ccHD=false,ccSet=1;var $rs=12345;var random=function(n){n=Math.floor(Number(n));if(!(n>0))return 0;$rs=($rs*16807)%2147483647;return $rs%n};
 var $mr=function(){$rs=($rs*16807)%2147483647;return $rs/2147483647};
 var int=function(x){return x|0};
 function MC(n,p){this._name=n;this._parent=p;this._x=0;this._y=0;this._visible=true;this._alpha=100;this._currentframe=1;this.$d=1}
