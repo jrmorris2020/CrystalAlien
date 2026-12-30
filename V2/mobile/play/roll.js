@@ -90,7 +90,7 @@ class Roll{
   if(!this.o.sparse||!this.o.sparse()||this.n%2||this.q[this.me][this.t+DELAY-1])this.say();
   return {n:k,e:this.out,s:this.over?'over':this.dry>28?'wait':''}}
 }
-P.Roll=Roll;P.cleanOrder=clean;
+P.Roll=Roll;P.cleanOrder=clean;P.now=()=>performance.now();
 
 // ---- what the scripts ask for: flash.external.ExternalInterface.call("ccRoll", what, ...) ----
 //   start {map, side, sup, seed}   give order: 1 when it will be carried out   tick: {n, e: what happened, s: '', wait, heal, over or why it
@@ -98,13 +98,20 @@ P.Roll=Roll;P.cleanOrder=clean;
 let R=null,why='',told=false;
 const hear=o=>{if(!R||!o||o.m!==R.id)return;if(o.k==='gave')why=why||'beat';else if(o.k==='end')R.hear(o.p)};
 const news=(s,d)=>{if(s==='closed'&&!why)why=d==='lost'?'lost':'left'};
+// A page out of sight gets no pictures, but the match goes on in it as long as the browser lets it, with the clock of a worker because
+// a page's own then runs once a second at best. A phone stops everything after a moment; the other side waits for it
+let beat=null,then=0;
+const ticker=f=>{let i=0,w=null,u='';const plain=()=>{if(!i)i=setInterval(f,40)};try{u=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),40)'],{type:'text/javascript'}));w=new Worker(u);w.onmessage=f;w.onerror=plain}catch(e){plain()}return ()=>{clearInterval(i);if(w)w.terminate();if(u)URL.revokeObjectURL(u)}};
+function dark(){const want=!!R&&document.hidden;if(want===!!beat)return;if(!want){beat();beat=null;return}then=performance.now();
+ beat=ticker(()=>{if(!R||!P.paused)return;const now=performance.now(),step=1000/P.rate;let n=Math.min(40,Math.floor((now-then)/step));then=n<40?then+n*step:now;while(n-->0&&R)P.frame()})}
+document.addEventListener('visibilitychange',dark);
 const DO={
- start(c){DO.stop();why='';told=false;const N=P.net,K=P.link;try{R=new Roll({map:c.map,sup:!!c.sup,seed:c.seed,side:c.side,fast:o=>N.fast(o),now:()=>performance.now(),sparse:()=>N.via==='relay'})}catch(e){P.fail('online',e);why='apart';return 0}
-  K.on('fast',o=>{if(R)R.hear(o)});K.on('msg',hear);K.on('state',news);if(N.state==='closed')news('closed',N.detail);P.roll=R;return 1},
+ start(c){DO.stop();why='';told=false;const N=P.net,K=P.link;try{R=new Roll({map:c.map,sup:!!c.sup,seed:c.seed,side:c.side,fast:o=>N.fast(o),now:()=>P.now(),sparse:()=>N.via==='relay'})}catch(e){P.fail('online',e);why='apart';return 0}
+  K.on('fast',o=>{if(R)R.hear(o)});K.on('msg',hear);K.on('state',news);if(N.state==='closed')news('closed',N.detail);P.roll=R;dark();return 1},
  give:o=>R&&R.give(o)?1:0,
  tick(){if(!R)return {n:0,e:[],s:why||'lost',j:{}};let r;try{r=R.tick()}catch(e){P.fail('online',e);r={n:0,e:[],s:'apart'}}r.L=R.T.L;r.j=R.jumps;
   if(r.s==='over'){if(!told){told=true;P.net.send({k:'end',m:R.id,p:R.word()})}}else if(why)r.s=why;return r},
  gave(){if(R)P.net.send({k:'gave',m:R.id})},
- stop(){if(!R)return;R=P.roll=null;const K=P.link;K.on('fast',null);K.on('msg',null);K.on('state',null)}};
+ stop(){if(!R)return;R=P.roll=null;dark();const K=P.link;K.on('fast',null);K.on('msg',null);K.on('state',null)}};
 P.host.ccRoll=(what,...a)=>DO[what]?DO[what](...a):undefined;
 })();
