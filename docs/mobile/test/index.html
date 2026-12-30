@@ -30,6 +30,7 @@ body{position:fixed;inset:0;touch-action:none}
 #wait{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
 #wait #bar2{width:210px;height:12px;border:2px solid #000;border-radius:7px;background:#333;box-shadow:0 0 0 1px #bbb inset;overflow:hidden}
 #bar2 i{display:block;height:100%;width:0;background:linear-gradient(#ffb04a,#ee7800 60%,#b85a00)}
+#say{position:fixed;z-index:8;top:calc(10px + env(safe-area-inset-top));left:4vw;right:4vw;display:none;width:-webkit-fit-content;width:fit-content;margin:0 auto;padding:8px 16px;border-radius:8px;background:rgba(0,0,0,.85);color:#fff;font:600 15px/1.35 -apple-system,Helvetica,Arial,sans-serif;text-align:center;pointer-events:none}
 @media (orientation:portrait) and (max-width:600px){#turn{display:flex}}
 </style>
 </head>
@@ -37,10 +38,17 @@ body{position:fixed;inset:0;touch-action:none}
 <canvas id="game"></canvas>
 <div id="wait"><div id="bar2"><i></i></div></div>
 <div id="cover"><div id="bar"><i></i></div><img id="go" src="../../site/tap.png" alt="Tap to start"><p id="note"></p><div id="foot"></div></div>
+<p id="say"></p>
 <div id="turn"><img src="../../site/turn.png" alt="Turn your phone sideways"></div>
+<script>window.OTHER={on:'(hover:hover) and (pointer:fine)',at:'../../pc/test/'}</script>
 <script src="player.js"></script>
 <script src="script.js"></script>
 <script src="stage.js"></script>
+<script src="sets.js"></script>
+<script src="net.js"></script>
+<script src="link.js"></script>
+<script src="twin.js"></script>
+<script src="roll.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

@@ -63,6 +63,9 @@ function peel(p0,e0,pl){const B=P.B,vars={},fns={},st=[],odd=n=>typeof n==='stri
  return {p,pl,st}}
 
 // ---- one function or frame script ----
+// The twin of an online match (twin.js) runs the same scripts a second time, and its turns can be taken back. For it every place
+// where a script changes something is compiled with a line before it that notes the old value. JR: whether that is wanted now
+let JR=false;const MOVES={push:1,pop:1,shift:1,unshift:1,splice:1,reverse:1,sort:1,sortOn:1};P.moves=MOVES;P.loose=[];
 const ident=n=>/^[A-Za-z_$][\w$]*$/.test(n),dot=n=>ident(n)?'.'+n:'['+JSON.stringify(n)+']',local=n=>'v_'+n.replace(/[^\w]/g,c=>'$'+c.charCodeAt(0));
 function body(b0,e0,pl,f,up){ // f: the function's head, or null for a frame script
  const real=peel(b0,e0,pl),p0=real.p;pl=real.pl;const {ins,lead}=decode(p0,e0,pl,b0),vars=new Set();let nested=false;for(const i of ins.values())if(i.op===0x9B||i.op===0x8E)nested=true;
@@ -85,8 +88,9 @@ function body(b0,e0,pl,f,up){ // f: the function's head, or null for a frame scr
    if(name==='this')return {x:f?'this':'$T'};if(name==='_root'||name==='_level0')return {x:'$R'};if(name==='_global')return {x:'$G'};if(name==='_parent')return {x:'$T._parent',m:true};if(name==='arguments'&&f)return {x:'arguments',m:true};if(name==='undefined')return lit(undefined);if(name==='NaN'||name==='Infinity')return {x:name,k:'n',t:true};
    if(isLocal(name))return {x:local(name),l:[local(name)],m:nested||!vars.has(name)};if(/[.:/]/.test(name))return {x:'$path($T,'+JSON.stringify(name)+')',m:true};
    if(own.call(P.builtin,name))return {x:'$G'+dot(name)};return {x:'($T'+dot(name)+'??$G'+dot(name)+')',m:true}};
-  const setLocal=(v,e)=>{touch(v);if(nested)mem();out.push(v+'='+e.x+';')};
-  const set=(name,e)=>{if(isLocal(name))setLocal(local(name),e);else{mem();out.push(/[.:/]/.test(name)?'$put($T,'+JSON.stringify(name)+','+e.x+');':'$T'+dot(name)+'='+e.x+';')}};
+  const setLocal=(v,e)=>{if(JR&&f&&!first&&![...vars].some(n=>local(n)===v))P.loose.push(v);touch(v);if(nested)mem();out.push(v+'='+e.x+';')};
+  const set=(name,e)=>{if(isLocal(name))setLocal(local(name),e);else{mem();out.push(/[.:/]/.test(name)?'$put($T,'+JSON.stringify(name)+','+e.x+');':note('$T',dot(name),JSON.stringify(name))+'$T'+dot(name)+'='+e.x+';')}};
+  const note=(o,k,q)=>JR?'$log('+o+','+q+','+o+k+');':''; // o: the object, k: the member as code, q: its name
   const call=x=>{mem();return temp(x)};
   const args=()=>{const c=pop();if(!c.c)throw Error('unknown number of arguments');const a=[];for(let i=0;i<(c.v|0);i++)a.push(pop().x);return a};
   const reg=r=>{regs.add(r);return 'r'+r};
@@ -117,12 +121,12 @@ function body(b0,e0,pl,f,up){ // f: the function's head, or null for a frame scr
     case 0x26:pop();break;
     case 0x30:a=pop();st.push(temp('$H.rnd('+a.x+')','n'));break;
     case 0x34:push('$H.time()','n',{m:true});break;
-    case 0x3A:b=pop();a=pop();mem();out.push('$o='+a.x+';if($o!=null)delete $o['+b.x+'];');push('true','b');break;
-    case 0x3B:a=pop();mem();out.push(a.c&&isLocal(a.v)?local(a.v)+'=undefined;':'delete $T['+a.x+'];');push('true','b');break;
-    case 0x3C:b=pop();a=pop();if(!a.c){if(f)throw Error('var with a made-up name');mem();out.push('$T['+a.x+']='+b.x+';');break}if(f){vars.add(P.text(a.v));setLocal(local(P.text(a.v)),b)}else{mem();out.push('$T'+dot(P.text(a.v))+'='+b.x+';')}break;
-    case 0x41:a=pop();if(f&&a.c)vars.add(P.text(a.v));if(!f)out.push('if(!('+a.x+' in $T))$T['+a.x+']=undefined;');break;
+    case 0x3A:b=pop();a=pop();mem();out.push(JR?'$o='+a.x+';$k='+b.x+';if($o!=null){$log($o,$k,$o[$k]);delete $o[$k];}':'$o='+a.x+';if($o!=null)delete $o['+b.x+'];');push('true','b');break;
+    case 0x3B:a=pop();mem();out.push(a.c&&isLocal(a.v)?local(a.v)+'=undefined;':note('$T','['+a.x+']',a.x)+'delete $T['+a.x+'];');push('true','b');break;
+    case 0x3C:b=pop();a=pop();if(!a.c){if(f)throw Error('var with a made-up name');mem();out.push(note('$T','['+a.x+']',a.x)+'$T['+a.x+']='+b.x+';');break}if(f){vars.add(P.text(a.v));setLocal(local(P.text(a.v)),b)}else{mem();const k=dot(P.text(a.v));out.push(note('$T',k,JSON.stringify(P.text(a.v)))+'$T'+k+'='+b.x+';')}break;
+    case 0x41:a=pop();if(f&&a.c)vars.add(P.text(a.v));if(!f)out.push('if(!('+a.x+' in $T)){'+note('$T','['+a.x+']',a.x)+'$T['+a.x+']=undefined;}');break;
     case 0x3D:{a=pop();const v=args();if(a.c){const q=P.text(a.v),g=get(q);st.push(call(g.x[0]==='('?g.x+'?.call($T'+(v.length?','+v.join():'')+')':g.x+'?.('+v.join()+')'))}else st.push(call('$H.callf($T,'+a.x+',['+v+'])'));break}
-    case 0x52:{b=pop();a=pop();const v=args();st.push(call(b.c&&b.v!==undefined&&b.v!==''?member(a,b)+'?.('+v.join()+')':'$H.callm('+a.x+','+b.x+',['+v+'])'));break}
+    case 0x52:{b=pop();a=pop();const v=args();if(JR&&b.c&&own.call(MOVES,b.v)){st.push(call('$mut('+a.x+','+b.x+',['+v+'])'));break}st.push(call(b.c&&b.v!==undefined&&b.v!==''?member(a,b)+'?.('+v.join()+')':'$H.callm('+a.x+','+b.x+',['+v+'])'));break}
     case 0x40:{a=pop();const v=args(),q=a.c?P.text(a.v):null;st.push(q==='Object'&&!v.length?temp('{}'):q==='Array'&&!v.length?temp('[]'):call('$make('+(a.c?get(q).x:'$find($T,'+a.x+')')+',['+v+'])'));break}
     case 0x53:{b=pop();a=pop();const v=args();st.push(call('$make('+(b.c&&(b.v===undefined||b.v==='')?a.x:member(a,b))+',['+v+'])'));break}
     case 0x3E:a=pop();term=['ret',a.x];break;
@@ -139,7 +143,8 @@ function body(b0,e0,pl,f,up){ // f: the function's head, or null for a frame scr
     case 0x4C:a=pop();if(!a.c&&!a.t&&!/^[\w$]+$/.test(a.x))a=temp(a.x,a.k);st.push(a,Object.assign({},a));break;
     case 0x4D:b=pop();a=pop();st.push(b,a);break;
     case 0x4E:b=pop();a=pop();push(member(a,b),'',a,b,{m:true});break;
-    case 0x4F:c=pop();b=pop();a=pop();mem();{const k=b.c&&typeof b.v==='string'&&ident(b.v)?'.'+b.v:'['+b.x+']';out.push(sure(a)?a.x+k+'='+c.x+';':'$o='+a.x+';if($o!=null)$o'+k+'='+c.x+';')}break;
+    case 0x4F:c=pop();b=pop();a=pop();mem();if(JR){const o=sure(a)?a.x:'$o',known=b.c&&typeof b.v==='string',k=known&&ident(b.v)?'.'+b.v:'['+(b.c?b.x:'$k')+']',q=b.c?b.x:'$k',w=known&&b.v==='length'?'$log('+o+',"length");':note(o,k,q),x=w+o+k+'='+c.x+';';
+     out.push((sure(a)?'':'$o='+a.x+';')+(b.c?'':'$k='+b.x+';')+(sure(a)?x:'if($o!=null){'+x+'}'));break}{const k=b.c&&typeof b.v==='string'&&ident(b.v)?'.'+b.v:'['+b.x+']';out.push(sure(a)?a.x+k+'='+c.x+';':'$o='+a.x+';if($o!=null)$o'+k+'='+c.x+';')}break;
     case 0x50:a=pop();push('('+n(a)+'+1)','n',a);break;case 0x51:a=pop();push('('+n(a)+'-1)','n',a);break;
     case 0x54:b=pop();a=pop();push('$H.is('+a.x+','+b.x+')','b',a,b);break;
     case 0x60:b=pop();a=pop();push('('+n(a)+'&'+n(b)+')','n',a,b);break;case 0x61:b=pop();a=pop();push('('+n(a)+'|'+n(b)+')','n',a,b);break;case 0x62:b=pop();a=pop();push('('+n(a)+'^'+n(b)+')','n',a,b);break;
@@ -171,7 +176,7 @@ function body(b0,e0,pl,f,up){ // f: the function's head, or null for a frame scr
  const code=shape(N,p0),d=[];
  for(let i=0;i<temps;i++)d.push('t'+i);for(let i=0;i<slots&&mode==='d';i++)d.push('s'+i);if(f)for(const v of vars)if(!f.par.some(q=>!q[0]&&q[1]===v))d.push(local(v));
  const pre=[];if(f){const R=[];if(f.two){let r=1;for(const [bit,x] of [[1,'this'],[4,'arguments'],[16,'undefined'],[64,'$R'],[128,'$T._parent'],[256,'$G']])if(f.fl&bit){R[r]=x;r++}}for(const r of regs){const q=f.par.findIndex(z=>z[0]===r);if(q>=0)continue;d.push('r'+r+(R[r]?'='+R[r]:''))}}else for(const r of regs)d.push('r'+r);
- d.push('$o');if(mode==='S')d.push('S=[]');return 'var '+d.join()+';'+code}
+ d.push('$o');if(JR)d.push('$k');if(mode==='S')d.push('S=[]');return 'var '+d.join()+';'+code}
 function fn(f,pl,up){const par=f.par.map(([r,n])=>r?'r'+r:local(n));return 'function('+par.join()+'){'+body(f.p,f.p+f.len,pl,f,up)+'}'}
 
 // ---- from jumps to loops and ifs ----
@@ -194,6 +199,7 @@ function shape(N,entry){const post=[],seen=new Set([entry]),st=[[entry,0]],suc=n
 // a frame script or clip event as a function of its clip
 const done=new Map(),head='var {G:$G,num:$num,text:$text,add:$add,eq:$eq,lt:$lt,find:$find,path:$path,put:$put,make:$make,int:$int}=$H,$R=$H.root;';
 P.source=(p,l)=>body(p,p+l,[],null,[]);
+P.noted=(p,l)=>{JR=true;try{return new Function('$H',head.replace('int:$int}','int:$int,log:$log,mut:$mut}')+'return function($T){'+body(p,p+l,[],null,[])+'}\n//# sourceURL=twin-'+p+'.js')}finally{JR=false}};
 P.script=(p,l)=>{let f=done.get(p);if(!f){let src='';try{src=head+'return function($T){'+body(p,p+l,[],null,[])+'}\n//# sourceURL=script-'+p+'.js';f=new Function('$H',src)(H)}catch(e){fail('script at '+p,e);f=()=>{}}done.set(p,f)}return f};
 const fail=P.fail;
 P.builtin={};

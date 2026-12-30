@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CrystAlien test version</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../site/icon.png">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body.battle{cursor:none}
+#game{position:absolute;display:block}
+#hand{position:absolute;left:0;top:0;display:none;pointer-events:none;will-change:transform}
+#cover{position:fixed;inset:0;background:#000 url(../../site/bg.jpg) center/cover;display:flex;align-items:flex-end;justify-content:center;font:600 16px/1.4 Arial,Helvetica,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 3px #000,0 0 8px #000}
+#cover.ready{cursor:pointer}
+#cover img{width:300px;margin-bottom:10vh;opacity:0;transition:opacity .3s}
+#cover.ready img{opacity:1}
+#cover .bar{position:absolute;left:50%;bottom:14vh;margin-left:-122px}
+#cover.ready .bar{display:none}
+#note{position:absolute;left:0;right:0;bottom:14vh;margin:0;padding:0 24px}
+.bar{width:240px;height:8px;border:2px solid #111;border-radius:3px;background:#0008;box-shadow:0 0 0 1px #ddd}
+.bar i{display:block;width:0;height:100%;background:#f07800}
+#wait{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#say{position:fixed;top:10px;left:4vw;right:4vw;display:none;width:-moz-fit-content;width:fit-content;margin:0 auto;padding:8px 16px;border-radius:8px;background:rgba(0,0,0,.85);color:#fff;font:600 16px/1.35 Arial,Helvetica,sans-serif;text-align:center;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="hand"></canvas>
+<div id="wait"><div class="bar"><i></i></div></div>
+<div id="cover"><img src="../../site/start.png" alt="Click to start"><div class="bar"><i></i></div><p id="note"></p></div>
+<p id="say"></p>
+<script>window.OTHER={on:'(hover:none) and (pointer:coarse)',at:'../../mobile/test/'}</script>
+<!-- the numbers behind the names are filled in by web.py: a new one makes browsers fetch the file again -->
+<script>const FILES=/*FILES*/{"game": ["game.bin?v=9a7698600f", 7162722], "fine": ["../../mobile/test/fine.bin?v=ec12534e8a", 10140130], "retro": ["retro.bin?v=58a3170884", 1208186]}/*END*/</script>
+<script src="../../mobile/test/player.js?v=fa834f14ba"></script>
+<script src="../../mobile/test/script.js?v=3e5c9a122b"></script>
+<script src="../../mobile/test/stage.js?v=e80ab39475"></script>
+<script src="../../mobile/test/sets.js?v=589888fdb4"></script>
+<script src="../../mobile/test/net.js?v=c63517d558"></script>
+<script src="../../mobile/test/link.js?v=1c53881693"></script>
+<script src="../../mobile/test/twin.js?v=d6d1da2ff3"></script>
+<script src="../../mobile/test/roll.js?v=7992678c08"></script>
+<script src="main.js?v=3a8e73e1c2"></script>
+</body>
+</html>
