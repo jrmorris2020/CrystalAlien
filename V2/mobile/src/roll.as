@@ -408,7 +408,8 @@ function ccMirBuilding(L, S, o)
    if(!d)
    {
       L.ccIds = o.ccId - 1;
-      d = new Building(L,o.type,o.tilePos.x,o.tilePos.y,o.team);
+      // its own numbers have moved half a tile or a whole one off the tile it was put on (BuildingStats)
+      d = new Building(L,o.type,o.tilePos.x + (o.stats.width % 2 ? 0.5 : 0),o.tilePos.y + (o.stats.height != 2 ? 1 : 0),o.team);
       d.pain = ccNul;
       d.health = o.health;
       L.buildings.push(d);
