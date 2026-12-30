@@ -192,7 +192,7 @@ function ccDry(L, b)
    var i = l.length - 1;
    while(i > -1)
    {
-      if(Math.abs(l[i].x - b.x) <= b.r && Math.abs(l[i].y - b.y) <= b.r){ return false; }
+      if(l[i].x >= b.x && l[i].x < b.x + ccBoxN && l[i].y >= b.y && l[i].y < b.y + ccBoxN){ return false; }
       i--;
    }
    return true;

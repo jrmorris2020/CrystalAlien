@@ -549,7 +549,7 @@ def core(F,r):
     r('_18','               this.voyage(this.lastFed.x,this.lastFed.y,false,false);\n','               if(this.parent.ccBox)\n               {\n                  ccGraze(this);\n               }\n               else\n               {\n                  this.voyage(this.lastFed.x,this.lastFed.y,false,false);\n               }\n')
     r('_18','         if(this.parent.stats.boomerang)\n         {\n            this.returnHome();\n','         if(this.parent.ccBox && !this.feeding && !this.headingHome)\n         {\n            ccGraze(this);\n         }\n         if(this.parent.stats.boomerang)\n         {\n            this.returnHome();\n')
     # one that looks for crystals by itself, after an order to come home for example, gets its box where it finds them
-    r('_18','            this.feeding = true;\n         }\n      }\n      else if(!manual && bait)\n','            this.feeding = true;\n            if(ccSkOn && bait)\n            {\n               this.parent.ccBox = {x:_loc7_.x,y:_loc7_.y,r:1};\n            }\n         }\n      }\n      else if(!manual && bait)\n')
+    r('_18','            this.feeding = true;\n         }\n      }\n      else if(!manual && bait)\n','            this.feeding = true;\n            if(ccSkOn && bait)\n            {\n               this.parent.ccBox = ccBoxRound(this.parent.parent,this.parent.team,_loc7_.x,_loc7_.y,new Array());\n            }\n         }\n      }\n      else if(!manual && bait)\n')
     # a new one waits at the headquarters for its order, as it always did, so it has none yet
     r('_19','      this.nav.npath = false;\n','      this.nav.npath = false;\n      this.ccBox = false;\n')
     # an engineer cannot take a headquarters in skirmish: it has to be destroyed

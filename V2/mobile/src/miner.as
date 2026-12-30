@@ -1,8 +1,9 @@
 // ---- miners in a skirmish: a box of crystals for each ----
-// A miner that is sent to a crystal works in the three by three tiles round it and comes back there. The original's took the next
-// best crystals after every bite and wandered up to sixteen tiles, often enough over to the enemy. When nothing in the box has
-// grown, the box becomes five by five, and stays so until the miner is sent somewhere else. The same for both sides
+// A miner that is sent to a crystal works in two by two tiles with that crystal among them and comes back there. The original's took
+// the next best crystals after every bite and wandered up to sixteen tiles, often enough over to the enemy. A box never grows: what
+// it holds is all its miner has, so where a miner is sent matters. The same for both sides
 ccRipe = 25;
+ccBoxN = 2;
 // the crystals under an order for miners: each gets a box of its own, the first one round the tile that was tapped. The boxes of
 // the side's other miners count as taken, so three miners sent there one after the other do not share one either
 function ccBoxes(L, us, x, y)
@@ -35,54 +36,76 @@ function ccBoxes(L, us, x, y)
       }
    }
 }
-function ccBoxNew(L, side, x, y, taken)
+// what a box with this upper left tile is worth: its crystals, the fuller the better, and hardly anything for those that another
+// miner of the side already has
+function ccBoxWorth(L, D, x, y, taken)
 {
-   var i = taken.length - 1;
+   var v = 0;
+   var k = 0;
+   while(k < ccBoxN * ccBoxN)
+   {
+      var tx = x + k % ccBoxN;
+      var ty = y + Math.floor(k / ccBoxN);
+      var q = L.arena.baits[tx][ty];
+      if(ccBoxHas(taken,tx,ty)){ v -= 1.5; }
+      else if(q && D[tx][ty]){ v += 2 + min(q,100) / 1000; }
+      k++;
+   }
+   return v;
+}
+function ccBoxHas(l, x, y)
+{
+   var i = l.length - 1;
    while(i > -1)
    {
-      // one row of tiles in common is no harm, more is
-      if(Math.abs(taken[i].x - x) < 2 && Math.abs(taken[i].y - y) < 2){ break; }
+      if(x >= l[i].x && x < l[i].x + ccBoxN && y >= l[i].y && y < l[i].y + ccBoxN){ return true; }
       i--;
    }
-   if(i < 0){ return {x:x,y:y,r:1}; }
-   var a = L.arena;
-   var l = a.baitList;
+   return false;
+}
+// the best box that holds this tile; tx and ty are the tile itself, where the miner goes first
+function ccBoxRound(L, side, x, y, taken)
+{
    var D = L.ccD[side].d;
    var best = false;
    var bs = -9999;
-   i = l.length - 1;
+   var k = 0;
+   while(k < ccBoxN * ccBoxN)
+   {
+      var bx = x - k % ccBoxN;
+      var by = y - Math.floor(k / ccBoxN);
+      var v = ccBoxWorth(L,D,bx,by,taken);
+      if(v > bs)
+      {
+         bs = v;
+         best = {x:bx,y:by,tx:x,ty:y,v:v};
+      }
+      k++;
+   }
+   return best;
+}
+function ccBoxNew(L, side, x, y, taken)
+{
+   var best = ccBoxRound(L,side,x,y,taken);
+   // the crystal that was tapped is another miner's: the best box near by
+   if(!ccBoxHas(taken,x,y)){ return best; }
+   var l = L.arena.baitList;
+   var D = L.ccD[side].d;
+   var i = l.length - 1;
    while(i > -1)
    {
       var tx = l[i].x;
       var ty = l[i].y;
       var d = Math.max(Math.abs(tx - x),Math.abs(ty - y));
       i--;
-      if(d < 6 && D[tx][ty])
+      if(d < 6 && D[tx][ty] && !ccBoxHas(taken,tx,ty))
       {
-         var v = - d;
-         var k = 0;
-         while(k < 9)
-         {
-            if(a.baits[tx - 1 + k % 3][ty - 1 + Math.floor(k / 3)]){ v++; }
-            k++;
-         }
-         k = 0;
-         while(k < taken.length)
-         {
-            // tiles that both boxes would hold
-            var w = 3 - Math.abs(taken[k].x - tx);
-            var h = 3 - Math.abs(taken[k].y - ty);
-            if(w > 0 && h > 0){ v -= w * h * 1.5; }
-            k++;
-         }
-         if(v > bs)
-         {
-            bs = v;
-            best = {x:tx,y:ty,r:1};
-         }
+         var b = ccBoxRound(L,side,tx,ty,taken);
+         b.v -= d;
+         if(b.v > best.v){ best = b; }
       }
    }
-   return best ? best : {x:x,y:y,r:1};
+   return best;
 }
 // the best tile of a box that nobody else stands on, with more than so many crystals: near ones first, then rich ones
 function ccBoxBest(L, u, more)
@@ -93,11 +116,11 @@ function ccBoxBest(L, u, more)
    var n = u.nav;
    var best = false;
    var bs = -9999;
-   var x = b.x - b.r;
-   while(x <= b.x + b.r)
+   var x = b.x;
+   while(x < b.x + ccBoxN)
    {
-      var y = b.y - b.r;
-      while(y <= b.y + b.r)
+      var y = b.y;
+      while(y < b.y + ccBoxN)
       {
          var q = a.baits[x][y];
          if(q && q > more && D[x][y] && (!a.tiles[x][y] || a.tiles[x][y] == u))
@@ -115,18 +138,13 @@ function ccBoxBest(L, u, more)
    }
    return best;
 }
-// on to the next bite. A dry box is made wider once; if that does not help, the miner takes home what it has, or nibbles at what
-// is growing until there is something to take home
+// on to the next bite. When nothing in the box is ripe, the miner takes home what it has, or nibbles at what is growing until there
+// is something to take home
 function ccGraze(n)
 {
    var u = n.parent;
    var L = u.parent;
    var t = ccBoxBest(L,u,ccRipe);
-   if(!t && u.ccBox.r < 2)
-   {
-      u.ccBox.r = 2;
-      t = ccBoxBest(L,u,ccRipe);
-   }
    if(!t){ t = ccBoxBest(L,u,10); }
    if(!t && ccBig && ccDry(L,u.ccBox))
    {
@@ -152,16 +170,16 @@ function ccGraze(n)
    n.feeding = true;
 }
 // the boxes of the miners that are selected: yellow with hash marks, on the ground under the troops
-ccBoxPics = new Array();
-function ccBoxPic(r)
+ccBoxB = false;
+function ccBoxPic()
 {
-   var b = ccBoxPics[r];
+   var b = ccBoxB;
    if(b){ return b; }
-   var n = r * 2 + 1;
+   var n = ccBoxN;
    var w = n * 32;
    var h = n * 16;
    b = new flash.display.BitmapData(w,h,true,0x30FFD400);
-   ccBoxPics[r] = b;
+   ccBoxB = b;
    var y = 0;
    while(y < h)
    {
@@ -196,7 +214,7 @@ function ccBoxShow(C)
    while(i < l.length)
    {
       b = l[i].ccBox;
-      if(b && l[i].active){ s += b.x + "," + b.y + "," + b.r + ";"; }
+      if(b && l[i].active){ s += b.x + "," + b.y + ";"; }
       i++;
    }
    if(s == C.ccBoxS){ return undefined; }
@@ -217,10 +235,10 @@ function ccBoxShow(C)
       if(b && l[i].active)
       {
          var p = m.createEmptyMovieClip("b" + n,n + 1);
-         p.attachBitmap(ccBoxPic(b.r),1,"never",false);
+         p.attachBitmap(ccBoxPic(),1,"never",false);
          p._xscale = p._yscale = a.tileSize / 32 * 100;
-         p._x = (b.x - b.r - 1) * a.tileSize;
-         p._y = (b.y - b.r - 1) * a.tileSize / 2;
+         p._x = (b.x - 1) * a.tileSize;
+         p._y = (b.y - 1) * a.tileSize / 2;
          n++;
       }
       i++;

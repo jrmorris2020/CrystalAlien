@@ -871,7 +871,8 @@ function cbMiners(L, B, P, C)
       i++;
    }
 }
-// a rich patch of crystals near home, away from the other miners
+// a full box of crystals near home that no other miner of ours works in
+cbBox = 2.5;
 function cbOre(L, B, u, C)
 {
    var P = B.lv ? cbLv[B.how] : cbLv[1];
@@ -879,7 +880,14 @@ function cbOre(L, B, u, C)
    var b = L.arena.baits;
    var best = false;
    var bs = -9999;
+   var taken = new Array();
    var i = 0;
+   while(i < C.miners.length)
+   {
+      if(C.miners[i] != u && C.miners[i].ccBox){ taken.push(C.miners[i].ccBox); }
+      i++;
+   }
+   i = 0;
    while(i < l.length)
    {
       var x = l[i].x;
@@ -888,13 +896,17 @@ function cbOre(L, B, u, C)
       if(d && b[x][y] > 12)
       {
          var v = min(50,b[x][y]) / 10 - d * 1.5 - (Math.abs(x - u.tilePos.x) + Math.abs(y - u.tilePos.y)) * 0.15 + ccRnd(3);
-         // neighbours matter more than the one tile
-         var k = 1;
-         while(k < 13)
+         // what its box holds matters more than the one tile
+         if(ccSkOn){ v += ccBoxRound(L,u.team,x,y,taken).v * cbBox; }
+         else
          {
-            var n = b[x + cbRing[k].x][y + cbRing[k].y];
-            if(n > 12){ v += min(50,n) / 28; }
-            k++;
+            var k = 1;
+            while(k < 13)
+            {
+               var n = b[x + cbRing[k].x][y + cbRing[k].y];
+               if(n > 12){ v += min(50,n) / 28; }
+               k++;
+            }
          }
          if(L.arena.tiles[x][y]){ v -= 12; }
          if(C.guns.length && cbHot(C.guns,(x - 0.5) * 96,(y - 0.5) * 96,340)){ v -= 500; }
