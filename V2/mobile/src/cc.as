@@ -1,4 +1,6 @@
-// CrystAlien Conflict touch layer. Everything here is additive; original logic is called, not replaced.
+// CrystAlien Conflict: added screens, medals, options and hands, for the phone and the desktop. Everything here is additive;
+// original logic is called, not replaced. What only the desktop has is in pc/hands.as.
+ccPC = @PC@; // the desktop's game? It decides about looks and hands only, never about a match (edits.py checks)
 PX = 500; PY = 200; TOUCHING = false; CCLINGER = 0;
 ccMode = ""; ccCovered = false; ccAcc = 0; ccPage = "good"; ccG = {m:"none"};
 ccOX = @CCOX@; // sideways shift of the added screens, for stages of another width
@@ -79,9 +81,10 @@ function ccFrame()
    if(ccSl){ ccSlide(ccSl); }
    var m = "menu";
    if(ccScreen){ m = "menu"; }
-   else if(panel.state == "hidden" && panel.game.active && panel.game.level.camera){ m = "battle"; MOUSEDOWN = false; }
+   else if(panel.state == "hidden" && panel.game.active && panel.game.level.camera){ m = "battle"; if(!ccPC){ MOUSEDOWN = false; } }
    else if(panel.state == "splash" && panel.count > 12 && !panel.MC.splash.scorePopup){ m = "splash"; ccSplash(); }
    if(panel.state == "splash" && !ccCovered){ ccShine(); }
+   if(ccPC){ ccHandsFrame(m); }
    if(m != ccMode)
    {
       ccMode = m;
@@ -141,6 +144,7 @@ function ccCmd(c, a, b, d, e, f)
    if(c == "code"){ panel.enterCode(String(a)); return true; }
    if(c == "pause"){ if(ccMode == "battle"){ ccPause(); } return true; }
    if(c == "play"){ ccPlay(a); return true; }
+   if(ccPC){ return ccHandsCmd(c,a,b); }
    if(ccMode != "battle"){ return false; }
    if(c == "down"){ PX = a; PY = b; TOUCHING = true; ct.ccDown(a,b); }
    if(c == "move"){ PX = a; PY = b; ct.ccMove(a,b); }
@@ -198,6 +202,7 @@ function ccLayer(name, bg)
 {
    ccClose();
    ccScreen = name;
+   ccBackB = false;
    ccL = _root.createEmptyMovieClip("ccL",50);
    ccN = 1;
    var d = ccL.attachMovie(bg,"bg",0);
@@ -239,6 +244,7 @@ function ccButton(x, y, s, fn, arg)
    b.onRollOut = function(){ this.gotoAndStop(1); };
    b.onReleaseOutside = function(){ this.gotoAndStop(1); };
    b.onRelease = function(){ this.gotoAndStop(1); panel.sfx.play("INT_cursor_select"); this.fn(this.arg,this); };
+   if(s == "BACK"){ ccBackB = b; }
    return b;
 }
 function ccEmblem(team, x, y, sc, medal)
@@ -400,6 +406,13 @@ function ccKeysNew(H)
    m._xscale = 100 / @S@;
    m._yscale = 100 / @S@;
    m._x = -@HX@ / @S@;
+   if(ccPC)
+   {
+      // the original's own button, P and the right mouse button do for the desktop
+      H.ccKs = m;
+      if(TESTMODE){ ccDbBar(H,m,t); }
+      return undefined;
+   }
    var a = m.attachMovie("cc_pause_" + t,"pause",1);
    a._x = 788;
    a._y = 7;
@@ -442,6 +455,17 @@ function ccFighters(L)
 }
 function ccKeysRun(H, L, am)
 {
+   if(!ccPC){ ccKeysTouch(H,L,am); }
+   if(TESTMODE){ ccDbText(H,L); }
+   var w = L.ccStop ? 1 : 0;
+   if(TESTMODE && w != H.ccKw)
+   {
+      H.ccKw = w;
+      H.ccKs.db_lit._visible = w == 1;
+   }
+}
+function ccKeysTouch(H, L, am)
+{
    var hand = L.construction.buildingSite ? 1 : 0;
    var C = L.control;
    if(!(L.count % 10)){ C.ccArmed = !L.training && ccFighters(L); }
@@ -453,13 +477,6 @@ function ccKeysRun(H, L, am)
       H.ccKs.scrap._visible = s == 2 || s == 3;
       H.ccKs.scraplit._visible = s == 3;
       H.ccKs.army._visible = s == 4;
-   }
-   if(TESTMODE){ ccDbText(H,L); }
-   var w = L.ccStop ? 1 : 0;
-   if(TESTMODE && w != H.ccKw)
-   {
-      H.ccKw = w;
-      H.ccKs.db_lit._visible = w == 1;
    }
    var l = am == "sell" ? 65 : am == "repair" ? 107.5 : 0;
    if(l != H.ccKl)
@@ -502,6 +519,8 @@ function ccToggle(k, b)
    }
    else if(k == "diff"){ CC.diff = (CC.diff + 1) % 4; }
    else if(k == "speed"){ CC.speed = (CC.speed + 1) % 3; }
+   else if(k == "full"){ ccFull(); return undefined; }
+   else if(k == "classic"){ CC.classic = !CC.classic; CC.tip = 0; }
    else { CC[k] = !CC[k]; }
    if(k == "rally" && !CC.rally && panel.game.level.ccQ){ ccOrder(panel.game.level,panel.game.team,"rally",{n:"*"}); }
    ccSave();
@@ -515,6 +534,8 @@ function ccLabel(k)
    if(k == "queue"){ return "BUILD QUEUE: " + ccOnOff(CC.queue); }
    if(k == "snd"){ return "NEW SOUNDS: " + ccOnOff(CC.snd); }
    if(k == "rally"){ return "RALLY POINTS: " + ccOnOff(CC.rally); }
+   if(k == "full"){ return "FULL SCREEN: " + ccOnOff(ccFullOn); }
+   if(k == "classic"){ return "MOUSE: " + (CC.classic ? "CLASSIC" : "MODERN"); }
    var names = {cheatCashup:"FAT WALLET",cheatBuildspeed:"QUICK BUILD",cheatFirepower:"RAPID FIRE",cheatShields:"TRIPLE ARMOR",cheatShroud:"CLEAR SKIES"};
    return names[k] + ": " + ccOnOff(panel[k]);
 }
@@ -525,14 +546,21 @@ function ccOptions()
    ccText("c14",98,30,"GAME");
    ccText("c14",356,30,"CHEATS");
    var a = ["diff","speed","queue","rally","hd"];
+   var h = 45;
+   if(ccPC)
+   {
+      a.push("full");
+      h = 37;
+   }
    var i = 0;
-   while(i < a.length){ ccButton(202,52 + i * 45,ccLabel(a[i]),ccToggle,a[i]); i++; }
+   while(i < a.length){ ccButton(202,52 + i * h,ccLabel(a[i]),ccToggle,a[i]); i++; }
    a = ["cheatCashup","cheatBuildspeed","cheatFirepower","cheatShields","cheatShroud"];
    i = 0;
-   while(i < a.length){ ccButton(460,52 + i * 45,ccLabel(a[i]),ccToggle,a[i]); i++; }
+   while(i < a.length){ ccButton(460,52 + i * h,ccLabel(a[i]),ccToggle,a[i]); i++; }
    ccSlider(212,304,"MUSIC","mus");
    ccSlider(470,304,"SOUND EFFECTS","sfx");
-   ccButton(328,347,"BACK",ccBack);
+   if(ccPC){ ccButton(238,347,"CONTROLS",ccControls); }
+   ccButton(ccPC ? 434 : 328,347,"BACK",ccBack);
 }
 function ccPause()
 {
@@ -544,7 +572,8 @@ function ccPause()
    ccLayer("pause","cc_dim");
    ccL.bg._alpha = 0;
    ccL.bg._height = 1;
-   var a = ["speed","hd","queue","snd","rally","zoom"];
+   if(ccPC){ g.level.control.cursorMC._visible = false; }
+   var a = ["speed","hd","queue","snd","rally",ccPC ? "classic" : "zoom"];
    var i = 0;
    while(i < a.length){ ccButton(i % 2 ? 460 : 202,108 + Math.floor(i / 2) * 50,ccLabel(a[i]),ccToggle,a[i]); i++; }
    ccSlider(212,292,"MUSIC","mus",true);

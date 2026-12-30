@@ -6,7 +6,7 @@ def run(S,D,cc,T=PHONE):
     """the patched scripts of one of the two games (target.py) go from S to D"""
     os.makedirs(D,exist_ok=True);here=os.path.dirname(cc)
     def load(n): return re.sub(r'^var §.*\n','',open(f'{S}/DoAction{n}.as').read(),flags=re.M)
-    F={n:load(n) for n in ['','_3','_4','_5','_9','_10','_11','_12','_13','_14','_15','_16','_17','_18','_19','_22','_23','_24','_25','_26','_27','_28']}
+    F={n:load(n) for n in ['']+['_2']*T.PC+['_3','_4','_5','_9','_10','_11','_12','_13','_14','_15','_16','_17','_18','_19','_22','_23','_24','_25','_26','_27','_28']}
     def r(n,a,b,c=1):
         k=F[n].count(a);assert k==c or c==0 and k,(n,a[:70],k);F[n]=F[n].replace(a,b)
     def cut(n,a,z,b):
@@ -376,7 +376,10 @@ def run(S,D,cc,T=PHONE):
     fast(F,r,cut,here,T)
     debug(F,r,cut)
     soft(F,r,T)
-    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','tech.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
+    own={n:open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','tech.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','debug.as')+('pc/hands.as',)*T.PC}
+    # phone and desktop play the same match: nothing in the rules may ask which of the two it is
+    for n,t in list(own.items())[1:11]+[(n,F[n]) for n in ('_5','_6','_7','_12','_13','_14','_15','_16','_17','_18','_19','_22')]: assert 'ccPC' not in t,f'{n} asks for ccPC'
+    F['_28']=''.join(own.values())+open(cc).read()+F['_28']
     for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(s if n=='_26' else T.tok(s))   # 26 holds the maps, and those letters mean something else
 def fingers(r,cut,here):
     """the phone's control: control.as"""
@@ -420,6 +423,11 @@ def mouse(r,cut,here):
     # over the black bars beside the game the pointer stays at its edge
     r('_23','      this.cursorMC._x = _xmouse;\n      this.cursorMC._y = _ymouse;\n','      this.cursorMC._x = limit(_root._xmouse,0,SCREENX - 6);\n      this.cursorMC._y = limit(_root._ymouse,0,SCREENY - 6);\n')
     cut('_23','   this.handle = function()','   this.doCursor = function()',open(here+'/pc/control.as').read())
+    # 28 each press and release is kept with its place until the control's turn: a quick click is over before that
+    r('_28','   MOUSEDOWN = true;\n','   MOUSEDOWN = true;\n   ccEvent("down");\n')
+    r('_28','   MOUSEDOWN = false;\n};','   MOUSEDOWN = false;\n   ccEvent("up");\n};')
+    # 2 some hints depend on which mouse buttons are used for what
+    r('_2','   var _loc2_ = this.dialogueStore[id];\n','   var _loc2_ = this.dialogueStore[id];\n   if(CC.classic && this.dialogueStore[id + "_c"].length)\n   {\n      _loc2_ = this.dialogueStore[id + "_c"];\n   }\n')
 def sound(F,r,T):
     """Music and effects each on a clip of their own, so that each has its own volume."""
     r('_25','   this.sound = new Sound(this.MC);\n','   this.sound = new Sound(this.MC);\n   this.MCm = this.parent.MC.attachMovie("soundFX","soundMusic",5);\n   this.soundM = new Sound(this.MCm);\n   this.ccOff = false;\n   this.ccVol = function()\n   {\n      this.sound.setVolume(this.ccOff ? 0 : ccVolume("sfx"));\n      this.soundM.setVolume(this.ccOff ? 0 : ccVolume("mus"));\n   };\n   this.ccVol();\n')
