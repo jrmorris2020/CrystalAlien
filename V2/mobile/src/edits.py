@@ -376,7 +376,7 @@ def run(S,D,cc,T=PHONE):
     fast(F,r,cut,here,T)
     debug(F,r,cut)
     soft(F,r,T)
-    own={n:open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','tech.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','debug.as')+('pc/hands.as',)*T.PC}
+    own={n:open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','tech.as','soft.as','trap.as','bases.as','brain.as','missions.as','skirmish.as','debug.as','online.as')+('pc/hands.as',)*T.PC}
     # phone and desktop play the same match: nothing in the rules may ask which of the two it is
     for n,t in list(own.items())[1:11]+[(n,F[n]) for n in ('_5','_6','_7','_12','_13','_14','_15','_16','_17','_18','_19','_22')]: assert 'ccPC' not in t,f'{n} asks for ccPC'
     F['_28']=''.join(own.values())+open(cc).read()+F['_28']
