@@ -243,7 +243,9 @@ const snd=[];P.snd=snd;let AC=null;const playing=new Set();
 P.audio=()=>{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;AC=new A();P.AC=AC}return AC};
 function buffer(s){if(s.b||s.wait)return;s.wait=true;const done=b=>{s.b=b;s.wait=false;const w=s.w||[];s.w=null;for(const f of w)f()};try{const r=AC.decodeAudioData(s.d.slice(0),done,e=>{s.wait=false;fail('sound',e)});if(r&&r.catch)r.catch(()=>{})}catch(e){fail('sound',e)}}
 const loud=c=>{let v=1;for(;c;c=c.$p)if(c.$vol!==undefined)v*=c.$vol/100;return Math.max(0,v)};
-function startSound(t,clip){const s=snd[t.id];if(!s||!AC)return;if(t.stop){for(const p of [...playing])if(p.id===t.id)quiet(p);return}if(t.once)for(const p of playing)if(p.id===t.id)return;const p={id:t.id,clip,dead:false};playing.add(p);
+function startSound(t,clip){const s=snd[t.id];if(!s||!AC)return;if(t.stop){for(const p of [...playing])if(p.id===t.id)quiet(p);return}
+ // an online match goes on out of sight (roll.js); what is short would all be heard at once afterwards
+ if(P.paused&&s.n/s.rate<6)return;if(t.once)for(const p of playing)if(p.id===t.id)return;const p={id:t.id,clip,dead:false};playing.add(p);
  const go=()=>{if(p.dead)return;const b=s.b,g=p.g=AC.createGain(),q=p.q=AC.createBufferSource(),now=AC.currentTime;q.buffer=b;
   // the sample counts come from the game file; what an MP3 decoder adds in front is left out
   const skip=Math.max(0,s.seek)/s.rate,len=Math.min(b.duration-skip,s.n/s.rate),n=t.loops||1,from=skip+(t.from||0)/44100,to=t.to?skip+t.to/44100:skip+len;g.gain.value=loud(clip);let out=g;

@@ -600,13 +600,18 @@ function ccMirYard(C)
    var b = Y.b.length ? C.shortcuts[Y.b] : false;
    var u = Y.u.length ? C.shortcuts[Y.u] : false;
    var g = C.ccGo;
-   // what the building in hand needs has fallen
+   // what the building in hand needs has fallen. A turn that is played again may say so for a moment
    if(C.buildingSite && (Y.b != C.buildingSite.type || !Y.bDone))
    {
-      C.buildingSite.destroy(true);
-      delete C.buildingSite;
-      L.parent.sfx.play("INT_invalid");
+      C.ccLost++;
+      if(C.ccLost > 8)
+      {
+         C.buildingSite.destroy(true);
+         delete C.buildingSite;
+         L.parent.sfx.play("INT_invalid");
+      }
    }
+   else { C.ccLost = 0; }
    if(g && (L.ccN > g.t + 14 || (g.u ? Y.u != g.n || !Y.uDone : Y.b != g.n || !Y.bDone))){ g = C.ccGo = false; }
    if(C.buildingSite || g && !g.u){ b = false; }
    if(g.u){ u = false; }
