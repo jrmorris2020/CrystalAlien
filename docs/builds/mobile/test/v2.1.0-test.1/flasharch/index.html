@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>FlashArch download · Skirmish test v2.1.0-test.1</title>
+<link rel="icon" href="../icon-180.png">
+<link rel="stylesheet" href="../../../builds.css">
+</head>
+<body><main>
+<header><p class="eyebrow">CrystAlien Conflict · Mobile</p><h1>FlashArch download</h1></header>
+<section class="feature">
+  <p class="eyebrow">Test · v2.1.0-test.1</p>
+  <h2>Skirmish playtest</h2>
+  <p id="status" role="status">Preparing the 16.5 MB game file…</p>
+  <div class="actions">
+    <a id="save" class="action primary" hidden download="CrystAlien-v2.1.0-test.1.swf">Download .swf</a>
+    <a id="retry" class="action primary" href="./" hidden>Try again</a>
+    <a class="action" href="../">Play in browser</a>
+  </div>
+  <noscript><p>Enable JavaScript to prepare the FlashArch download.</p></noscript>
+</section>
+<footer><a href="../../../">All mobile builds</a></footer>
+</main>
+<script>
+(async () => {
+  const status = document.querySelector('#status');
+  const save = document.querySelector('#save');
+  const expected = '7bd316cc993db84cdd07b3ac641eaeebb07d6f85d16388f8d6af69ef6e739e41';
+  try {
+    const parts = await Promise.all(['part-0','part-1'].map(async name => {
+      const res = await fetch(name);
+      if (!res.ok) throw new Error('Download failed');
+      return res.arrayBuffer();
+    }));
+    const file = new Blob(parts, {type: 'application/octet-stream'});
+    status.textContent = 'Checking the file…';
+    const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+    const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+    if (hex !== expected) throw new Error('File mismatch');
+    save.href = URL.createObjectURL(file);
+    save.hidden = false;
+    status.textContent = 'Your file is ready. Save it to Files, then open it in FlashArch.';
+  } catch (error) {
+    status.textContent = 'Could not verify the file. Check your connection and try again.';
+    document.querySelector('#retry').hidden = false;
+  }
+})();
+</script>
+</body></html>
