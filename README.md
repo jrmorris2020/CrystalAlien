@@ -1,11 +1,14 @@
 # CrystAlien Conflict
 
+[Mobile builds](https://jrmorris2020.github.io/CrystalAlien/builds/mobile/) · [Skirmish playtest v2.1.0-test.1](https://jrmorris2020.github.io/CrystalAlien/builds/mobile/test/v2.1.0-test.1/)
+
 - **Play on PC:** https://jrmorris2020.github.io/CrystalAlien/pc/
 - **Play on iPhone in Safari:** https://jrmorris2020.github.io/CrystalAlien/mobile/play/
 - **Get for iPhone (FlashArch):** https://jrmorris2020.github.io/CrystalAlien/mobile/ (the earlier version stays at [/mobile/v1/](https://jrmorris2020.github.io/CrystalAlien/mobile/v1/))
 
 | Folder | What it is |
 |---|---|
+| [`builds/mobile/`](builds/mobile/) | Versioned mobile tests, the current release and an archive of previous releases |
 | `V1/pc/` | PC version, live now: web page, game and its own source in `V1/pc/src` |
 | `V1/mobile/` | The first iPhone version: `CrystAlien.swf` for FlashArch and its own source in `V1/mobile/src` |
 | `V2/mobile/` | iPhone version, live now, for Safari and for FlashArch: skirmish with new units for both sides, see its README |
