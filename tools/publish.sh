@@ -11,7 +11,7 @@ export GIT_INDEX_FILE="$(git rev-parse --absolute-git-dir)/publish-index"
 rm -f "$GIT_INDEX_FILE"
 # put <folder on main> <folder on the website>: everything in it but sources and notes
 put(){ git ls-tree -r HEAD -- "$1" | grep -v "	$1/\(src/\|README\.md\)" | sed "s|	$1|	docs$2|" | git update-index --index-info; }
-git ls-tree -r HEAD -- .nojekyll index.html sw.js site | sed 's/	/	docs\//' | git update-index --index-info
+git ls-tree -r HEAD -- .nojekyll index.html sw.js site testv2.1 | sed 's/	/	docs\//' | git update-index --index-info
 put V1/pc /pc
 put V1/mobile /mobile/v1
 # one folder deeper than on main, so its page looks for the art one step further up

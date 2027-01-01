@@ -1,6 +1,6 @@
 # CrystAlien Conflict
 
-[Mobile builds](https://jrmorris2020.github.io/CrystalAlien/builds/mobile/) · [Skirmish playtest v2.1.0-test.1](https://jrmorris2020.github.io/CrystalAlien/builds/mobile/test/v2.1.0-test.1/)
+[Mobile builds](https://jrmorris2020.github.io/CrystalAlien/builds/mobile/) · [Skirmish playtest v2.1.0-test.1](https://jrmorris2020.github.io/CrystalAlien/testv2.1/)
 
 - **Play on PC:** https://jrmorris2020.github.io/CrystalAlien/pc/
 - **Play on iPhone in Safari:** https://jrmorris2020.github.io/CrystalAlien/mobile/play/
