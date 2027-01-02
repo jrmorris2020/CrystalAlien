@@ -103,11 +103,17 @@ function ccExec(L, o)
          us[i].target = false;
          i++;
       }
+      if(ccSkOn){ ccBoxes(L,us,Math.ceil(o.x / 96),Math.ceil(o.y / 96)); }
       i = 0;
       while(i < us.length)
       {
          if(me){ us[i].ordered = true; }
-         us[i].nav.voyage(o.x,o.y,me);
+         var b = us[i].ccBox;
+         if(b){ us[i].nav.voyage((b.x - 0.5) * 96,(b.y - 0.5) * 96,me); }
+         else { us[i].nav.voyage(o.x,o.y,me); }
+         // somebody is on that crystal already, or it has not grown: another one of the box
+         if(b && (L.arena.tiles[b.x][b.y] || !(L.arena.baits[b.x][b.y] > ccRipe))){ ccGraze(us[i].nav); }
+         if(me || ccSkOn){ ccLeave(us[i]); }
          i++;
       }
       i = 0;
@@ -140,6 +146,7 @@ function ccExec(L, o)
          ccWake(us[i],me);
          us[i].target = false;
          us[i].nav.returnHome();
+         if(me || ccSkOn){ ccLeave(us[i]); }
          i++;
       }
    }
@@ -164,6 +171,10 @@ function ccExec(L, o)
    {
       if(g && g.team == o.s && g.isBuilding){ g.repairing = true; }
    }
+   else if(o.k == "main")
+   {
+      if(g && g.team == o.s && g.stats.isHQ && L.ccMain){ L.ccMain[o.s] = g.ccId; }
+   }
    else if(o.k == "rally")
    {
       if(o.n == "*"){ L.ccRally[o.s] = new Object(); }
@@ -181,16 +192,36 @@ function ccExec(L, o)
    {
       if(me)
       {
-         ccXKnown(o.n);
          L.construction.ccDoBuild(L.construction.shortcuts[o.n],o.q);
       }
       else { ccYardStart(L,L.ccB[o.s].yard,o.n); }
+   }
+   else if(o.k == "make"){ ccDbMake(L,o); }
+   else if(o.k == "swap"){ ccDbSwap(L); }
+   else if(o.k == "scrap")
+   {
+      // a finished building nobody wants: the whole price comes back
+      if(me)
+      {
+         L.cash += L.construction.shortcuts[o.n].cost;
+         L.parent.sfx.play("INT_collect");
+      }
+      else { ccYardStop(L,o.s,L.ccB[o.s].yard,o.n); }
    }
    else if(o.k == "unbuild")
    {
       if(me){ L.construction.ccDoUnbuild(L.construction.shortcuts[o.n]); }
       else { ccYardStop(L,o.s,L.ccB[o.s].yard,o.n); }
    }
+}
+// a miner that is told to go drops its work and goes. The original let it finish its bite and then think for up to a second; sent
+// to other crystals, it looked round for the nearest ones after that bite and forgot where it had been told to go
+function ccLeave(u)
+{
+   var n = u.nav;
+   if(!u.stats.miner || !n.npath){ return undefined; }
+   if(n.currentX == n.nextX && n.currentY == n.nextY){ n.progress = 0; }
+   n.ccGo = true;
 }
 function ccExecPlace(L, o, me)
 {
@@ -215,7 +246,9 @@ function ccExecPlace(L, o, me)
       y.bDone = false;
    }
    if(o.s == L.parent.team){ L.outcomeFutures++; }
-   L.buildings.push(new Building(L,o.n,o.x,o.y,o.s));
+   var b = new Building(L,o.n,o.x,o.y,o.s);
+   L.buildings.push(b);
+   if(ccBig){ ccAside(L,b); }
 }
 function ccExecStrike(L, o, me)
 {
@@ -262,7 +295,7 @@ function ccRoom(L, type, side)
       if(L.units[i].active && L.units[i].type == type && L.units[i].team == side){ n++; }
       i++;
    }
-   return n < st.max;
+   return n < ccXMost(L,side,type);
 }
 function ccHas(L, side, b){ return L.findBuilding(b + "_" + side,side) != false; }
 function ccMay(L, side, type)
@@ -270,7 +303,7 @@ function ccMay(L, side, type)
    var k = type.substr(0,2);
    if(!ccHas(L,side,"BA")){ return false; }
    if(k == "BB" || k == "UD"){ return true; }
-   if(ccSkOn && ccXNeed[k]){ return ccXMay(L,side,type); }
+   if(ccSkOn && ccXNeeds(k)){ return ccXMay(L,side,type); }
    if(k == "BC"){ return ccHas(L,side,"BB"); }
    if(k == "BE"){ return ccHas(L,side,"BC"); }
    if(k == "UE"){ return ccHas(L,side,"BE"); }
@@ -287,7 +320,8 @@ function ccMay(L, side, type)
 }
 // footprint of a building relative to the tile it is placed on: x offset, y offset, width, height
 ccFoot = {BA:[0,-2,2,4],BB:[0,0,1,2],BC:[0,0,2,2],BD:[0,0,1,2],BE:[0,-1,2,3],BF:[0,-1,2,3],BG:[0,0,1,2],BH:[0,0,1,2],BI:[-1,-1,4,3],BK:[0,-2,2,4],BL:[0,-1,2,3]};
-function ccCanPlace(L, side, type, x, y)
+// past: troops in the way do not count, they will be gone in a moment (the colours on the map, site.as)
+function ccCanPlace(L, side, type, x, y, past)
 {
    var f = ccFoot[type.substr(0,2)];
    var a = L.arena;
@@ -311,7 +345,8 @@ function ccCanPlace(L, side, type, x, y)
          {
             if(!a.baits[i][j] || typeof v == "object" || a.tiles[i][j]){ return false; }
          }
-         else if(v){ return false; }
+         // troops: on the big map our own step aside
+         else if(v && !(v.isUnit && !v.stats.pickup && (past || ccBig && v.team == side))){ return false; }
          j++;
       }
       i++;
@@ -329,17 +364,19 @@ function ccBeyond(L, side, type, x, y)
 {
    if(!L.ccD){ return false; }
    var f = ccFoot[type.substr(0,2)];
-   var A = L.ccD[side].d;
-   var B = L.ccD[side == "good" ? "evil" : "good"].d;
+   var D = ccBig ? L.ccD0 : L.ccD;
+   var A = D[side].d;
+   var B = D[side == "good" ? "evil" : "good"].d;
    var st = L.construction.shortcuts[type];
-   var n = st.refinery ? ccOursOre : st.weapon ? ccOursGun : ccOurs;
+   var n = st.refinery ? ccOursOre : ccBig ? ccBigOurs : st.weapon ? L.ccGun : ccOurs;
    var i = x + f[0];
    while(i < x + f[0] + f[2])
    {
-      var j = y + f[1];
+      // on the big map the row of its door counts: the docks all point south, and a side would else have to build further back
+      var j = y + (ccBig ? f[1] + f[3] - 1 : f[1]);
       while(j < y + f[1] + f[3])
       {
-         if(A[i][j] && B[i][j] && A[i][j] > B[i][j] * n){ return true; }
+         if(A[i][j] && B[i][j] ? A[i][j] > B[i][j] * n : ccBig){ return true; }
          j++;
       }
       i++;
@@ -350,6 +387,7 @@ function ccBeyond(L, side, type, x, y)
 // quarter of a minute before it unloads there, so closing its road does not bring the headquarters to the crystals
 function ccAway(h, u)
 {
+   if(ccBig && !h.active){ return true; }
    var x = u.tilePos.x - h.stats.dockPos.x;
    var y = u.tilePos.y - h.stats.dockPos.y;
    u.ccTry = x * x + y * y > 20 ? (u.ccTry ? u.ccTry : 0) + 1 : 0;
@@ -373,6 +411,12 @@ function ccFar(L, side, type, x, y)
    var f = ccFoot[type.substr(0,2)];
    var U = cfUsed(L);
    var st = L.construction.shortcuts[type];
+   if(ccBig)
+   {
+      if(st.weapon){ return ccCold(L,side,x,y); }
+      // a landing strip next to troops would walk to the enemy with them
+      if(st.power && !st.isRadar && ccTroops(L,side,x + f[0],y + f[1],f[2],f[3])){ return false; }
+   }
    if(!st.power){ return false; }
    var i = x + f[0] - st.powerMargin;
    var j;
@@ -417,12 +461,24 @@ function ccYardStart(L, y, type)
       y.uDone = false;
    }
 }
+// more than three quarters done is too late to call off, for both sides and the superweapon too: until then it is a change of
+// mind, after that a trick to keep the enemy guessing. A finished building can still be scrapped
+ccLate = 0.75;
+function ccTooLate(p, st){ return p > st.constructionTime * ccLate; }
 // taken back, with the money that has gone into it so far, as in the player's sidebar
 function ccYardStop(L, side, y, type)
 {
-   if(y.b != type){ return undefined; }
    var st = L.construction.shortcuts[type];
-   ccPay(L,side,- Math.floor(y.bp / st.constructionTime * st.cost));
+   if(y.u == type && !y.uDone && !ccTooLate(y.up,st))
+   {
+      ccYardBack(L,side,type,y.up);
+      y.u = "";
+      y.up = 0;
+      return undefined;
+   }
+   if(y.b != type){ return undefined; }
+   if(!y.bDone && ccTooLate(y.bp,st)){ return undefined; }
+   ccYardBack(L,side,type,y.bp);
    y.b = "";
    y.bp = 0;
    y.bDone = false;
@@ -440,11 +496,22 @@ function ccYardStep(L, side, y, type, p)
    ccPay(L,side,c);
    return p + n;
 }
+function ccYardBack(L, side, type, p)
+{
+   var st = L.construction.shortcuts[type];
+   ccPay(L,side,- Math.floor(p / st.constructionTime * st.cost));
+}
+// what an item needs may fall while it is in the works: then it is off and its money comes back, as in the player's sidebar
 function ccYardRun(L, side, y)
 {
    if(y.b.length && !y.bDone)
    {
-      if(!ccMay(L,side,y.b)){ y.b = ""; }
+      if(!ccMay(L,side,y.b))
+      {
+         ccYardBack(L,side,y.b,y.bp);
+         y.b = "";
+         y.bp = 0;
+      }
       else
       {
          y.bp = ccYardStep(L,side,y,y.b,y.bp);
@@ -453,7 +520,12 @@ function ccYardRun(L, side, y)
    }
    if(y.u.length && !y.uDone)
    {
-      if(!ccMay(L,side,y.u)){ y.u = ""; }
+      if(!ccMay(L,side,y.u))
+      {
+         ccYardBack(L,side,y.u,y.up);
+         y.u = "";
+         y.up = 0;
+      }
       else
       {
          y.up = ccYardStep(L,side,y,y.u,y.up);

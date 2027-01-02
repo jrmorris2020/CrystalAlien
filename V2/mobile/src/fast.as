@@ -151,6 +151,19 @@ function CfGround(A)
       this.p.y = (t.y - 1) % 8 * 48 * this.K;
       o.copyPixels(this.src,this.r[t.bait ? 49 + t.ccF : t.id - 1],this.p);
    };
+   // the crystals of a tile are gone for good
+   this.bare = function(t)
+   {
+      var l = this.t[t.ccK];
+      var i = l.length - 1;
+      while(i > -1)
+      {
+         if(l[i] == t){ l.splice(i,1); }
+         i--;
+      }
+      var o = this.b[t.ccK];
+      if(o){ o.fillRect(new flash.geom.Rectangle((t.x - 1) % 6 * 96 * this.K,(t.y - 1) % 8 * 48 * this.K,96 * this.K,48 * this.K),0); }
+   };
    this.stamp = function(o, k, z)
    {
       var q = cfPic(cfFine(z.big ? "cc_scorch2" : "cc_scorch"));
@@ -236,7 +249,15 @@ function CfGround(A)
 function cfRadarPic(R)
 {
    var p = R.MC.createEmptyMovieClip("pic",1);
-   p.attachBitmap(cfMapPic(ccMapOf(R.parent.parent.level)),1,"auto",true);
+   var b = cfMapPic(ccMapOf(R.parent.parent.level));
+   if(ccBig)
+   {
+      // one of its own, since crystals leave it
+      R.ccPic = new flash.display.BitmapData(b.width,b.height,false,0);
+      R.ccPic.copyPixels(b,new flash.geom.Rectangle(0,0,b.width,b.height),new flash.geom.Point(0,0));
+      b = R.ccPic;
+   }
+   p.attachBitmap(b,1,"auto",true);
    p._x = R.marginX;
    p._y = R.marginY;
    p._xscale = R.tileSize / 8 * 100;
@@ -244,6 +265,7 @@ function cfRadarPic(R)
    R.MCblips = R.MC.createEmptyMovieClip("blips",2);
    R.n = 0;
 }
+function cfRadarBare(R, t){ R.ccPic.fillRect(new flash.geom.Rectangle((t.x - 1) * 8,(t.y - 1) * 8,8,8),12868654); }
 function cfRadarRun(R)
 {
    var A = R.parent;

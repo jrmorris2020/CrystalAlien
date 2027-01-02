@@ -1,17 +1,25 @@
 // A building in hand, looking for its place: green tiles where it can stand, red ones where it cannot.
 // The tiles are made once and moved, and nothing is worked out again before the pointer has moved a little.
-function BuildingSite(parent, type)
+// free: put down by the debug mode, for nothing and anywhere, troops too (debug.as)
+function BuildingSite(parent, type, free)
 {
    this.parent = parent;
    this.type = type;
    this.tilePos = {x:0,y:0};
    this.valid = false;
-   this.stats = new BuildingStats(this);
+   this.free = free ? true : false;
+   this.stats = this.free ? parent.shortcuts[type] : new BuildingStats(this);
+   this.foot = this.stats.isUnit ? [0,0,1,1] : ccFoot[type.substr(0,2)];
    this.arena = this.parent.parent.arena;
    this.parent.parent.control.resetSelected();
    this.px = -999;
    this.py = -999;
    this.age = 0;
+   this.turns = 0;
+   this.fits = function(L, side, x, y)
+   {
+      return this.free ? ccDbFits(L,this.type,x,y) : ccCanPlace(L,side,this.type,x,y);
+   };
    this.handle = function()
    {
       var L = this.parent.parent;
@@ -19,6 +27,8 @@ function BuildingSite(parent, type)
       var t = c.tilePos;
       var mx = c.posX;
       var my = c.posY / 2;
+      if(!this.free && !(this.turns % 46)){ ccZone(this); }
+      this.turns++;
       this.age++;
       if(Math.abs(mx - this.px) + Math.abs(my - this.py) < 12 && this.age < 6)
       {
@@ -30,7 +40,7 @@ function BuildingSite(parent, type)
       var x = t.x;
       var y = t.y;
       var side = L.parent.team;
-      this.valid = ccCanPlace(L,side,this.type,x,y);
+      this.valid = this.fits(L,side,x,y);
       if(!this.valid && @SNAP@)
       {
          // a finger is not that exact: the closest place where it fits counts, up to @SNAP@ points of the map away.
@@ -47,7 +57,7 @@ function BuildingSite(parent, type)
                var dy = (t.y + j - 0.5) * ts / 2 - my;
                var d = dx * dx + dy * dy;
                if(t.x + i == this.tilePos.x && t.y + j == this.tilePos.y){ d *= 0.6; }
-               if(d < best && ccCanPlace(L,side,this.type,t.x + i,t.y + j))
+               if(d < best && this.fits(L,side,t.x + i,t.y + j))
                {
                   best = d;
                   x = t.x + i;
@@ -62,10 +72,11 @@ function BuildingSite(parent, type)
       this.tilePos.x = x;
       this.tilePos.y = y;
       this.show();
+      this.MC._visible = !c.ccBin(PX,PY);
    };
    this.show = function()
    {
-      var f = ccFoot[this.type.substr(0,2)];
+      var f = this.foot;
       var ts = this.arena.tileSize;
       var a = this.arena;
       var n = f[2] * f[3];
@@ -90,8 +101,8 @@ function BuildingSite(parent, type)
       var L = this.parent.parent;
       var U = cfUsed(L);
       var bad = new Array();
-      this.foe = !this.valid && ccBeyond(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
-      this.far = this.foe || !this.valid && ccFar(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
+      this.foe = !this.valid && !this.free && ccBeyond(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
+      this.far = this.foe || !this.valid && !this.free && ccFar(L,L.parent.team,this.type,this.tilePos.x,this.tilePos.y);
       // a skirmish driller: any free ground will do as long as enough of it holds crystals
       var dig = ccSkOn && this.stats.refinery;
       var ore = dig ? ccXOre(L,L.parent.team,x0,y0) : 0;
@@ -102,7 +113,7 @@ function BuildingSite(parent, type)
          var x = x0 + i % f[2];
          var y = y0 + Math.floor(i / f[2]);
          var v = U[x][y];
-         bad[i] = x < 1 || y < 1 || x > a.cols || y > a.rows || (this.stats.refinery ? !dig && !a.baits[x][y] || typeof v == "object" || a.tiles[x][y] || seen && !seen[x][y] : v);
+         bad[i] = x < 1 || y < 1 || x > a.cols || y > a.rows || (this.stats.refinery ? !dig && !a.baits[x][y] || typeof v == "object" || a.tiles[x][y] || seen && !seen[x][y] : v && !(ccBig && v.isUnit && v.team == L.parent.team));
          i++;
       }
       if(dig)
@@ -144,21 +155,108 @@ function BuildingSite(parent, type)
       var L = this.parent.parent;
       if(!this.valid)
       {
-         L.parent.sfx.play("INT_invalid");
-         L.parent.hud.showMessage(dialogue(this.foe ? "int_cc_foe" : this.far ? "int_cc_far" : this.dry ? this.road ? "int_cc_road" : "int_cc_dry" : this.stats.refinery && !ccSkOn ? "int_cc_crystals" : "int_cc_room"));
+         L.parent.hud.showMessage(dialogue(this.foe ? "int_cc_foe" : this.far ? ccBig && this.stats.weapon ? "int_cc_cold" : "int_cc_far" : this.dry ? this.road ? "int_cc_road" : "int_cc_dry" : this.stats.refinery && !ccSkOn ? "int_cc_crystals" : "int_cc_room"));
          return undefined;
       }
-      ccOrder(L,L.parent.team,"place",{n:this.type,x:this.tilePos.x,y:this.tilePos.y});
+      if(this.free && ccDbLost(L,this.type,L.parent.team))
+      {
+         L.parent.hud.showMessage(dialogue("int_cc_pad"));
+         return undefined;
+      }
+      ccOrder(L,L.parent.team,this.free ? "make" : "place",{n:this.type,x:this.tilePos.x,y:this.tilePos.y});
       this.destroy(true);
       return true;
+   };
+   // into the bin: all of the money comes back
+   this.scrap = function()
+   {
+      if(!this.free){ ccOrder(this.parent.parent,this.parent.parent.parent.team,"scrap",{n:this.type}); }
+      this.destroy(true);
    };
    this.destroy = function(success)
    {
       this.MC.removeMovieClip();
+      this.arena.ccZoneMC._visible = false;
       if(!success)
       {
-         this.parent.ccReturn(this.type);
+         if(!this.free){ this.parent.ccReturn(this.type); }
          this.parent.parent.parent.sfx.play("INT_invalid");
       }
    };
+}
+// Where the building in hand may go, in blue over the whole map, so nobody has to feel for the border: a small picture with a
+// block for every tile, laid on the ground under the troops. Made when it is picked up and again every two seconds, one for a battle
+function ccZone(S)
+{
+   var L = S.parent.parent;
+   var a = S.arena;
+   var f = S.foot;
+   var side = L.parent.team;
+   var b = a.ccZoneB;
+   if(!b)
+   {
+      b = new flash.display.BitmapData(a.cols * 16,a.rows * 8,true,0);
+      a.ccZoneB = b;
+      a.ccZoneMC = a.MC.createEmptyMovieClip("sitezone",-1);
+      a.ccZoneMC.attachBitmap(b,1,"never",false);
+      a.ccZoneMC._xscale = a.ccZoneMC._yscale = a.tileSize / 16 * 100;
+   }
+   // every tile that such a building would cover somewhere
+   var on = new Array();
+   var x = 0;
+   var y;
+   var i;
+   var j;
+   while(x <= a.cols + 1)
+   {
+      on[x] = new Array();
+      x++;
+   }
+   x = 1;
+   while(x <= a.cols)
+   {
+      y = 1;
+      while(y <= a.rows)
+      {
+         if(ccCanPlace(L,side,S.type,x,y,true))
+         {
+            i = x + f[0];
+            while(i < x + f[0] + f[2])
+            {
+               j = y + f[1];
+               while(j < y + f[1] + f[3])
+               {
+                  on[i][j] = true;
+                  j++;
+               }
+               i++;
+            }
+         }
+         y++;
+      }
+      x++;
+   }
+   // squares with the ground showing between them, and a bright line where the ground ends
+   b.fillRect(b.rectangle,0);
+   x = 1;
+   while(x <= a.cols)
+   {
+      y = 1;
+      while(y <= a.rows)
+      {
+         if(on[x][y])
+         {
+            i = (x - 1) * 16;
+            j = (y - 1) * 8;
+            b.fillRect(new flash.geom.Rectangle(i,j,15,7),0x8A0F7BFF);
+            if(!on[x - 1][y]){ b.fillRect(new flash.geom.Rectangle(i,j,1,8),0xE6A8E4FF); }
+            if(!on[x + 1][y]){ b.fillRect(new flash.geom.Rectangle(i + 15,j,1,8),0xE6A8E4FF); }
+            if(!on[x][y - 1]){ b.fillRect(new flash.geom.Rectangle(i,j,16,1),0xE6A8E4FF); }
+            if(!on[x][y + 1]){ b.fillRect(new flash.geom.Rectangle(i,j + 7,16,1),0xE6A8E4FF); }
+         }
+         y++;
+      }
+      x++;
+   }
+   a.ccZoneMC._visible = true;
 }

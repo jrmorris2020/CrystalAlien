@@ -328,8 +328,23 @@ for nm,o,q_ in finesheets(HZ,HB): t_,d_=art.jpeg(o,q_);N.append((t_,struct.pack(
 t_=35 if HB[966][4] else 21;N.append((t_,struct.pack('<H',nid)+HZ.read('966.jpg')));EX2.append((nid,'cc_scorch2_hd'));nid+=1
 assert nid<60000
 at=max(i for i,(t,q) in enumerate(L) if idof(t,q))+1
+def stamp(L):
+    """Every clip on a timeline carries the frame it was put there; the original leaves that out for the first frame. The players
+    here and in FlashArch go by it when they jump back: without it they keep a later clip in the place of an earlier one. The
+    wipe over a build icon broke after its first run, troops went on leaning after a turn, the side panel kept its colour"""
+    clips={idof(t,q) for t,q in L if t==39}
+    for n,(t,q) in enumerate(L):
+        if t!=39: continue
+        o=q[:4];fr=0
+        for tt,p in art.inner(q):
+            fr+=tt==1
+            if tt in(26,70) and p[0]&2 and not p[0]&17:
+                p_=art.parts(tt,p)
+                if p_['c'] in clips: p_['r']=struct.pack('<H',fr);o+=art.join(p_);continue
+            o+=art.raw(tt,p)
+        L[n]=(39,o)
 L[at:at]=N+[(56,struct.pack('<H',len(EX2))+b''.join(struct.pack('<H',i)+nm.encode()+b'\0' for i,nm in EX2))]
-print('finer set:',len(N),'definitions,',round(sum(len(q) for _,q in N)/1e6,1),'MB');body=b''.join(tag(t,q) for t,q in L)
+print('finer set:',len(N),'definitions,',round(sum(len(q) for _,q in N)/1e6,1),'MB');stamp(L);body=b''.join(tag(t,q) for t,q in L)
 b=hdr+body
 open(OUT,'wb').write(b'CWS'+bytes([8])+struct.pack('<I',len(b)+8)+zlib.compress(b,9))
 miss=[k for k,v in R.items() if v and k not in seen]

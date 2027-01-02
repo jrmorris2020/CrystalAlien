@@ -110,6 +110,54 @@ def buttons(side):
     s,c=surf(41,27)
     for i in range(6): cut(c,2.6+i*.55,2.6+i*.55,35.8-i*1.1,21.8-i*1.1,3.6-i*.2);c.set_source_rgba(1,1,.6,.55-.085*i);c.set_line_width(1.3);c.stroke()
     cut(c,1.3,1.3,38.4,24.4,4.1);c.set_source_rgba(1,1,.45,1);c.set_line_width(2.6);c.stroke();save('hud_lit',s)
+def turned(c,x,y,a,k,pts):
+    """a closed outline, turned by a degrees and drawn k times as large round x,y"""
+    c.save();c.translate(x,y);c.rotate(math.radians(a));c.scale(k,k);c.move_to(*pts[0]);[c.line_to(*q) for q in pts[1:]];c.close_path();c.restore()
+def arrow(x,y,s,a=0):
+    return lambda c: turned(c,x,y,a,s,[(12,0),(1,-10),(1,-4.2),(-11,-4.2),(-11,4.2),(1,4.2),(1,10)])
+def wand(x,y):
+    def star(c,x,y,r):
+        c.new_sub_path();[c.line_to(x+math.cos(math.radians(i*45-90))*(r if i%2==0 else r*.36),y+math.sin(math.radians(i*45-90))*(r if i%2==0 else r*.36)) for i in range(8)];c.close_path()
+    def p(c):
+        turned(c,x,y,-45,1,[(-16,-2.3),(6,-2.3),(6,2.3),(-16,2.3)]);star(c,x+8.2,y-8.2,8.4);star(c,x-6.5,y-8.5,4.6);star(c,x+9,y+6.5,4.2)
+    return p
+def swap(x,y):
+    """two arrows that chase each other round a ring"""
+    def p(c):
+        for a in(0,180):
+            c.save();c.translate(x,y);c.rotate(math.radians(a));t0,t1=math.radians(196),math.radians(318)
+            c.new_sub_path();c.arc(0,0,13.2,t0,t1);h=lambda r,t:(math.cos(t)*r,math.sin(t)*r)
+            c.line_to(*h(17.6,t1));c.line_to(*h(10.6,t1+.78));c.line_to(*h(4.6,t1));c.line_to(*h(8.6,t1));c.arc_negative(0,0,8.6,t1,t0);c.close_path();c.restore()
+    return p
+def bin_(x,y):
+    def p(c):
+        c.new_sub_path();c.move_to(x-9.4,y-6.2);c.line_to(x+9.4,y-6.2);c.line_to(x+7.6,y+13);c.line_to(x-7.6,y+13);c.close_path()
+        c.new_sub_path();c.move_to(x-12,y-11.6);c.line_to(x-4.2,y-11.6);c.line_to(x-3,y-14.6);c.line_to(x+3,y-14.6);c.line_to(x+4.2,y-11.6);c.line_to(x+12,y-11.6);c.line_to(x+12,y-8);c.line_to(x-12,y-8);c.close_path()
+    return p
+def slots(c,x,y):
+    for d in(-4.2,0,4.2): c.move_to(x+d,y-2.6);c.line_to(x+d*.86,y+9.4)
+    c.set_source_rgb(0,0,0);c.set_line_width(1.7);c.set_line_cap(C.LINE_CAP_ROUND);c.stroke()
+def trooper(x,y,k):
+    """head and shoulders"""
+    def p(c):
+        c.save();c.translate(x,y);c.scale(k,k);c.new_sub_path();c.arc(0,-6.4,4.7,0,2*math.pi);c.close_path()
+        c.new_sub_path();c.move_to(-8.2,9);c.line_to(-8.2,4.4);c.curve_to(-8.2,.8,-5.8,-.2,-3.6,-.2);c.line_to(3.6,-.2);c.curve_to(5.8,-.2,8.2,.8,8.2,4.4);c.line_to(8.2,9);c.close_path();c.restore()
+    return p
+def army(side):
+    """the key that selects the army: three of them, the front one over the others"""
+    s,c=surf(66,60);cut(c,8,4,51,46,6);c.set_source_rgba(0,0,0,.35);c.fill();key(c,7,2,51,46,6,SIDE[side])
+    for x in(22.2,42.8): sign(c,trooper(x,23.4,.92),1.2)
+    sign(c,trooper(32.5,26.4,1.16),1.2);word(c,'ARMY',32.5,56.5,10.4);save('hud_army_'+side,s)
+def lit(name,w,h,k):
+    """what lies over a key while it is in use"""
+    s,c=surf(w,h)
+    for i in range(7): cut(c,3+i*.6,3+i*.6,w-6-i*1.2,h-6-i*1.2,k-1.2-i*.2);c.set_source_rgba(1,1,.6,.55-.075*i);c.set_line_width(1.4);c.stroke()
+    cut(c,1.4,1.4,w-2.8,h-2.8,k);c.set_source_rgba(1,1,.45,1);c.set_line_width(2.8);c.stroke();save(name,s)
+def more(side):
+    """the four keys of the debug mode, and the bin for a building nobody wants"""
+    for n,p in(('prev',arrow(27.5,25,1.05,180)),('wand',wand(27,25.6)),('swap',swap(27.5,25)),('next',arrow(27.5,25,1.05))):
+        s,c=surf(56,52);cut(c,3,4,51,46,6);c.set_source_rgba(0,0,0,.35);c.fill();key(c,2,2,51,46,6,SIDE[side]);sign(c,p,1.2);save(f'hud_{n}_{side}',s)
+    s,c=surf(66,60);cut(c,8,4,51,46,6);c.set_source_rgba(0,0,0,.35);c.fill();key(c,7,2,51,46,6,SIDE[side]);sign(c,bin_(32.5,25.6),1.2);slots(c,32.5,25.6);word(c,'REFUND',32.5,56.5,10.4);save('hud_bin_'+side,s)
 def slider():
     """a groove 180 wide, its orange filling as one column, and the knob"""
     s,c=surf(184,18);g=C.LinearGradient(0,2,0,16)
@@ -120,10 +168,14 @@ def slider():
     c.rectangle(0,0,4,6);c.set_source(g);c.fill();save('hud_fill',s)
     s,c=surf(26,30);cut(c,3,3,22,26,5);c.set_source_rgba(0,0,0,.35);c.fill();key(c,1.5,1,22,26,5);save('hud_knob',s)
 if __name__=='__main__':
-    for k in SIDE: panel(k);buttons(k)
-    slider();o=Image.new('RGB',(1180,470),(176,96,56));y=6
+    if '--more' not in sys.argv:
+        for k in SIDE: panel(k);buttons(k)
+        slider()
+    for k in SIDE: more(k);army(k)
+    lit('hud_key',51,46,6)
+    o=Image.new('RGB',(2060,470),(176,96,56));y=6
     for k in SIDE:
         x=6
-        for n,z in(('hud_top_'+k+'@2',2.5),('hud_pause_'+k,4),('hud_clear_'+k,4)): i=Image.open(f'{OUT}/{n}.png').convert('RGBA');i=i.resize((int(i.width*z),int(i.height*z)),0);o.paste(i,(x,y),i);x+=i.width+10
+        for n,z in(('hud_top_'+k+'@2',2.5),('hud_pause_'+k,4),('hud_clear_'+k,4),('hud_prev_'+k,3),('hud_wand_'+k,3),('hud_swap_'+k,3),('hud_next_'+k,3),('hud_bin_'+k,3)): i=Image.open(f'{OUT}/{n}.png').convert('RGBA');i=i.resize((int(i.width*z),int(i.height*z)),0);o.paste(i,(x,y),i);x+=i.width+10
         y+=235
     o.save('/tmp/hudart.png')

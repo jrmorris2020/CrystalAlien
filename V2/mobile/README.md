@@ -16,22 +16,61 @@ It starts from V1's phone version and shares no code with V1 or with the PC vers
 | MT-201 Driller | Crystal Leech (new) | $3,000 | 3,000 | 2 | Headquarters, Vehicle Factory and Radar Station | Steady money. Has to be defended where it stands |
 | Switch Fighter | Alien Infiltrator | $1,200 | 400 | 2 | Radar Station and Technology Centre | Flying over walls of vehicles. Lasers cannot reach it, rockets can |
 
+**Aircraft** are there for raids: over the ridges, one hard strike at something that cannot shoot back, and away. All of them in a skirmish:
+
+| Astronauts | Aliens | Price | Health | Speed | Limit | What has to stand first |
+|---|---|---|---|---|---|---|
+| Recon Dropship | Hyper Carrier | $800 (was $1,000) | 400 (was 300) | 8 (was 6) | 2 | Radar Station (was also Vehicle Factory and Technology Centre) |
+| Astro Fighter | Strike Fighter | $1,000 (was $1,200) | 300 (was 150) | 10 | 2, with a Technology Centre 4 (was 4) | Radar Station |
+| JetPack Explorer | Viper Attack | $600 | 125 | 6 (was 5) | 5 | Training Camp and Technology Centre |
+| Switch Fighter | Alien Infiltrator | $1,200 (was $1,500) | 400 | 10 | 2 | Radar Station and Technology Centre |
+
 - **Drillers** go on explored ground with at least two crystal tiles under their two by three, and may not narrow a road. Every 13 seconds they pay $165 for two crystal tiles, $250 for three, $335 for four, $415 for five and $500 for six. The place shows its pay before you let go.
 - **Supply crates** come down near the middle of the map, the first after 80 seconds, one more every 80 seconds, two at most. Any ground unit of either side picks one up: $500. They are gold dots on the radar.
 - **ClawTanks** are quicker (speed 7, was 5) and frailer (625 health, was 800).
-- **Cheaper or better, because nobody bought them:** Trike $450 (was $600), Explorer speed 6 (was 5), turret $1,200 with 900 health (was $1,500 with 600).
+- **Cheaper or better, because nobody bought them:** Trike $450 (was $600), turret $1,200 with 900 health (was $1,500 with 600).
 - **Headquarters** have 9,000 health (was 6,000). An engineer gives one back 1,500 of them, not everything.
-- **Own ground:** a building has to stand clearly nearer to its own headquarters than to the enemy's, at most 0.8 times as many steps away over the ground. Turrets stay further back, 0.6 times, so that their reach ends about half way. Only drillers may go a little past half way, up to 1.25 times. Further out the squares turn red: "Too close to the enemy". Without this rule a row of turrets walks up to any base, or shuts the enemy off from the crystals in the middle.
+- **Own ground:** a building has to stand clearly nearer to its own headquarters than to the enemy's, at most 0.8 times as many steps away over the ground. Turrets stay further back, 0.6 times, so that their reach ends about half way, and on map 4 0.45 times, because the only field of crystals lies nearer to the aliens there (`gun` in `ccMaps`). Only drillers may go a little past half way, up to 1.25 times. Further out the squares turn red: "Too close to the enemy". Without this rule a row of turrets walks up to any base, or shuts the enemy off from the crystals in the middle.
 - **Miners** unload at the headquarters. One that finds its road closed tries for a quarter of a minute before it unloads where it stands.
+- **A miner has a box.** Sent to a crystal it works in the three by three tiles round it and comes back there; when nothing in the box has grown, the box becomes five by five. A selected miner shows its box in yellow with hash marks. Several miners sent to the same crystals, together or one after the other, get a box each. Before, a miner wandered up to sixteen tiles, often enough over to the enemy. The computer's miners follow the same rule, and all of them earn 7 to 60 percent more with it. Rules and drawing are in `miner.as`.
 - **Starting places** give two equal commanders about the same chance on every map.
 - **The computer** uses all of it by the same rules. On Hard and Lunatic it picks one of four ways to play that suit the map: soldiers first where the bases are close, vehicles first where they are far apart. It attacks after about two minutes if it sees no defence. It keeps its units and miners out of the reach of turrets until it is strong enough for them, opens a road closed by turrets with the superweapon, puts everything into turrets and fighters when its base is overrun, and leaves single scouts to a few units. `V2/balance-notes.md` has the tricks it was tested against.
+- **Lunatic on maps 3, 4 and 5 gets nothing for free,** a trial: no extra income, no faster yard, no harder hits. It explores, pays and builds like you, and is only better at it than Hard, with ways to play that a search found for these maps (`fair` in `ccMaps`, `cbOwn` in `brain.as`). Maps 1 and 2 still have the Lunatic with gifts.
+
+**Skirmish map 5, Twin Ridges.** Larger than the others, 40 by 40 tiles, after a drawing of the owner's, and with rules of its own, which are to make it more like a classic strategy game. They are in `bases.as` and only count there (`ccBig`); the map itself is written down in `map5.py`.
+- **Both sides start with a troop transport** beside the headquarters. Soldiers and engineers can cross the ridges from the first minute; whoever wants the radar, ClawTanks, fighters or another transport builds a Radar Station (the landing strip), as on every other map.
+- **More headquarters:** $3,000, 4,500 health, three at most, once a Training Camp stands. Miners unload at the nearest one, and every new one allows two more miners. Tap one, and new miners come out there. A side has lost when its last one falls.
+- **Building next to troops:** a building may lie in the four by four tiles round one of your fighters or engineers, however far from home. It may also go on top of your own troops and miners, who step aside; enemy troops block it. Turrets and landing strips are left out of both, or they could walk to the enemy again.
+- **Turrets need warm ground:** every building warms the ground up to eight tiles round it, the more the dearer it was, and turrets warm nothing (`ccHeat`). The blue ground shows where that is enough.
+- **Own ground** ends at 0.85 times as many steps to your first headquarters as to the enemy's first, for the whole match and for every building. So nobody creeps forward from base to base.
+- **The computer** founds its second headquarters behind its first soldiers and its factory, at about minute two (Lunatic only when its first army stands): the garrison goes there first, and two turrets follow. What it loses it builds again, camp and factory before anything else. Its first soldiers wait between the buildings behind the headquarters for two minutes, because engineers may land there (`cbAtDoor`). From about minute four on it uses its own transport: four or five soldiers land beside miners, power plants or drillers that no turret covers (`cbDrop`). When its scout sees more fighters than it has itself, wherever that is, it arms before it grows.
+- **Crystals run out:** a tile at home grows back six times, one in the middle fifteen times, then the ground is bare. Drillers use them up too. A miner whose crystals are gone says so and waits at home.
 
 **Everywhere.**
+- A finished building in hand can go into the bin in the lower right corner: its whole price comes back. What is more than three quarters done can no longer be cancelled, the superweapon included (`ccLate` in `match.as`); before that all the money put into it comes back.
+- **Blue ground:** while a building is in hand, everything the map shows in blue is a place where it may stand (`ccZone` in `site.as`). It asks the same rule as the building itself, so it is right for turrets, landing strips and drillers as well.
+- **ARMY key** in the lower right corner while nothing is selected: a tap selects the fighters on the screen, two taps those on the whole map, holding it only soldiers, engineers and jetpacks. Miners are never among them.
+- **A loaded transport shows how full it is:** a small dark grey bar on its right fills up with yellow, and is gone when nobody is aboard (`ccLoadBar` in `extras.as`). In a skirmish an engineer takes two of the six places, everybody else one; the story missions count as they always did.
+- **Fewer lines on the screen:** nothing is said any more when something new can be ordered, a crate is collected or a refund is paid. Goals, warnings and the reasons why something cannot be done stay. "New miners come out here" comes three times, then never again.
+- **Miners obey at once.** One that was mining when it is sent elsewhere drops what it does and goes. In the original it finished its bite first, and forgot half of the orders that came during one.
+- **No more invisible walls:** in the original a vehicle shot while it moved on to the next tile could block that tile for good.
 - Pause sits in the top right corner. The deselect key shows in the lower right corner only while something is selected. Sell, repair and pause are half as big again.
 - Options and the pause menu have one slider for music and one for sound effects.
+- **IMAGES has three settings:** ORIGINAL, UPSCALED and 16-BIT. 16-BIT shows every picture as a console of the early nineties would have: half the dots, 15 colours for each unit and building. Only the browser version has it, because its player draws other pictures in place of the game's own; the file for FlashArch keeps the first two.
 - The build queue is switched on once for everybody; its toggle stays.
 
 `V2/balance-notes.md` has the measurements behind the numbers.
+
+## Debug mode
+The code `beeblebrox` on the title screen switches it on until the game is loaded again, `1337` switches it off. What the code did before still works with a keyboard: hold 4 and press + or - for another level, / to lift the fog, * for money and speed, Page Up or Page Down to win or lose. At the foot of the map there are now four keys, and the turn, the time and the frames per second next to them.
+
+| Key | What it does |
+|---|---|
+| Arrow left, arrow right | The level before or after this one. In a skirmish that is the next map |
+| Wand | Lights up and time stops. The side panel offers every troop and building of your side; drag one onto any open ground, near a base or not, and it stands there at once and for nothing. A driller needs crystals, a strike fighter its landing pad. Orders given meanwhile are carried out when time runs again |
+| Two arrows in a ring | You change sides with the enemy: money, what is being built, what has been explored. In a skirmish the computer takes over your old side with the skill you had chosen. In a mission your old side only goes and looks for a fight, because it has no commander |
+
+Results do not count and give no medals while it is on.
 
 ## Where things are in `src`
 As in V1 (see the table in the main README), and:
@@ -40,8 +79,12 @@ As in V1 (see the table in the main README), and:
 |---|---|
 | `extras.as` | Everything skirmish adds: numbers, what unlocks what, drillers, crates, sounds |
 | `match.as` | Orders, and where a building may stand (`ccCanPlace`, `ccBeyond`) |
+| `miner.as` | The miners' boxes: which crystals belong to whom, the next bite, the yellow picture |
+| `site.as`, `control.as` | The building in hand with its blue ground; the ARMY key and everything else fingers do on the map |
 | `skirmish.as` | Maps, starting places, first attack |
+| `bases.as`, `map5.py` | Skirmish map 5: its rules, how the computer plays with them, and its ground |
 | `brain.as` | The computer commander, with scouts, drillers and its ways to play (`cbPlansX`, `cbTaste`; `ccMaps` in `skirmish.as` says which suit a map). What each skill does is in `cbLv` |
+| `debug.as` | The debug mode |
 | `cc.as` | Sliders and the keys on the map |
 | `new/`, `newart.py` | The new pictures, and what puts them into the game |
 
@@ -57,7 +100,7 @@ Build it with `FFDEC=/path/to/ffdec-cli.jar python3 V2/mobile/src/build.py`, the
 | `stage.js` | Clips and timelines, drawing, filters, sound, the built-in classes the scripts use, touches |
 | `main.js`, `index.html` | The page: loading, fingers, sleep and waking, saving |
 | `sw.js` | Keeps the game on the phone, so that it starts without a connection |
-| `game.bin`, `fine.bin` | Made by `src/web.py`: the game, and the upscaled pictures, which load when they are first switched on |
+| `game.bin`, `fine.bin`, `retro.bin` | Made by `src/web.py`: the game, and the upscaled and the 16-bit pictures (`src/retro.py`), which load when they are first switched on |
 
 - **Fingers:** as in FlashArch, and two fingers move the map and pinch to zoom.
 - **Same rules:** four skirmishes of 9,000 turns and 30 of the 31 missions gave exactly the same result as the simulator, which matches the game in Ruffle. The other mission, Commander, sets some things up by chance.

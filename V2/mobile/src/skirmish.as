@@ -3,14 +3,19 @@
 // ways: what the computer picks from on Hard and Lunatic (cbPlansX), by how far it is to the enemy
 ccMaps = [
    {m:10,good:[5,23],evil:[26,7],grow:0.02,see:7,ways:[0,1,2,3]},
-   {m:7,good:[5,25],evil:[18,10],grow:0.07,see:9,ways:[8,10,11,12]},
-   {m:3,good:[6,6],evil:[18,9],grow:0.1,see:7,ways:[6,10,11,12]},
-   {m:5,good:[3,7],evil:[19,3],grow:0.1,see:9,ways:[6,7,8,9]}
+   {m:7,good:[5,27],evil:[18,11],grow:0.07,see:9,ways:[8,10,11,12]},
+   {m:3,good:[6,7],evil:[17,9],grow:0.1,see:7,ways:[6,10,11,12],fair:[17,18,19]},
+   // gun: turrets stay even further back here (ccOursGun). The only field lies near the aliens: six turrets of theirs took all of it
+   {m:5,good:[3,6],evil:[18,4],grow:0.1,see:9,ways:[6,7,8,9],fair:[20,21,22],gun:0.45},
+   // the big one with its own rules (bases.as); lift: where the first transports stand
+   {m:50,good:[21,35],evil:[20,4],grow:0.1,see:8,ways:[13,14,15,16],fair:[23,24,25],big:true,lift:{good:[24,37],evil:[17,4]}}
 ];
 // a headquarters six times as tough as in the missions, so one lucky strike or one lost battle does not end a match
 ccSkHQ = 6;
 // what Lunatic's commander gets for free: income and building speed, times normal
 ccSkCheat = {income:1.15,yard:10};
+// on a map with ways of its own for Lunatic (fair) it gets nothing: it plays by the same rules as you, only better than Hard
+function ccSkCheats(){ return ccSk.lv == 3 && !ccMaps[ccSk.map].fair; }
 // the match being set up or played
 ccSk = {side:"good",map:0,lv:1,sup:true,cash:5000};
 ccSkB = new Array(); // the setup screen's buttons and texts
@@ -32,30 +37,31 @@ function ccSkSetup()
    this.ccEven = true;
    this.ccSkirmish = true;
    this.ccDiff = ccSk.lv;
-   this.ccPain = ccSk.lv == 3 ? 4 : ccSk.lv;
-   this.ccBonus = ccSk.lv == 3 ? ccSkCheat.income : 1;
+   this.ccPain = ccSkCheats() ? 4 : min(ccSk.lv,2);
+   this.ccBonus = ccSkCheats() ? ccSkCheat.income : 1;
    // the superweapon takes about a minute to charge, for both sides
    this.construction.shortcuts.UK_good.constructionTime = 12000;
    this.construction.shortcuts.UK_evil.constructionTime = 12000;
    if(ccSk.both){ cbBrainNew(this,this.parent.team,ccSk.lv2,true); }
    var E = cbBrainNew(this,foe,ccSk.lv,true);
-   if(ccSk.lv == 3){ E.yard.speed = ccSkCheat.yard; }
+   if(ccSkCheats()){ E.yard.speed = ccSkCheat.yard; }
    var i = 0;
    var a = ["good","evil"];
    this.ccEye = new Object();
    this.ccD = new Object();
+   this.ccGun = M.gun ? M.gun : ccOursGun;
    while(i < 2)
    {
-      // Lunatic's commander sees the whole map; every other one has to explore. What a person has seen is kept the same way
+      // every commander has to explore, Lunatic's too. What a person has seen is kept the same way
       this.ccEye[a[i]] = this.ccB[a[i]] ? this.ccB[a[i]] : {seen:false};
-      if(!(this.ccB[a[i]].lv > 2)){ cbFog(this,this.ccEye[a[i]]); }
+      cbFog(this,this.ccEye[a[i]]);
       i++;
    }
    i = 0;
    while(i < 2)
    {
       var h = new Building(this,"BA_" + a[i],M[a[i]][0],M[a[i]][1]);
-      h.stats.maxHealth *= ccSkHQ;
+      h.stats.maxHealth = 1500 * ccSkHQ;
       h.health = h.stats.maxHealth;
       this.buildings.push(h);
       this.units.push(new Unit(this,"UD_" + a[i],null,null,0.5));
@@ -63,9 +69,11 @@ function ccSkSetup()
       this.ccD[a[i]] = cbFieldNew(this,h.stats.dockPos.x,h.stats.dockPos.y);
       cbFieldRun(this,this.ccD[a[i]],5000);
       ccSkSurvey(this,a[i],h.stats.dockPos,M.see);
+      if(M.lift){ this.units.push(new Unit(this,"UH_" + a[i],M.lift[a[i]][0],M.lift[a[i]][1],0.5)); }
       i++;
    }
-   ccXSetup(this,this.ccD.good,this.ccD.evil);
+   if(ccBig){ ccBases(this); }
+   ccXSetup(this,ccBig ? this.ccD0.good : this.ccD.good,ccBig ? this.ccD0.evil : this.ccD.evil);
    this.arena.baitGrow = M.grow;
    this.cash = ccSk.cash;
    this.cashOppo = ccSk.cash;
@@ -115,14 +123,17 @@ function ccSkBrain(L, B)
    B.dh = L.ccD[B.s];
    B.df = L.ccD[B.f];
    cbFront(L,B,9);
+   B.kb = new Object();
+   B.bk = "";
+   cbSiteEnd(B,0);
 }
 // only a destroyed headquarters ends a match; Building.destroy calls win or lose
 function ccSkOutcome()
 {
 }
 // ---- setup screen ----
-ccSkNote = ["A SLOW ENEMY, AND YOUR SIDE HITS HARDER","A STEADY ENEMY THAT PLAYS BY YOUR RULES","A SHARP ENEMY THAT PLAYS BY YOUR RULES","AS SHARP AS HARD, AND IT CHEATS"];
-ccSkSize = ["LARGE","MEDIUM","SMALL","SMALL"];
+ccSkNote = ["A SLOW ENEMY, AND YOUR SIDE HITS HARDER","A STEADY ENEMY THAT PLAYS BY YOUR RULES","A SHARP ENEMY THAT PLAYS BY YOUR RULES","AS SHARP AS HARD, AND IT CHEATS","THE SHARPEST ENEMY, BY YOUR RULES"];
+ccSkSize = ["LARGE","MEDIUM","SMALL","SMALL","HUGE"];
 function ccSkLoad()
 {
    if(!CC.sk){ CC.sk = {map:0,lv:1,sup:1,rec:{}}; }
@@ -179,7 +190,7 @@ function ccSkInfo()
 {
    var M = ccMaps[ccSk.map];
    var r = CC.sk.rec[ccSkKey()];
-   ccSkT[0].message = ccSkNote[ccSk.lv];
+   ccSkT[0].message = ccSkNote[ccSk.lv == 3 && !ccSkCheats() ? 4 : ccSk.lv];
    ccSkT[1].message = ccTitle(M.m == 10 ? 10 : M.m).split(":")[0];
    ccSkT[2].message = ccSkSize[ccSk.map] + " MAP";
    ccSkT[3].message = r ? "WON " + r.w + "   LOST " + r.l + (r.t ? "   BEST " + ccTime(r.t) : "") : "NOT PLAYED YET";

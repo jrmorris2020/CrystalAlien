@@ -1,7 +1,7 @@
 /* Stage: clips and their timelines, drawing, sound, and the built-in classes the scripts use. */
 (function(){
 'use strict';
-const P=window.Player,{u16,s16,u32,str,Bits,tags,defs,pics,exportsBy,mul,inv,dom,num,text,canvas,fail,G,H,plain}=P;
+const P=window.Player,{u16,s16,u32,str,Bits,tags,defs,pics,exportsBy,mul,inv,dom,num,text,canvas,fail,G,H,plain,now,blit}=P;
 const BIAS=16384,ONE=[1,1,1,1,0,0,0,0],PLAIN=[1,0,0,1,0,0],tw=v=>Math.trunc(v*20)/20;
 
 // ---- timelines, read when a clip is first used ----
@@ -168,11 +168,11 @@ function layer(C,l,m,k){
  const f=l.f;if(f.t==='rgb'){C.fillStyle=css(f.c,k);if(l.rect&&!m[1]&&!m[2]){const q=l.rect;C.setTransform(1,0,0,1,0,0);C.fillRect(...whole(m,q[0],q[1],q[2],q[3]))}
   else if(l.up&&!m[1]&&!m[2]){const key=m.join();if(l.at!==key){l.at=key;l.on=P.snapped(l.l,m)}C.setTransform(1,0,0,1,0,0);C.fill(l.on,'evenodd')}else{setm(C,m);C.fill(l.path,'evenodd')}return}
  if(l.im===undefined){l.im=inv(f.m);if(l.im){l.gp=new Path2D();l.gp.addPath(l.path,dom(l.im))}}if(!l.im)return;
- if(f.t==='pic'){const p=pics[f.id];if(!p)return P.fail('missing picture',f.id);if(!p.s.ready()){P.missing++;return}
+ if(f.t==='pic'){const p=pics[f.id];if(!p)return P.fail('missing picture',f.id);const q=now(p),soft=f.smooth&&q===p;if(!q.s.ready()){P.missing++;return}
   if(l.src===undefined){l.src=null;if(l.rect&&!f.m[1]&&!f.m[2]){const u0=(l.rect[0]-f.m[4])/f.m[0],u1=(l.rect[2]-f.m[4])/f.m[0],v0=(l.rect[1]-f.m[5])/f.m[3],v1=(l.rect[3]-f.m[5])/f.m[3],a=Math.min(u0,u1),b=Math.max(u0,u1),c=Math.min(v0,v1),d=Math.max(v0,v1);if(a>-1.01&&c>-1.01&&b<p.w+1.01&&d<p.h+1.01){const x=Math.max(0,a),y=Math.max(0,c);l.src=[x,y,Math.min(p.w,b)-x,Math.min(p.h,d)-y]}}}
-  const M=mul(m,f.m);if(l.src){const [u,v,w,h]=l.src;if(off(C,M,u,v,u+w,v+h))return;C.imageSmoothingEnabled=f.smooth;C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));let to;const flat=p.full&&!M[1]&&!M[2]&&M[0]>0&&M[3]>0;if(flat){C.setTransform(1,0,0,1,0,0);to=whole(M,u,v,u+w,v+h)}else{setm(C,M);to=[u,v,w,h]}
-   if(!tinted(k))C.drawImage(p.s.img,p.x+u,p.y+v,w,h,...to);else{const t=flat&&C.globalAlpha===1&&towards(k);if(t){C.drawImage(p.s.img,p.x+u,p.y+v,w,h,...to);C.fillStyle=t;C.fillRect(...to)}else{const d=dyed(w,h,k,x=>x.drawImage(p.s.img,p.x+u,p.y+v,w,h,0,0,w,h));C.drawImage(d,0,0,w,h,...to);giveBack(d)}}C.globalAlpha=1;return}
-  const c=tinted(k)?dyed(p.w,p.h,k,x=>x.drawImage(p.s.img,p.x,p.y,p.w,p.h,0,0,p.w,p.h)):null;tiled(C,l.path,m,M,p.w,p.h,f.rep,f.smooth,k,(x,y)=>c?C.drawImage(c,0,0,p.w,p.h,x,y,p.w,p.h):C.drawImage(p.s.img,p.x,p.y,p.w,p.h,x,y,p.w,p.h));giveBack(c);return}
+  const M=mul(m,f.m);if(l.src){const [u,v,w,h]=l.src;if(off(C,M,u,v,u+w,v+h))return;C.imageSmoothingEnabled=soft;C.globalAlpha=Math.max(0,Math.min(1,k[3]+k[7]/255));let to;const flat=p.full&&!M[1]&&!M[2]&&M[0]>0&&M[3]>0;if(flat){C.setTransform(1,0,0,1,0,0);to=whole(M,u,v,u+w,v+h)}else{setm(C,M);to=[u,v,w,h]}
+   if(!tinted(k))blit(C,p,u,v,w,h,...to);else{const t=flat&&C.globalAlpha===1&&towards(k);if(t){blit(C,p,u,v,w,h,...to);C.fillStyle=t;C.fillRect(...to)}else{const d=dyed(w,h,k,x=>{x.imageSmoothingEnabled=q===p;blit(x,p,u,v,w,h,0,0,w,h);x.imageSmoothingEnabled=true});C.drawImage(d,0,0,w,h,...to);giveBack(d)}}C.globalAlpha=1;return}
+  const c=tinted(k)?dyed(p.w,p.h,k,x=>{x.imageSmoothingEnabled=q===p;blit(x,p,0,0,p.w,p.h,0,0,p.w,p.h);x.imageSmoothingEnabled=true}):null;tiled(C,l.path,m,M,p.w,p.h,f.rep,soft,k,(x,y)=>c?C.drawImage(c,0,0,p.w,p.h,x,y,p.w,p.h):blit(C,p,0,0,p.w,p.h,x,y,p.w,p.h));giveBack(c);return}
  if(f.t==='bmp'){if(!f.b.$dead)tiled(C,l.path,m,mul(m,f.m),f.b.width,f.b.height,f.rep,false,k,(x,y)=>f.b.$draw(C,x,y,f.b.width,f.b.height));return}
  setm(C,mul(m,f.m));C.fillStyle=gradientFill(C,f,k);C.fill(l.gp,'evenodd')}
 function outline(n,m,o){ // everything a mask covers, as one path
@@ -263,13 +263,13 @@ const PROPS=['_x','_y','_xscale','_yscale','_currentframe','_totalframes','_alph
 H.prop=function(T,o,i,v){const c=o&&o.$node?o:o===''||o===undefined?T:H.path(T,text(o)),k=PROPS[num(i)|0];if(c==null||!k)return;if(arguments.length>3)c[k]=v;else return c[k]};
 const rgbOf=v=>[v>>16&255,v>>8&255,v&255];
 class BitmapData{constructor(w,h,clear,color){this.$w=Math.max(1,num(w)|0);this.$h=Math.max(1,num(h)|0);this.$clear=clear===undefined||!!clear;this.$ver=++serial;const c=color===undefined?0xFFFFFFFF:num(color)>>>0;this.$back=this.$clear?c:(c|0xFF000000)>>>0}
- static loadBitmap(n){const id=exportsBy[text(n)],p=pics[id];if(!p)return undefined;const b=new BitmapData(p.w,p.h,true,0);b.$pic=p;p.s.ready();return b}
+ static loadBitmap(n){const id=exportsBy[text(n)],p=pics[id];if(!p)return undefined;const b=new BitmapData(p.w,p.h,true,0);b.$pic=p;now(p).s.ready();return b}
  get width(){return this.$w}get height(){return this.$h}get rectangle(){return new Rectangle(0,0,this.$w,this.$h)}
- $ctx(){if(!this.$x){const c=canvas(this.$w,this.$h);this.$x=c.getContext('2d');if(this.$pic){const p=this.$pic;this.$pic=null;p.s.then(()=>{this.$x.globalCompositeOperation='destination-over';this.$x.drawImage(p.s.img,p.x,p.y,p.w,p.h,0,0,p.w,p.h);this.$x.globalCompositeOperation='source-over';P.dirty=true})}else this.$fill(this.$back,0,0,this.$w,this.$h)}return this.$x}
+ $ctx(){if(!this.$x){const c=canvas(this.$w,this.$h);this.$x=c.getContext('2d');if(this.$pic){const p=this.$pic;this.$pic=null;now(p).s.then(()=>{this.$x.globalCompositeOperation='destination-over';this.$x.imageSmoothingEnabled=false;blit(this.$x,p,0,0,p.w,p.h,0,0,p.w,p.h);this.$x.globalCompositeOperation='source-over';P.dirty=true})}else this.$fill(this.$back,0,0,this.$w,this.$h)}return this.$x}
  $fill(c,x,y,w,h){const X=this.$x,a=this.$clear?(c>>>24)/255:1,[r,g,b]=rgbOf(c);X.setTransform(1,0,0,1,0,0);if(a<1)X.clearRect(x,y,w,h);if(a>0){X.fillStyle='rgba('+r+','+g+','+b+','+a+')';X.fillRect(x,y,w,h)}}
- $draw(C,x,y,w,h){const p=this.$pic;if(p&&!this.$x){if(p.s.ready())C.drawImage(p.s.img,p.x,p.y,p.w,p.h,x,y,w,h);else P.missing++}else C.drawImage(this.$ctx().canvas,x,y,w,h)}
+ $draw(C,x,y,w,h){const p=this.$pic;if(p&&!this.$x){if(now(p).s.ready())blit(C,p,0,0,p.w,p.h,x,y,w,h);else P.missing++}else C.drawImage(this.$ctx().canvas,x,y,w,h)}
  fillRect(r,c){if(!r||this.$dead)return;this.$ctx();this.$fill(num(c)>>>0,num(r.x)|0,num(r.y)|0,num(r.width)|0,num(r.height)|0);this.$ver=++serial}
- copyPixels(s,r,p,am,ap,merge){if(!(s instanceof BitmapData)||!r||!p||this.$dead||s.$dead)return;const X=this.$ctx(),x=num(r.x)|0,y=num(r.y)|0,w=num(r.width)|0,h=num(r.height)|0,u=num(p.x)|0,v=num(p.y)|0;const q=s.$pic&&!s.$x?s.$pic:null,go=()=>{X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=false;if(this.$clear&&s.$clear&&!merge)X.clearRect(u,v,w,h);if(q)X.drawImage(q.s.img,q.x+x,q.y+y,w,h,u,v,w,h);else X.drawImage(s.$ctx().canvas,x,y,w,h,u,v,w,h);this.$ver=++serial;P.dirty=true};if(q)q.s.then(go);else go()}
+ copyPixels(s,r,p,am,ap,merge){if(!(s instanceof BitmapData)||!r||!p||this.$dead||s.$dead)return;const X=this.$ctx(),x=num(r.x)|0,y=num(r.y)|0,w=num(r.width)|0,h=num(r.height)|0,u=num(p.x)|0,v=num(p.y)|0;const q=s.$pic&&!s.$x?s.$pic:null,go=()=>{X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=false;if(this.$clear&&s.$clear&&!merge)X.clearRect(u,v,w,h);if(q)blit(X,q,x,y,w,h,u,v,w,h);else X.drawImage(s.$ctx().canvas,x,y,w,h,u,v,w,h);this.$ver=++serial;P.dirty=true};if(q)now(q).s.then(go);else go()}
  applyFilter(s,r,p,f){if(!(s instanceof BitmapData)||!f||!f.$filter)return;const S=s.$ctx().canvas,w=S.width,h=S.height,c=lend(w,h);c.getContext('2d').drawImage(S,0,0);const o=through({c,w,h,sx:1,sy:1},[f.$filter()],1),X=this.$ctx();X.setTransform(1,0,0,1,num(p&&p.x)|0,num(p&&p.y)|0);X.clearRect(0,0,w,h);X.transform(o.sx,0,0,o.sy,0,0);X.imageSmoothingEnabled=true;copy(X,o);giveBack(o.c);this.$ver=++serial}
  draw(o,m){const X=this.$ctx(),M=m&&m.$m?m.$m():PLAIN;if(o instanceof BitmapData){setm(X,M);o.$draw(X,0,0,o.width,o.height)}else if(o&&o.$node){const v=P.view,q=P.fs;P.fs=1;P.view=mul(M,inv(o.$world())||PLAIN);inside(X,o,M,ONE);P.view=v;P.fs=q}this.$ver=++serial}
  dispose(){this.$dead=true;if(this.$x){this.$x.canvas.width=this.$x.canvas.height=0;this.$x=null}this.$w=this.$h=-1}}
@@ -330,9 +330,9 @@ const KC={1:37,2:39,3:36,4:35,5:45,6:46,8:8,13:13,14:38,15:40,16:33,17:34,18:9,1
 P.press=code=>{const go=n=>{if(!n.$v)return false;if(n instanceof Button)for(const a of n.$def.ba){const k=a.f>>9;if(k&&(KC[k]||k)===code){later(n.$p,P.script(a.p,a.l));return true}}if(n.$clip)for(let i=n.$c.length-1;i>=0;i--)if(go(n.$c[i]))return true;return false};go(P.root);flush();P.dirty=true};
 
 // ---- start ----
-let fineSheets=[];
+let fineSheets=[],retroSheets=[];
 P.boot=(buf)=>{const [js,at]=P.readPack(buf);P.setTags(P.inflate(new Uint8Array(buf,at+js.tags[0],js.tags[1]),js.tags[2]));for(const [c,p,l] of tags(0,P.B.length))if(c===2||c===22||c===32||c===83||c===46||c===84||c===34||c===37||c===11||c===33||c===48||c===75)defs[u16(p)]={c,p,l};else if(c===39)defs[u16(p)]={c,p:p+4,l:l-4,n:u16(p+2)};
- Object.assign(exportsBy,js.exp);P.addPack(js,buf,at);if(js.fine)fineSheets=P.addPack(js.fine);for(const i in js.snd){const [o,l,rate,n,seek]=js.snd[i];snd[i]={d:buf.slice(at+o,at+o+l),rate,n,seek}}P.rate=js.rate;
+ Object.assign(exportsBy,js.exp);P.addPack(js,buf,at);if(js.fine)fineSheets=P.addPack(js.fine,null,0,'fine');if(js.retro)retroSheets=P.addRetro(js.retro);for(const i in js.snd){const [o,l,rate,n,seek]=js.snd[i];snd[i]={d:buf.slice(at+o,at+o+l),rate,n,seek}}P.rate=js.rate;
  let n=1;for(const [c] of tags(0,P.B.length))if(c===1)n++;const root=P.root=H.root=new Clip({c:39,p:0,l:P.B.length,n:n-1});all.push(root);P.view=PLAIN;return root};
-P.fine=buf=>{const [js,at]=P.readPack(buf);P.fillPack(fineSheets,js,buf,at)};
+P.more=(set,buf)=>{const [js,at]=P.readPack(buf);P.fillPack(set==='retro'?retroSheets:fineSheets,js,buf,at)};
 })();

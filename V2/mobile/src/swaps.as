@@ -36,7 +36,16 @@
          var t = l[i];
          var c = this.baits[t.x];
          var v = c[t.y];
-         if(v < 100)
+         if(ccBig)
+         {
+            if(!ccOreTurn(this,t,v,g))
+            {
+               l.splice(i,1);
+               i--;
+               continue;
+            }
+         }
+         else if(v < 100)
          {
             c[t.y] = v + g;
          }
@@ -129,6 +138,8 @@
       }
       this.width = cols * 96;
       this.height = rows * 48;
+      // the picture of the ground is thirty tiles wide
+      if(cols > 30){ this.terrainMC.attachMovie("terrain","ccMore",5)._x = 2878; }
       this.pathFinder = new PathFinder(this,this.tiles,this.baits);
       this.radar = new Radar(this);
       this.shroud = new Shroud(this);
@@ -226,7 +237,8 @@
          else { p.shadow.gotoAndStop(sh); }
       }
       p.shadow._alpha = 50;
-      p.health._y = - Math.round(s.height * this.parent.arena.tileSize2 * 0.5);
+      // at the upper edge of the map the bar moves down onto the building, or it would be cut off
+      p.health._y = max(- Math.round(s.height * this.parent.arena.tileSize2 * 0.5),14 - Math.round(this.posY / 2));
       p.health._xscale = min(500,s.maxHealth * 5);
       p.health._alpha = 50;
       p.title._y = p.health._y + 14;
@@ -326,6 +338,7 @@
             p.shadow.gotoAndStop(f);
          }
          p.unit._y = - this.ccHh - up;
+         if(s.capacity > 1){ ccLoadBar(this,up); }
          if(this.posX != this.ccPx || this.posY != this.ccPy || s.altitude != this.ccPa)
          {
             this.ccPx = this.posX;
@@ -353,7 +366,7 @@
          }
          if(hv)
          {
-            var hy = - Math.round(s.altitude + s.size2 + 20);
+            var hy = max(- Math.round(s.altitude + s.size2 + 20),14 - Math.round(this.posY / 2));
             if(hy != this.ccHy)
             {
                this.ccHy = hy;
@@ -653,7 +666,11 @@
       }
       else if(L.construction.buildingSite)
       {
-         w = dialogue("int_buildingsite_deselect").toUpperCase();
+         w = dialogue(L.construction.buildingSite.free ? "int_cc_free" : "int_buildingsite_deselect").toUpperCase();
+      }
+      else if(L.ccStop)
+      {
+         w = dialogue("int_cc_stop");
       }
       if(w != this.ccWord)
       {

@@ -21,6 +21,7 @@ function ccInit()
       CC.queue = true;
    }
    _global.ccHD = CC.hd == true;
+   if(CC.px && !ccArt(2)){ CC.px = false; }
    ccUnlock(1);
    ccUnlock(11);
    var i = 1;
@@ -402,22 +403,63 @@ function ccKeysNew(H)
    var a = m.attachMovie("cc_pause_" + t,"pause",1);
    a._x = 788;
    a._y = 7;
-   a = m.attachMovie("cc_clear_" + t,"clear",2);
+   // not "clear": that is a command of every movie clip, and a key of that name cannot be shown or hidden
+   a = m.attachMovie("cc_clear_" + t,"letgo",2);
    a._x = 783;
    a._y = 332;
+   a._visible = false;
+   // the bin takes the same corner while a building is in hand
+   a = m.attachMovie("cc_bin_" + t,"scrap",3);
+   a._x = 778;
+   a._y = 332;
+   a._visible = false;
+   a = m.attachMovie("cc_army_" + t,"army",5);
+   a._x = 783;
+   a._y = 332;
+   a._visible = false;
+   H.ccKc = 0;
+   if(TESTMODE){ ccDbBar(H,m,t); }
+   a = m.attachMovie("cc_key","scraplit",4);
+   a._x = 785;
+   a._y = 334;
    a._visible = false;
    a = H.MC.attachMovie("cc_lit","cclit",41);
    a._y = 0.6;
    a._visible = false;
    H.ccKs = m;
 }
+// is there anybody to select with the army's key?
+function ccFighters(L)
+{
+   var l = L.units;
+   var i = l.length - 1;
+   while(i > -1)
+   {
+      if(l[i].friend && l[i].active && (l[i].stats.weapon && !l[i].stats.pickup || l[i].type.substr(0,2) == "UB")){ return true; }
+      i--;
+   }
+   return false;
+}
 function ccKeysRun(H, L, am)
 {
-   var s = (L.control.selected.length || am) && !L.construction.buildingSite ? 1 : 0;
+   var hand = L.construction.buildingSite ? 1 : 0;
+   var C = L.control;
+   if(!(L.count % 10)){ C.ccArmed = !L.training && ccFighters(L); }
+   var s = hand ? C.ccBin(PX,PY) ? 3 : 2 : C.ccArmed && getTimer() < C.ccArmyT ? 4 : C.selected.length || am ? 1 : C.ccArmed ? 4 : 0;
    if(s != H.ccKc)
    {
       H.ccKc = s;
-      H.ccKs.clear._visible = s == 1;
+      H.ccKs.letgo._visible = s == 1;
+      H.ccKs.scrap._visible = s == 2 || s == 3;
+      H.ccKs.scraplit._visible = s == 3;
+      H.ccKs.army._visible = s == 4;
+   }
+   if(TESTMODE){ ccDbText(H,L); }
+   var w = L.ccStop ? 1 : 0;
+   if(TESTMODE && w != H.ccKw)
+   {
+      H.ccKw = w;
+      H.ccKs.db_lit._visible = w == 1;
    }
    var l = am == "sell" ? 65 : am == "repair" ? 107.5 : 0;
    if(l != H.ccKl)
@@ -428,13 +470,36 @@ function ccKeysRun(H, L, am)
    }
 }
 function ccOnOff(v){ return v ? "ON" : "OFF"; }
+// tells the browser player which pictures to draw: 0 the original's, 1 upscaled, 2 16-bit. FlashArch does not know the call and has
+// only the first two
+function ccArt(k){ return flash.external.ExternalInterface.call("ccArt",k) == 1; }
+function ccArtNext()
+{
+   var k = CC.px ? 0 : CC.hd ? 2 : 1;
+   if(!ccArt(k) && k == 2){ k = 0; }
+   CC.hd = k == 1;
+   CC.px = k == 2;
+   cfArtSet(CC.hd);
+}
+// the pictures asked for cannot be had (no connection): back to the original's, on the button too
+function ccArtLost()
+{
+   CC.hd = false;
+   CC.px = false;
+   cfArtSet(false);
+   if(ccArtB.message){ ccArtB.message = ccLabel("hd"); }
+}
 // the films start their music here, so that it follows the music slider
 function ccFilm(n){ panel.sfx.play("music_movies_start" + n); }
 function ccSnd(n, o){ var s = CC.snd ? n : o; if(s){ panel.sfx.play(s); } }
 function ccToggle(k, b)
 {
    if(k.substr(0,5) == "cheat"){ panel[k] = !panel[k]; }
-   else if(k == "hd"){ CC.hd = !CC.hd; cfArtSet(CC.hd); }
+   else if(k == "hd")
+   {
+      ccArtB = b;
+      ccArtNext();
+   }
    else if(k == "diff"){ CC.diff = (CC.diff + 1) % 4; }
    else if(k == "speed"){ CC.speed = (CC.speed + 1) % 3; }
    else { CC[k] = !CC[k]; }
@@ -446,7 +511,7 @@ function ccLabel(k)
 {
    if(k == "diff"){ return "SKILL: " + ccDiffs[CC.diff]; }
    if(k == "speed"){ return "SPEED: " + ccSpeedNames[CC.speed]; }
-   if(k == "hd"){ return "IMAGES: " + (CC.hd ? "UPSCALED" : "ORIGINAL"); }
+   if(k == "hd"){ return "IMAGES: " + (CC.px ? "16-BIT" : CC.hd ? "UPSCALED" : "ORIGINAL"); }
    if(k == "queue"){ return "BUILD QUEUE: " + ccOnOff(CC.queue); }
    if(k == "snd"){ return "NEW SOUNDS: " + ccOnOff(CC.snd); }
    if(k == "rally"){ return "RALLY POINTS: " + ccOnOff(CC.rally); }

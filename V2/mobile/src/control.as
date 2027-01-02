@@ -1,3 +1,6 @@
+   this.ccArmed = false;
+   this.ccArmyT = 0;
+   this.ccBoxS = "";
    this.doConfirmedPress = function()
    {
       if(this.selected.length && !this.selected[0].isUnit)
@@ -51,6 +54,15 @@
                }
                t.selected = !t.selected;
                L.parent.sfx.play("INT_cursor_select");
+               if(ccBig && t.stats.isHQ && t.friend && L.ccMain[t.team] != t.ccId)
+               {
+                  ccSend(L,"main",[],t,0,0);
+                  if(!(CC.main > 2))
+                  {
+                     CC.main = CC.main ? CC.main + 1 : 1;
+                     L.parent.hud.showMessage(dialogue("int_cc_main"));
+                  }
+               }
             }
             if(s == "target")
             {
@@ -128,9 +140,59 @@
    // the keys on the right edge of the map: pause at the top, and let go of everything at the bottom while there is something to let go of
    this.ccKey = function(x, y)
    {
-      if(x < 774 || this.parent.construction.buildingSite){ return ""; }
+      if(this.parent.construction.buildingSite){ return ""; }
+      var d = ccDbKey(x,y);
+      if(d.length){ return d; }
+      if(x < 774){ return ""; }
       if(y < 68){ return "pause"; }
-      return y > 318 && (this.selected.length || this.advancedCursorState) ? "clear" : "";
+      if(y <= 318){ return ""; }
+      // the army's key stays for a moment after a tap, so that it can be tapped twice
+      if(this.ccArmed && (getTimer() < this.ccArmyT || !this.selected.length && !this.advancedCursorState)){ return "army"; }
+      return this.selected.length || this.advancedCursorState ? "clear" : "";
+   };
+   // The army's key: every fighter on the screen, with a second tap every one on the map, held down only those on foot, engineers
+   // with them. Miners are never among them. If there is nobody on the screen, the first tap looks further
+   this.ccArmy = function(foot)
+   {
+      var L = this.parent;
+      var all = !foot && getTimer() < this.ccArmyT;
+      var n = this.ccMuster(foot,all);
+      if(!n && !all){ n = this.ccMuster(foot,true); }
+      // no fighters left at all: the engineers
+      if(!n && !foot){ n = this.ccMuster(true,true); }
+      this.ccArmyT = foot || all ? 0 : getTimer() + 500;
+      L.parent.sfx.play(n ? "INT_cursor_select" : "INT_invalid");
+      if(!(CC.arm > 2) && L.parent.team)
+      {
+         CC.arm = CC.arm ? CC.arm + 1 : 1;
+         L.parent.hud.showMessage(dialogue("int_cc_army"));
+      }
+   };
+   this.ccMuster = function(foot, all)
+   {
+      var l = this.parent.units;
+      var a = this.parent.arena;
+      var n = 0;
+      var i = 0;
+      this.resetSelected();
+      while(i < l.length)
+      {
+         var u = l[i];
+         var k = u.type.substr(0,2);
+         i++;
+         if(u.active && u.friend && !(u.posX < 0) && !u.stats.miner && !u.stats.pickup && (foot ? k == "UA" || k == "UB" || k == "UC" : u.stats.weapon) && (all || a.onDisplay(u)))
+         {
+            u.selected = true;
+            n++;
+         }
+      }
+      if(n){ this.updateSelected(); }
+      return n;
+   };
+   // the bin in the corner, for a building in hand that is not wanted after all
+   this.ccBin = function(x, y)
+   {
+      return x >= 774 && y > 318 && this.parent.construction.buildingSite != undefined;
    };
    this.ccDown = function(x, y)
    {
@@ -141,6 +203,7 @@
       if(ccG.k.length)
       {
          ccG.m = "key";
+         if(ccG.k == "army" && getTimer() < this.ccArmyT){ this.ccArmyT = getTimer() + 500; }
          return undefined;
       }
       if(x < @VX@)
@@ -182,7 +245,7 @@
       {
          // a finished building comes along as soon as the finger leaves its icon for the map, also after a start straight up or
          // down, which scrolls the icons
-         if(this.ccReady(g.o) && (dx > 6 && dx * 2 > Math.abs(dy) || dx > 26) && this.parent.construction.ccLift())
+         if(this.ccReady(g.o) && (dx > 6 && dx * 2 > Math.abs(dy) || dx > 26) && this.ccLift(g.o))
          {
             ccG.m = "place";
             this.parent.parent.sfx.play("INT_cursor_select");
@@ -201,14 +264,18 @@
    };
    this.ccReady = function(o)
    {
-      return o && o == this.parent.construction.constructingBuilding && o.progress == o.constructionTime;
+      return o && (this.parent.ccStop || o == this.parent.construction.constructingBuilding && o.progress == o.constructionTime);
+   };
+   this.ccLift = function(o)
+   {
+      return this.parent.ccStop ? ccDbLift(this.parent.construction,o) : this.parent.construction.ccLift();
    };
    // While a building or a selection box is dragged, the map scrolls at its edges, faster the closer. An edge counts once the
    // finger has been clear of it, so that lifting a building off the lowest icons does not send the map down at once.
    this.ccEdges = function()
    {
       var g = ccG;
-      if(!TOUCHING || g.m != "place" && !(g.m == "map" && this.isDragging)){ return undefined; }
+      if(!TOUCHING || g.m != "place" && !(g.m == "map" && this.isDragging) || this.ccBin(PX,PY)){ return undefined; }
       if(PX > @VX@ + 75){ g.el = true; }
       if(PX < 780){ g.er = true; }
       if(PY > 72){ g.eu = true; }
@@ -243,7 +310,9 @@
          if(this.ccKey(x,y) == g.k)
          {
             if(g.k == "pause"){ ccPause(); }
-            else { this.ccLetGo(); }
+            else if(g.k == "clear"){ this.ccLetGo(); }
+            else if(g.k == "army"){ this.ccArmy(false); }
+            else { ccDbPress(this.parent,g.k); }
          }
          return undefined;
       }
@@ -251,7 +320,12 @@
       if(g.m == "place")
       {
          c.buildingSite.handle();
-         if(x > @VX@ && c.buildingSite.breakGround())
+         if(this.ccBin(x,y))
+         {
+            c.buildingSite.scrap();
+            delete c.buildingSite;
+         }
+         else if(x > @VX@ && c.buildingSite.breakGround())
          {
             delete c.buildingSite;
          }
@@ -266,6 +340,10 @@
       {
          if(g.sc)
          {
+         }
+         else if(g.o && this.parent.ccStop)
+         {
+            this.parent.parent.sfx.play("INT_cursor_select");
          }
          else if(g.o && !g.held)
          {
@@ -304,10 +382,16 @@
    };
    this.ccHold = function(x, y)
    {
+      if(ccG.m == "key" && ccG.k == "army")
+      {
+         ccG = {m:"none"};
+         this.ccArmy(true);
+         return undefined;
+      }
       if(ccG.m == "col" && !ccG.sc && this.ccReady(ccG.o))
       {
          // pressing a finished building picks it up. It used to cancel it, which is no way to treat a hesitating finger
-         if(this.parent.construction.ccLift())
+         if(this.ccLift(ccG.o))
          {
             ccG.m = "place";
             this.parent.parent.sfx.play("INT_cursor_select");
@@ -363,7 +447,9 @@
       var i = 0;
       while(i < u.length)
       {
-         if(u[i].active && u[i].friend && u[i].stats.miner && !u[i].nav.feeding && !u[i].nav.headingHome && u[i].nav.path.length <= 1 && !u[i].nav.npath)
+         var n = u[i].nav;
+         // one fresh from the headquarters thinks it is on its way, but stands
+         if(u[i].active && u[i].friend && u[i].stats.miner && !n.npath && !n.progress && !(n.path.length > 1) && (!n.lastFed || n.still > 60 || !n.feeding && !n.headingHome))
          {
             this.resetSelected();
             u[i].selected = true;

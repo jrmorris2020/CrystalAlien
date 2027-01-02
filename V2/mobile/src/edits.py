@@ -1,4 +1,6 @@
-import re,os
+import re,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import map5
 SC=1.2;VX=46+int(150*SC);W=866
 def tok(s): return s.replace('@VX@',str(VX)).replace('@S@',str(SC))
 def run(S,D,cc):
@@ -159,7 +161,7 @@ def run(S,D,cc):
    {
       if(o.inProgress && !q)
       {
-         this.cancel(o);
+         this.ccDrop(o);
          return undefined;
       }
       o.checkMax(o.total);
@@ -174,7 +176,7 @@ def run(S,D,cc):
          this.ccStart(o);
          return undefined;
       }
-      if(q && !o.superweapon && o.total + this.ccPending(o) < o.max)
+      if(q && !o.superweapon && o.total + this.ccPending(o) < o.max + (o.ccUp ? o.ccUp : 0))
       {
          (o.isBuilding ? this.qB : this.qU).push(o);
          this.parent.parent.sfx.play("INT_cursor_select");
@@ -216,8 +218,19 @@ def run(S,D,cc):
       }
       if(o == this.constructingBuilding || o == this.constructingUnit)
       {
-         this.cancel(o,true);
+         this.ccDrop(o);
       }
+   };
+   // called off with its money back, unless it is nearly done (ccLate in match.as). A finished building goes into the bin
+   this.ccDrop = function(o)
+   {
+      if(ccTooLate(o.progress,o))
+      {
+         this.parent.parent.sfx.play("INT_invalid");
+         this.parent.parent.hud.showMessage(dialogue(o.isBuilding && o.progress == o.constructionTime ? "int_cc_bin" : "int_cc_late"));
+         return undefined;
+      }
+      this.cancel(o,true);
    };
    this.ccLift = function()
    {
@@ -228,7 +241,11 @@ def run(S,D,cc):
       }
       this.parent.control.resetSelected();
       this.buildingSite = new BuildingSite(this,o.type);
-      this.cancel(o);
+      // no longer in the yard, but in hand
+      this.constructingBuilding = false;
+      o.progress = 0;
+      o.inProgress = false;
+      o.MC.progress._visible = false;
       return true;
    };
    this.ccReturn = function(type)
@@ -268,6 +285,8 @@ def run(S,D,cc):
                }''')
     # 13 placement: a missed drop keeps the finished building ready; a good one becomes an order
     # 13 a building in hand: checked by the same rule as the order, its tiles kept from turn to turn
+    # 12 the menu is made anew at every building won or lost: the wipe over what is being built comes back with it
+    r('_12','            MC.progress._visible = false;\n','            MC.progress._visible = _loc3_.progress > 0;\n            MC.progress.gotoAndStop(_loc3_.progress > 0 ? Math.ceil(100 * _loc3_.progress / _loc3_.constructionTime) : 1);\n')
     F['_13']=open(os.path.dirname(cc)+'/site.as').read().replace('@SNAP@','190')
     # 15/19 alerts and tallies
     r('_15','      if(weapon.dmg)\n      {\n','      if(weapon.dmg)\n      {\n         this.parent.ccAlert(this);\n')
@@ -356,6 +375,7 @@ def run(S,D,cc):
       }
       this.doSquads();
       this.ccRallyDraw();
+      ccBoxShow(this);
 ''')
     cut('_23','      if(_xmouse < SCREENX - this.parent.arena.viewWidth)\n      {\n         this.cursorState = "standard";\n      }\n      this.updateCursor','      this.updateCursor','')
     r('_23','      this.cursorMC._x = _xmouse;\n      this.cursorMC._y = _ymouse;\n','''      this.cursorMC._visible = this.advancedCursorState != false;
@@ -388,22 +408,48 @@ def run(S,D,cc):
     sound(F,r)
     here=os.path.dirname(cc)
     fast(F,r,cut,here,'(TOUCHING || CCLINGER) && this.MC.hitTest(PX,PY,true)','{x:PX,y:PY}')
-    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','extras.as','brain.as','missions.as','skirmish.as'))+open(cc).read()+F['_28']
+    debug(F,r,cut)
+    F['_28']=''.join(open(f'{here}/{n}').read() for n in ('fast.as','match.as','miner.as','extras.as','bases.as','brain.as','missions.as','skirmish.as','debug.as'))+open(cc).read()+F['_28']
     for n,s in F.items(): open(f'{D}/DoAction{n}.as','w').write(tok(s))
 def sound(F,r):
     """Music and effects each on a clip of their own, so that each has its own volume."""
     r('_25','   this.sound = new Sound(this.MC);\n','   this.sound = new Sound(this.MC);\n   this.MCm = this.parent.MC.attachMovie("soundFX","soundMusic",5);\n   this.soundM = new Sound(this.MCm);\n   this.ccOff = false;\n   this.ccVol = function()\n   {\n      this.sound.setVolume(this.ccOff ? 0 : ccVolume("sfx"));\n      this.soundM.setVolume(this.ccOff ? 0 : ccVolume("mus"));\n   };\n   this.ccVol();\n')
+    # what the player's own touches sound like comes before the noise of battle, which can be ten turns behind
+    r('_25','   this.buffer = new Array();\n','   this.buffer = new Array();\n   this.ccFirst = new Array();\n')
+    r('_25','      var _loc2_ = this.buffer.shift();\n','      var _loc2_ = this.ccFirst.length ? this.ccFirst.shift() : this.buffer.shift();\n')
+    r('_25','   this.play = function(what)\n   {\n','   this.play = function(what)\n   {\n      if(what.substr(0,10) == "INT_cursor" || what == "INT_invalid" || what == "INT_breakground")\n      {\n         this.ccFirst.push(String(what));\n         return undefined;\n      }\n')
     r('_25','      this.MC.gotoAndPlay(what);\n','      if(what.substr(0,5) == "music")\n      {\n         this.MCm.gotoAndPlay(what);\n      }\n      else\n      {\n         this.MC.gotoAndPlay(ccXSound(what));\n      }\n')
     r('_25','      this.sound.setVolume(Number(!onOrOff) * 100);\n','      this.ccOff = onOrOff ? true : false;\n      this.ccVol();\n')
     # the films' own effects follow the effects slider; their music comes from the music clip (build.py)
     r('_27','         this.MC.movieholder.attachMovie(','         new Sound(this.MC.movieholder).setVolume(ccVolume("sfx"));\n         this.MC.movieholder.attachMovie(')
     r('_24','   this.MC._x = 46;\n','   this.MC._x = 46;\n   ccKeysNew(this);\n')
+def debug(F,r,cut):
+    """The debug mode behind the code beeblebrox: see debug.as."""
+    r('_27','         this.MC.splash.bottom.code.result = "TESTMODE";\n         TESTMODE = true;\n','         TESTMODE = true;\n         CHEATMODE = true;\n')
+    r('_27','   this.enterCode = function(code)\n   {\n','   this.enterCode = function(code)\n   {\n      // a phone keyboard starts with a capital\n      code = code.toLowerCase();\n')
+    r('_27','      if(code == "1337")\n      {\n','      if(code == "beeblebrox")\n      {\n         _loc3_ = "cheatDebug";\n      }\n      if(code == "1337")\n      {\n         TESTMODE = false;\n         CHEATMODE = false;\n')
+    r('_27','      return this.cheatCashup || ','      return TESTMODE || this.cheatCashup || ')
+    # its old keys for another level go by the same list: a level that does not exist would never finish loading
+    r('_26','               this.sfx.play("cheater");\n               this.levelUp();\n               this.crackcount = 5;\n','               this.crackcount = 5;\n               ccDbLevel(this,1);\n               return undefined;\n')
+    cut('_26','               this.sfx.play("cheater");\n               this.currentLevel -= 2;\n','            }\n            if(Key.isDown(111))','               this.crackcount = 5;\n               ccDbLevel(this,-1);\n               return undefined;\n')
+    r('_26','   this.levelUp = function()\n   {\n','   this.levelUp = function()\n   {\n      ccDbHome(this);\n')
+    r('_22','   this.handle = function()\n   {\n      this.count++;\n','   this.handle = function()\n   {\n      if(this.ccStop && this.active)\n      {\n         ccDbStill(this);\n         return undefined;\n      }\n      this.count++;\n')
+    r('_22','      this.ccLost = 0;\n','      this.ccStop = false;\n      this.ccLost = 0;\n')
+    # while time is held the menu offers everything, and nothing is worked on
+    r('_12','      if(this.buildingSite && !this.shortcuts[this.buildingSite.type].active)\n','      if(this.parent.ccStop)\n      {\n         ccDbMenu(this);\n      }\n      if(this.buildingSite && !this.shortcuts[this.buildingSite.type].active)\n')
+    r('_12','         var al = o.disabled || busy ? 50 : 100;\n','         var al = (o.disabled || busy) && !this.parent.ccStop ? 50 : 100;\n')
+    r('_12','         item.MC.progress.gotoAndStop(100);\n         return undefined;\n      }\n','         item.MC.progress.gotoAndStop(100);\n         return undefined;\n      }\n      if(this.parent.ccStop)\n      {\n         return undefined;\n      }\n')
 def extras(F,r):
     """The skirmish extras: every hook asks ccSkOn first, so the story missions run as before. See extras.as."""
-    r('_22','   this.level = level;\n','   this.level = level;\n   ccSkOn = level > 40;\n')
+    r('_22','   this.level = level;\n','   this.level = level;\n   ccSkOn = level > 40;\n   ccBig = ccSkOn && ccMaps[level - 41].big == true;\n')
     # numbers of units and buildings
     r('_17','   this.constructionTime = this.cost;\n','   if(ccSkOn)\n   {\n      ccXUnit(this);\n   }\n   this.constructionTime = this.cost;\n')
     r('_14','   if(this.parent.friend)\n   {\n      if(this.parent.parent.parent.parent.cheatFirepower','   if(ccSkOn)\n   {\n      ccXBuild(this);\n   }\n   if(this.parent.friend)\n   {\n      if(this.parent.parent.parent.parent.cheatFirepower')
+    r('_17','      this.disabled = total >= this.max;','      this.disabled = total >= this.max + (this.ccUp ? this.ccUp : 0);')
+    # an engineer takes two places in a transport, and a loaded one shows how full it is
+    r('_19','         if(this.target.stats.contents.length >= this.target.stats.capacity)\n','         if(!ccFits(this.target,this))\n')
+    r('_23','this.activeTarget.stats.carrier && this.activeTarget.stats.contents.length < this.activeTarget.stats.capacity)','this.activeTarget.stats.carrier)')
+    r('_23','if(this.selected[_loc2_].stats.carriable)','if(this.selected[_loc2_].stats.carriable && ccFits(this.activeTarget,this.selected[_loc2_]))')
     # the build menu: the scout right after the first soldiers
     r('_12','new Array("A","B","C",','new Array("A","S","B","C",')
     r('_12','      this.shortcuts.BL_evil.active = false;\n','      this.shortcuts.BL_evil.active = false;\n      if(ccSkOn)\n      {\n         ccXMenu(this);\n      }\n')
@@ -414,7 +460,7 @@ def extras(F,r):
     r('_18','               if(this.parent.friend)\n               {\n                  this.checkCollect();\n','               if(this.parent.friend || ccSkOn)\n               {\n                  this.checkCollect();\n')
     r('_19','         this.parent.cash += _loc3_;\n','         if(ccSkOn)\n         {\n            ccXGift(collectee,_loc3_);\n         }\n         else\n         {\n            this.parent.cash += _loc3_;\n         }\n')
     # the driller pays by the crystals under it and leaves bare ground bare
-    r('_15','this.parent.cashUp(this.stats.revenue,this);','this.parent.cashUp(ccXRevenue(this),this);')
+    r('_15','            this.parent.cashUp(this.stats.revenue,this);\n            this.refine();\n','            var pay = ccXRevenue(this);\n            if(pay)\n            {\n               this.parent.cashUp(pay,this);\n               this.refine();\n            }\n')
     r('_15','            this.parent.arena.baits[_loc3_][_loc2_] = 10;\n','            if(!ccSkOn || this.parent.arena.baits[_loc3_][_loc2_])\n            {\n               this.parent.arena.baits[_loc3_][_loc2_] = 10;\n            }\n')
 def core(F,r):
     """Rules shared by every mode: repeatable random numbers, ids, one order list, the computer commander."""
@@ -469,9 +515,40 @@ def core(F,r):
     # a miner in skirmish unloads at its headquarters, not wherever its way home is closed
     r('_18','         if(this.stats.miner && this.headingHome || ','         if(this.parent.parent.ccSkirmish && this.stats.miner && this.headingHome && ccAway(this.stats.home,this.parent))\n         {\n            this.hesitate = 20;\n            this.returnHome();\n            return undefined;\n         }\n         if(this.stats.miner && this.headingHome || ')
     r('_19','      this.target.health = this.target.stats.maxHealth;\n      this.target.MCsprite.unit.smoke.removeMovieClip();\n      this.target.MCsprite.building.smoke.removeMovieClip();\n      this.target.healthPerc = 100;\n','      ccMended(this.parent,this.target);\n')
+    # a miner that is sent somewhere goes at once and does not look for crystals of its own first (ccLeave in match.as)
+    r('_18','         if(!this.target && !this.parent.stats.carrier)\n','         if(this.ccGo)\n         {\n            this.ccGo = false;\n            this.hesitate = 0;\n         }\n         else if(!this.target && !this.parent.stats.carrier)\n')
+    r('_18','      if(this.stats.bait && this.feeding)\n','      if(this.stats.bait && this.feeding && !(this.npath && this.ccGo))\n')
+    # a skirmish miner keeps to its box (miner.as)
+    r('_18','      bait = bait && this.stats.bait;\n','      bait = bait && this.stats.bait;\n      if(bait && this.parent.ccBox)\n      {\n         ccGraze(this);\n         return undefined;\n      }\n')
+    r('_18','               this.voyage(this.lastFed.x,this.lastFed.y,false,false);\n','               if(this.parent.ccBox)\n               {\n                  ccGraze(this);\n               }\n               else\n               {\n                  this.voyage(this.lastFed.x,this.lastFed.y,false,false);\n               }\n')
+    r('_18','         if(this.parent.stats.boomerang)\n         {\n            this.returnHome();\n','         if(this.parent.ccBox && !this.feeding && !this.headingHome)\n         {\n            ccGraze(this);\n         }\n         if(this.parent.stats.boomerang)\n         {\n            this.returnHome();\n')
+    # one that looks for crystals by itself, after an order to come home for example, gets its box where it finds them
+    r('_18','            this.feeding = true;\n         }\n      }\n      else if(!manual && bait)\n','            this.feeding = true;\n            if(ccSkOn && bait)\n            {\n               this.parent.ccBox = {x:_loc7_.x,y:_loc7_.y,r:1};\n            }\n         }\n      }\n      else if(!manual && bait)\n')
+    # a new one waits at the headquarters for its order, as it always did, so it has none yet
+    r('_19','      this.nav.npath = false;\n','      this.nav.npath = false;\n      this.ccBox = false;\n')
     # an engineer cannot take a headquarters in skirmish: it has to be destroyed
     r('_18','            if(this.target.team != this.parent.team)\n            {\n','            if(this.target.team != this.parent.team && this.parent.parent.ccSkirmish && this.target.stats.isHQ)\n            {\n               this.parent.target = false;\n               return true;\n            }\n            if(this.target.team != this.parent.team)\n            {\n')
     r('_23','               if(this.activeTarget.isBuilding)\n               {\n                  for(_loc2_ in this.selected)','               if(this.activeTarget.isBuilding && !(this.parent.ccSkirmish && this.activeTarget.stats.isHQ))\n               {\n                  for(_loc2_ in this.selected)')
+    # ---- the big map and its rules (map5.py, bases.as) ----
+    s=map5.text(F['_26'],F['_3']).replace('\\','\\\\').replace("'","\\'").replace('"','\\"')
+    r('_26',',ending:0}',',map50:"'+s+'".split("",10000),ending:0}')
+    # its lowest rows lie deeper than Flash lets a clip be taken away again
+    # above the upper edge of the map this went below 0, and Flash never removes a clip from down there: rockets and explosions stayed
+    r('_11','      var _loc2_ = Math.ceil((x + y * 2880) / 10);\n','      var _loc2_ = max(1,ccBig ? Math.ceil((x + y * 3840) / 16) : Math.ceil((x + y * 2880) / 10));\n')
+    # home bases come last in the build menu, so that nothing moves when they can be had
+    r('_12','   this.gap = 5;\n','   if(ccBig)\n   {\n      this.options.push(this.options.shift());\n      this.options.push(this.options.shift());\n   }\n   this.gap = 5;\n')
+    # more than one base: each knows its way to the crystals, and only the last one ends the match
+    r('_15','   this.pain();\n}','   if(ccBig && this.stats.isHQ && this.parent.ccBase)\n   {\n      ccBaseNew(this.parent,this);\n   }\n   this.pain();\n}')
+    r('_15','      if(this.friend && this.stats.isHQ)\n      {\n         this.parent.lose();\n','      if(ccBig && this.stats.isHQ && ccBaseGone(this.parent,this))\n      {\n         return undefined;\n      }\n      if(this.friend && this.stats.isHQ)\n      {\n         this.parent.lose();\n')
+    r('_18','   this.returnHome = function()\n   {\n','   this.returnHome = function()\n   {\n      if(ccBig && this.stats.miner)\n      {\n         ccNear(this.parent);\n      }\n')
+    r('_18','               if(!this.parent.stats.home.active ||','               if(ccBig)\n               {\n                  ccNear(this.parent);\n               }\n               if(!this.parent.stats.home.active ||')
+    # crystals can be eaten up
+    r('_18','- _loc2_,1,100);','- _loc2_,ccBig ? 0 : 1,100);')
+    # a vehicle shot in the very turn it steps on to the next tile kept that tile for good: nobody could drive or build there again
+    r('_19','   this.setBlock = function(x, y)\n   {\n      if(this.stats.obstruct)\n','   this.setBlock = function(x, y)\n   {\n      if(this.active && this.stats.obstruct)\n')
+    # a building may be put down on our own troops: they do not take its tiles away when they leave
+    r('_19','         this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n         this.parent.arena.tiles[x][y] = this;\n','         if(!ccBig || this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] == this)\n         {\n            this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n         }\n         if(!ccBig || !this.parent.arena.tiles[x][y].isBuilding)\n         {\n            this.parent.arena.tiles[x][y] = this;\n         }\n')
+    r('_19','      if(this.stats.obstruct)\n      {\n         this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n','      if(this.stats.obstruct && (!ccBig || this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] == this))\n      {\n         this.parent.arena.tiles[this.tilePos.x][this.tilePos.y] = false;\n')
     # the map data moves into a function, so the setup screen can draw a map before a match starts
     i=F['_26'].index('   this.data = {');j=F['_26'].index('};\n',i)+3
     lit=F['_26'][i+len('   this.data = '):j]
@@ -572,14 +649,16 @@ WORDS={'US_good_title': 'Pathfinder Scout',
  'US_evil_title': 'Skitter Scout',
  'UR_evil_title': 'Crystal Ravager',
  'BL_evil_title': 'Crystal Leech',
- 'cc_new_US': 'FAST AND SHARP-EYED. FINDS SUPPLY CRATES',
- 'cc_new_UR': 'ITS LASERS CUT DOWN FOOT SOLDIERS',
- 'cc_new_BL': 'PUT IT ON CRYSTALS FOR A STEADY INCOME',
- 'cc_new_UP': 'FLIES AND FIGHTS OUT OF REACH OF LASERS',
- 'cc_crate': 'SUPPLIES COLLECTED: $500',
- 'cc_dry': 'IT NEEDS CRYSTALS UNDER IT', 'cc_road': 'IT WOULD BLOCK THE WAY'}
+ 'cc_dry': 'IT NEEDS CRYSTALS UNDER IT', 'cc_road': 'IT WOULD BLOCK THE WAY',
+ # skirmish map 5
+ 'level50_start': '"TWIN RIDGES"',
+ 'cc_main': 'NEW MINERS COME OUT HERE',
+ 'cc_basegone': 'A HEADQUARTERS HAS FALLEN',
+ 'cc_spent': 'A MINER HAS NO CRYSTALS LEFT',
+ 'cc_drilled': 'A DRILLER HAS NO CRYSTALS LEFT',
+ 'cc_cold': 'TURRETS HAVE TO STAND CLOSE TO YOUR BUILDINGS'}
 XML={
- 'deselect':'TAP WITH TWO FINGERS TO DESELECT','buildingsite_deselect':'LET GO TO BUILD',
+ 'deselect':'TAP WITH TWO FINGERS TO DESELECT','buildingsite_deselect':'LET GO TO BUILD, OR DROP IT IN THE BIN FOR A REFUND',
  'construction_hint':'tap the icon, wait for it to build, then drag it into your base','construction_complete':'DRAG TO DEPLOY',
  'gameComplete2':'YOUR SCORE HAS BEEN SAVED','gameComplete3':'YOUR SCORE HAS BEEN SAVED',
  'gameComplete4':'SCORES CANNOT BE SAVED WITH CHEATS ENABLED.  TURN CHEATS OFF IN OPTIONS',
@@ -592,7 +671,7 @@ def xml(src,dst):
         p=re.compile(rf'(<int_{k}>)(.*?)(</int_{k}>)',re.S);assert p.search(t),k
         if v is None: t=p.sub(lambda m:m[1]+re.sub('click on','tap',m[2],flags=re.I)+m[3],t)
         else: t=p.sub(lambda m:m[1]+v+m[3],t)
-    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_foe>TOO CLOSE TO THE ENEMY</int_cc_foe>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'+''.join(f'  <int_{k}>{v}</int_{k}>\r\n' for k,v in WORDS.items())+''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))+'</root>');assert 'int_cc_sell' in t
+    t=t.replace('</root>','  <int_cc_sell>TAP A BUILDING TO SELL IT</int_cc_sell>\r\n  <int_cc_repair>TAP A BUILDING TO REPAIR IT</int_cc_repair>\r\n  <int_cc_army>TAP TWICE FOR THE WHOLE MAP, HOLD FOR TROOPS ON FOOT</int_cc_army>\r\n  <int_cc_superweapon>TAP THE TARGET</int_cc_superweapon>\r\n  <int_cc_strike>ENEMY SUPERWEAPON INCOMING!</int_cc_strike>\r\n  <int_cc_far>TOO FAR FROM YOUR BASE</int_cc_far>\r\n  <int_cc_foe>TOO CLOSE TO THE ENEMY</int_cc_foe>\r\n  <int_cc_room>NO ROOM HERE</int_cc_room>\r\n  <int_cc_late>TOO LATE TO CANCEL, OVER 75% DONE</int_cc_late>\r\n  <int_cc_bin>FINISHED. DRAG IT INTO THE BIN FOR A REFUND</int_cc_bin>\r\n  <int_cc_stop>TIME STOPPED: DRAG ANYTHING ONTO THE MAP, FREE</int_cc_stop>\r\n  <int_cc_free>LET GO TO PUT IT DOWN, OR DROP IT IN THE BIN</int_cc_free>\r\n  <int_cc_go>TIME RUNS AGAIN</int_cc_go>\r\n  <int_cc_pad>IT NEEDS ITS LANDING PAD FIRST</int_cc_pad>\r\n  <int_cc_side_good>YOU NOW LEAD THE ASTRONAUTS</int_cc_side_good>\r\n  <int_cc_side_evil>YOU NOW LEAD THE ALIENS</int_cc_side_evil>\r\n  <int_code_cheatDebug>DEBUG MODE ON</int_code_cheatDebug>\r\n  <int_cc_crystals>IT HAS TO STAND ON CRYSTALS</int_cc_crystals>\r\n'+''.join(f'  <int_{k}>{v}</int_{k}>\r\n' for k,v in WORDS.items())+''.join(f'  <int_level{n}_start>DESTROY THE ENEMY HEADQUARTERS</int_level{n}_start>\r\n  <int_level{n}_complete>ENEMY HEADQUARTERS DESTROYED</int_level{n}_complete>\r\n' for n in range(41,46))+'</root>');assert 'int_cc_sell' in t
     left=[x for x in re.findall(r'<int_(\w+)>([^<]*)<',t) if re.search(r'click|mouse|cursor|press',x[1],re.I)]
     print('mouse wording left:',left)
     open(dst,'wb').write(t.encode('utf-16'))
